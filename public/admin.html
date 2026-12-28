@@ -7091,5 +7091,421 @@
 </script>
 <!-- EHA_V21_MARQUEE_CONTROL_END -->
 
+
+<!-- EHA_V22_ADMIN_START -->
+<style>
+  /* Hide 'ডিফল্ট ৫টি বই আনুন' button as requested */
+  button[onclick*="v18RestoreDefaultBooks"] {
+    display: none !important;
+  }
+</style>
+<script>
+(function() {
+  window.EHA_V22_PRESET_CATEGORIES = [
+    'বই', 'হার্ডকপি বই', 'স্পোকেন বই', 'পিডিএফ', 'পিডিএফ বই',
+    'পিডিএফ কোর্স', 'ভিডিও কোর্স', 'লাইভ কোর্স',
+    'ওয়ান-টু-ওয়ান রিডিং কোর্স', 'রিডিং কোর্স', 'শূন্য থেকে ইংলিশ রিডিং শিখুন',
+    'কিডস স্পোকেন', 'ফনিক্স কোর্স', 'কিডস ফর ফনিক্স', 'কিডস ওয়ান-টু-ওয়ান',
+    'এরাবিক কোর্স', 'এরাবিক ওয়ান-টু-ওয়ান', 'ইসলামিক কোর্স',
+    'Spoken', 'Reading', 'Kids', 'Vocabulary', 'Combo'
+  ];
+
+  window.v22GetAllCategories = function() {
+    let custom = [];
+    try { custom = JSON.parse(localStorage.getItem('eha_custom_categories') || '[]') || []; } catch (_) {}
+    const set = new Set([...window.EHA_V22_PRESET_CATEGORIES, ...(Array.isArray(custom) ? custom : [])]);
+    return Array.from(set).filter(Boolean);
+  };
+
+  window.v22AddCustomCategory = function(selectId) {
+    const val = prompt('নতুন ক্যাটাগরির নাম লিখুন:');
+    if (!val || !val.trim()) return;
+    const clean = val.trim();
+    let custom = [];
+    try { custom = JSON.parse(localStorage.getItem('eha_custom_categories') || '[]') || []; } catch (_) {}
+    if (!custom.includes(clean)) custom.push(clean);
+    if (typeof window.__ehaPersistNow === 'function') {
+      window.__ehaPersistNow('eha_custom_categories', custom);
+    } else {
+      localStorage.setItem('eha_custom_categories', JSON.stringify(custom));
+    }
+    const sel = document.getElementById(selectId);
+    if (sel) {
+      const opt = document.createElement('option');
+      opt.value = clean;
+      opt.textContent = clean;
+      opt.selected = true;
+      sel.appendChild(opt);
+    }
+    if (typeof window.showToast === 'function') window.showToast('✓ নতুন ক্যাটাগরি যোগ হয়েছে: ' + clean, 'success');
+  };
+
+  // === Upgraded Book Editor Modal (Mockup + Preview Pages + Reviews + Preset/Custom Category) ===
+  window._v22BookPreviewPages = [];
+  window._v22BookMockup = '';
+  window._v22BookReviews = [];
+
+  window.v22HandleBookCoverUpload = async function(input) {
+    const file = input?.files?.[0];
+    if (!file) return;
+    try {
+      const url = typeof window.v12CompressImageFile === 'function'
+        ? await window.v12CompressImageFile(file, 960, 540, 0.84)
+        : await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+      window._v20BookCover = url;
+      const prev = document.getElementById('v22-book-cover-prev');
+      if (prev) prev.innerHTML = `<img src="${url}" class="w-full h-full object-cover" />`;
+    } catch (e) { console.error(e); }
+  };
+
+  window.v22HandleBookMockupUpload = async function(input) {
+    const file = input?.files?.[0];
+    if (!file) return;
+    try {
+      const url = typeof window.v12CompressImageFile === 'function'
+        ? await window.v12CompressImageFile(file, 900, 1200, 0.82)
+        : await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+      window._v22BookMockup = url;
+      const prev = document.getElementById('v22-book-mockup-prev');
+      if (prev) prev.innerHTML = `<img src="${url}" class="w-full h-36 object-cover rounded-xl" />`;
+    } catch (e) { console.error(e); }
+  };
+
+  window.v22HandlePreviewPagesUpload = async function(input) {
+    const files = Array.from(input?.files || []);
+    if (!files.length) return;
+    for (const file of files) {
+      try {
+        const url = typeof window.v12CompressImageFile === 'function'
+          ? await window.v12CompressImageFile(file, 820, 1100, 0.78)
+          : await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+        window._v22BookPreviewPages.push(url);
+      } catch (e) { console.error(e); }
+    }
+    window.v22RenderBookPreviewThumbs();
+  };
+
+  window.v22RemovePreviewPage = function(idx) {
+    window._v22BookPreviewPages.splice(idx, 1);
+    window.v22RenderBookPreviewThumbs();
+  };
+
+  window.v22RenderBookPreviewThumbs = function() {
+    const box = document.getElementById('v22-preview-pages-list');
+    if (!box) return;
+    if (!window._v22BookPreviewPages.length) {
+      box.innerHTML = '<div class="text-xs text-slate-400">এখনো কোনো প্রিভিউ পাতা আপলোড করা হয়নি।</div>';
+      return;
+    }
+    box.innerHTML = window._v22BookPreviewPages.map((p, i) => `
+      <div class="relative w-16 h-20 rounded-lg overflow-hidden border border-slate-200 shadow-sm">
+        <img src="${p}" class="w-full h-full object-cover" />
+        <button type="button" onclick="window.v22RemovePreviewPage(${i})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold">×</button>
+      </div>
+    `).join('');
+  };
+
+  window.v22AddBookReview = function() {
+    const nameEl = document.getElementById('v22-rev-name');
+    const rateEl = document.getElementById('v22-rev-rate');
+    const textEl = document.getElementById('v22-rev-text');
+    const name = (nameEl?.value || '').trim();
+    const text = (textEl?.value || '').trim();
+    const rating = Number(rateEl?.value || 5);
+    if (!text) { alert('অনুগ্রহ করে রিভিউ মন্তব্য লিখুন।'); return; }
+    window._v22BookReviews.push({ name: name || 'শিক্ষার্থী', rating, text });
+    if (nameEl) nameEl.value = '';
+    if (textEl) textEl.value = '';
+    window.v22RenderBookReviewList();
+  };
+
+  window.v22RemoveBookReview = function(idx) {
+    window._v22BookReviews.splice(idx, 1);
+    window.v22RenderBookReviewList();
+  };
+
+  window.v22RenderBookReviewList = function() {
+    const box = document.getElementById('v22-book-reviews-list');
+    if (!box) return;
+    if (!window._v22BookReviews.length) {
+      box.innerHTML = '<div class="text-xs text-slate-400">এখনো কোনো বইয়ের রিভিউ যোগ করা হয়নি।</div>';
+      return;
+    }
+    box.innerHTML = window._v22BookReviews.map((r, i) => `
+      <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+        <div>
+          <div class="font-bold text-slate-900">${window.esc(r.name)} <span class="text-amber-500">${'★'.repeat(r.rating || 5)}</span></div>
+          <div class="text-slate-600 mt-0.5">${window.esc(r.text)}</div>
+        </div>
+        <button type="button" onclick="window.v22RemoveBookReview(${i})" class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 font-bold">✕</button>
+      </div>
+    `).join('');
+  };
+
+  window.v16OpenBookModal = function(bookId) {
+    const list = (typeof window.v18GetMergedBooks === 'function')
+      ? window.v18GetMergedBooks()
+      : (JSON.parse(localStorage.getItem('eha_books') || '[]') || []);
+    const b = bookId ? (list.find(x => String(x.id) === String(bookId)) || null) : null;
+    window._v20BookCover = b ? (b.coverImage || b.cover || '') : '';
+    window._v22BookMockup = b ? (b.mockupImage || '') : '';
+    window._v22BookPreviewPages = b && Array.isArray(b.previewPages) ? [...b.previewPages] : [];
+    window._v22BookReviews = b && Array.isArray(b.reviews) ? b.reviews.map(r => ({ ...r })) : [];
+
+    const cats = window.v22GetAllCategories();
+    const curCat = b ? (b.category || 'বই') : 'বই';
+    if (curCat && !cats.includes(curCat)) cats.unshift(curCat);
+    const curStatus = b ? (b.status || 'Published') : 'Published';
+
+    window.openModal(
+      b ? 'বই সম্পাদনা (সম্পূর্ণ কন্ট্রোল)' : 'নতুন বই যোগ করুন',
+      `<form id="v22-book-form" onsubmit="window.v16SaveBook(event, '${b ? window.esc(b.id) : ''}')" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">বইয়ের নাম *</label>
+            <input name="title" required value="${window.esc(b ? (b.title || '') : '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" placeholder="যেমন: Spoken English Guide" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">ক্যাটাগরি *</label>
+              <button type="button" onclick="window.v22AddCustomCategory('v22-book-cat-sel')" class="text-[11px] font-bold text-blue-600 hover:underline">+ নতুন ক্যাটাগরি</button>
+            </div>
+            <select id="v22-book-cat-sel" name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              ${cats.map(c => `<option value="${window.esc(c)}" ${c === curCat ? 'selected' : ''}>${window.esc(c)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">দাম (৳) *</label>
+            <input type="number" name="price" required value="${b ? (b.price || 500) : 500}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">আগের দাম (৳)</label>
+            <input type="number" name="oldPrice" value="${b ? (b.oldPrice || 0) : 0}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">পৃষ্ঠা সংখ্যা</label>
+            <input name="pages" value="${window.esc(b ? (b.pages || '২০০ পৃষ্ঠা') : '২০০ পৃষ্ঠা')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">স্ট্যাটাস</label>
+            <select name="status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Published" ${curStatus === 'Published' || curStatus === 'Publish' ? 'selected' : ''}>প্রকাশিত</option>
+              <option value="Draft" ${curStatus === 'Draft' ? 'selected' : ''}>খসড়া (Draft)</option>
+              <option value="Hidden" ${curStatus === 'Hidden' ? 'selected' : ''}>লুকানো (Hidden)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">লেখক</label>
+            <input name="author" value="${window.esc(b ? (b.author || 'Hafez Kawsar (কাওসার আল মামুন)') : 'Hafez Kawsar (কাওসার আল মামুন)')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ব্যাজ (যেমন: Most Selling)</label>
+            <input name="badge" value="${window.esc(b ? (b.badge || '') : '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="ঐচ্ছিক" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">সংক্ষিপ্ত বিবরণ</label>
+          <textarea name="description" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">${window.esc(b ? (b.description || '') : '')}</textarea>
+        </div>
+
+        <!-- 16:9 Book Cover Upload -->
+        <div class="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2">
+          <div class="text-xs font-extrabold text-slate-900">১. বইয়ের কভার থাম্বনেইল (16:9 YouTube সাইজ)</div>
+          <div id="v22-book-cover-prev" class="w-full aspect-video rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center text-xs text-slate-400">
+            ${window._v20BookCover ? `<img src="${window._v20BookCover}" class="w-full h-full object-cover" />` : 'কোনো কভার ছবি নেই'}
+          </div>
+          <input type="file" accept="image/*" onchange="window.v22HandleBookCoverUpload(this)" class="text-xs w-full" />
+          <input name="coverUrl" value="" placeholder="অথবা ছবির লিংক দিন..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+        </div>
+
+        <!-- Mockup Image Upload -->
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+          <div class="text-xs font-extrabold text-slate-900">২. বইয়ের মকআপ / বড় অতিরিক্ত ছবি (বিস্তারিত পেজের বাম পাশে দেখাবে)</div>
+          <div id="v22-book-mockup-prev" class="text-xs text-slate-400">
+            ${window._v22BookMockup ? `<img src="${window._v22BookMockup}" class="w-full h-36 object-cover rounded-xl" />` : 'কোনো মকআপ ছবি আপলোড করা হয়নি'}
+          </div>
+          <input type="file" accept="image/*" onchange="window.v22HandleBookMockupUpload(this)" class="text-xs w-full" />
+        </div>
+
+        <!-- Preview Pages Upload -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <div class="text-xs font-extrabold text-slate-900">৩. কিছু পেজ পড়ে দেখুন (একাধিক পৃষ্ঠার ছবি আপলোড করুন)</div>
+          <input type="file" accept="image/*" multiple onchange="window.v22HandlePreviewPagesUpload(this)" class="text-xs w-full" />
+          <div id="v22-preview-pages-list" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <!-- Book Reviews -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+          <div class="text-xs font-extrabold text-slate-900">৪. বইয়ের রিভিউ যোগ করুন (শিক্ষার্থীরা কে কী বলেছে)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="v22-rev-name" placeholder="শিক্ষার্থীর নাম" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />
+            <select id="v22-rev-rate" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white">
+              <option value="5">★★★★★ (5 স্টার)</option>
+              <option value="4">★★★★ (4 স্টার)</option>
+              <option value="3">★★★ (3 স্টার)</option>
+            </select>
+            <button type="button" onclick="window.v22AddBookReview()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">+ রিভিউ যোগ</button>
+          </div>
+          <textarea id="v22-rev-text" rows="2" placeholder="মন্তব্য লিখুন..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"></textarea>
+          <div id="v22-book-reviews-list" class="space-y-1.5"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600">বাতিল</button>
+          <button type="submit" class="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow">সেভ করুন</button>
+        </div>
+      </form>`
+    );
+    setTimeout(() => {
+      window.v22RenderBookPreviewThumbs();
+      window.v22RenderBookReviewList();
+    }, 60);
+  };
+
+  window.v16SaveBook = function(e, bookId) {
+    if (e && e.preventDefault) e.preventDefault();
+    const f = new FormData(e.target);
+    const list = (typeof window.v18GetMergedBooks === 'function')
+      ? window.v18GetMergedBooks()
+      : (JSON.parse(localStorage.getItem('eha_books') || '[]') || []);
+    const idx = bookId ? list.findIndex(x => String(x.id) === String(bookId)) : -1;
+    const existing = idx >= 0 ? list[idx] : {};
+    const coverUrl = String(f.get('coverUrl') || '').trim();
+    const finalCover = coverUrl || window._v20BookCover || existing.coverImage || '';
+    const updated = Object.assign({}, existing, {
+      id: bookId || ('book-' + Date.now()),
+      title: String(f.get('title') || '').trim(),
+      name: String(f.get('title') || '').trim(),
+      category: String(f.get('category') || 'বই'),
+      price: Number(f.get('price') || 0),
+      oldPrice: Number(f.get('oldPrice') || 0),
+      badge: String(f.get('badge') || '').trim(),
+      status: String(f.get('status') || 'Published'),
+      author: String(f.get('author') || 'Hafez Kawsar (কাওসার আল মামুন)').trim(),
+      pages: String(f.get('pages') || '২০০ পৃষ্ঠা').trim(),
+      coverImage: finalCover,
+      cover: finalCover,
+      mockupImage: window._v22BookMockup || existing.mockupImage || '',
+      previewPages: Array.isArray(window._v22BookPreviewPages) ? window._v22BookPreviewPages : [],
+      reviews: Array.isArray(window._v22BookReviews) ? window._v22BookReviews : [],
+      description: String(f.get('description') || '').trim()
+    });
+    if (idx >= 0) list[idx] = updated;
+    else list.unshift(updated);
+
+    try {
+      const del = (JSON.parse(localStorage.getItem('eha_deleted_books') || '[]') || []).filter(x => String(x) !== String(updated.id));
+      if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_deleted_books', del);
+      else localStorage.setItem('eha_deleted_books', JSON.stringify(del));
+    } catch (_) {}
+
+    if (window.state) window.state.books = list;
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_books', list);
+    else localStorage.setItem('eha_books', JSON.stringify(list));
+
+    window.closeModal();
+    if (typeof window.showToast === 'function') window.showToast('✓ বই, মকআপ, প্রিভিউ পাতা ও রিভিউ সেভ হয়েছে!', 'success');
+    if (typeof window.v18EnhanceBooksView === 'function') window.v18EnhanceBooksView();
+  };
+
+  // === Site Settings: Website Font & Navigation Size Control ===
+  window.v22SetFontScale = function(scale) {
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+    cfg.siteFontScale = Number(scale);
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_site_config', cfg);
+    else localStorage.setItem('eha_site_config', JSON.stringify(cfg));
+    document.querySelectorAll('.v22-fs-btn').forEach(btn => {
+      const active = Number(btn.dataset.scale) === Number(scale);
+      btn.className = active
+        ? 'v22-fs-btn px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow'
+        : 'v22-fs-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-blue-50';
+    });
+    if (typeof window.showToast === 'function') window.showToast('✓ ওয়েবসাইটের ফন্ট সাইজ আপডেট হয়েছে!', 'success');
+  };
+
+  function injectAdminEnhancements() {
+    // 1. Inject Font Size Control inside Site Settings (near v21-marquee-ctrl-box or cfg-hero-vid)
+    const mqBox = document.getElementById('v21-marquee-ctrl-box');
+    if (mqBox && !document.getElementById('v22-font-ctrl-box')) {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+      const cur = Number(cfg.siteFontScale || 1.07);
+      const fb = document.createElement('div');
+      fb.id = 'v22-font-ctrl-box';
+      fb.className = 'rounded-2xl border-2 border-indigo-200 bg-indigo-50/70 p-4 sm:p-5 my-4 space-y-2.5';
+      fb.innerHTML = `
+        <div>
+          <h4 class="text-sm sm:text-base font-extrabold text-slate-900">ওয়েবসাইট ফন্ট ও নেভিগেশন সাইজ কন্ট্রোল</h4>
+          <p class="text-xs text-slate-600">মোবাইল ও কম্পিউটার উভয় জায়গায় লেখা এবং মেনু বাটন কত বড় দেখাবে তা ঠিক করুন।</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${[
+            [1.0, 'ছোট (100%)'],
+            [1.07, 'মিডিয়াম (107%)'],
+            [1.14, 'লার্জ (114%)'],
+            [1.22, 'বড় লার্জ (122%)']
+          ].map(([s, lbl]) => `
+            <button type="button" data-scale="${s}" onclick="window.v22SetFontScale(${s})"
+              class="v22-fs-btn ${Math.abs(cur - s) < 0.02 ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shadow' : 'px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-blue-50'}">${lbl}</button>
+          `).join('')}
+        </div>`;
+      mqBox.parentElement.insertBefore(fb, mqBox.nextSibling);
+    }
+
+    // 2. Inject Course Mode Label + Enrolled Count + Show/Hide controls inside Course Editor if present
+    const cTitle = document.getElementById('course-title') || document.querySelector('input[name="title"]');
+    const isCourseEditor = cTitle && (document.getElementById('course-category') || document.getElementById('course-rating-stars') || document.getElementById('course-price'));
+    if (isCourseEditor && !document.getElementById('v22-course-extra-box')) {
+      const box = document.createElement('div');
+      box.id = 'v22-course-extra-box';
+      box.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 my-4 space-y-3';
+      const cd = window.state?.courseDraft || {};
+      const cats = window.v22GetAllCategories();
+      const curMode = cd.modeLabel || cd.badge || cd.category || 'লাইভ কোর্স';
+      const curEnr = cd.enrolledCount || '';
+      const showEnr = cd.showEnrolled !== false;
+      box.innerHTML = `
+        <div class="text-xs font-extrabold text-slate-900">কোর্স কার্ড ব্যাজ (লাইভ / ১-টু-১ এর পরিবর্তে) ও এনরোল সংখ্যা কন্ট্রোল</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-bold text-slate-700">কার্ড ব্যাজ / ক্যাটাগরি</label>
+              <button type="button" onclick="window.v22AddCustomCategory('v22-c-mode-sel')" class="text-[10px] font-bold text-blue-600">+ নতুন</button>
+            </div>
+            <select id="v22-c-mode-sel" onchange="if(window.state?.courseDraft){window.state.courseDraft.modeLabel=this.value;window.state.courseDraft.category=this.value;}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
+              ${cats.map(c => `<option value="${window.esc(c)}" ${c === curMode ? 'selected' : ''}>${window.esc(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">কতজন এনরোল করেছে</label>
+            <input type="number" id="v22-c-enr-cnt" value="${curEnr}" placeholder="যেমন: ২৫০"
+              oninput="if(window.state?.courseDraft) window.state.courseDraft.enrolledCount=Number(this.value||0);"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white" />
+          </div>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer pb-2">
+              <input type="checkbox" ${showEnr ? 'checked' : ''} onchange="if(window.state?.courseDraft) window.state.courseDraft.showEnrolled=this.checked;" class="w-4 h-4 accent-emerald-600" />
+              <span>কার্ডে এনরোল সংখ্যা দেখান</span>
+            </label>
+          </div>
+        </div>`;
+      const host = cTitle.closest('.grid') || cTitle.parentElement;
+      if (host && host.parentElement) host.parentElement.insertBefore(box, host.nextSibling);
+    }
+  }
+
+  setInterval(injectAdminEnhancements, 700);
+})();
+</script>
+<!-- EHA_V22_ADMIN_END -->
+
 </body>
 </html>

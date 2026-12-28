@@ -1883,7 +1883,7 @@
           <div class="p-5 flex flex-col flex-1 gap-2.5">
             <div class="flex items-center justify-between gap-2">
               ${renderStarRating(c.reviewsCount)}
-              <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${rec ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">${rec ? 'রেকর্ডেড' : 'লাইভ / ১-টু-১'}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${rec ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">${(c.modeLabel || c.badge || c.category || (rec ? 'রেকর্ডেড' : 'লাইভ কোর্স'))}</span>${(c.showEnrolled !== false && Number(c.enrolledCount || 0) > 0) ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 ml-1.5">👥 ${c.enrolledCount} জন</span>` : ''}
             </div>
             <h3 onclick="openCourseDetail('${c.id}')" class="text-lg font-bold text-slate-900 leading-snug line-clamp-2 cursor-pointer hover:text-brand-blue transition">${c.name}</h3>
             <p class="text-sm text-brand-muted leading-relaxed line-clamp-2">${c.shortDesc}</p>
@@ -2777,12 +2777,17 @@
               <div class="lg:col-span-8 space-y-3">
                 ${state.cart.map(item => `
                   <div class="glass-card rounded-2xl p-4 flex items-center gap-4">
-                    <img src="${item.image}" alt="${item.name}" class="w-20 h-16 rounded-xl object-cover shrink-0 border border-brand-border" />
+                    ${(() => {
+                      const _title = item.name || item.title || 'পণ্য';
+                      const _label = item.typeLabel || item.category || (item.type === 'book' ? 'বই' : (item.type === 'pdf' ? 'পিডিএফ' : 'কোর্স'));
+                      const _img = item.image || item.coverImage || item.thumb || '';
+                      return `${_img ? `<img src="${_img}" alt="${_title}" class="w-24 h-16 rounded-xl object-cover shrink-0 border border-blue-100" />` : `<div class="w-24 h-16 rounded-xl shrink-0 bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center text-2xl">📘</div>`}
                     <div class="flex-1 min-w-0">
-                      <div class="text-xs text-blue-400">${item.typeLabel}</div>
-                      <div class="font-bold text-white text-sm sm:text-base truncate">${item.name}</div>
-                      <div class="text-sm text-brand-light font-semibold mt-0.5">${formatBDT(item.price)}</div>
-                    </div>
+                      <div class="text-xs font-bold text-blue-600">${_label}</div>
+                      <div class="font-bold text-slate-900 text-base truncate">${_title}</div>
+                      <div class="text-sm text-emerald-700 font-bold mt-0.5">${formatBDT(item.price)}</div>
+                    </div>`;
+                    })()}
                     <button type="button" onclick="removeFromCart('${item.id}')" class="w-9 h-9 rounded-lg btn-danger flex items-center justify-center shrink-0" aria-label="মুছে ফেলুন"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                   </div>
                 `).join('')}
@@ -5504,11 +5509,14 @@
     if (!b) return;
     const item = {
       id: b.id,
-      title: b.title,
+      name: b.title || b.name || 'বই',
+      title: b.title || b.name || 'বই',
+      typeLabel: b.category || 'বই',
+      category: b.category || 'বই',
       price: Number(b.price) || 500,
       qty: 1,
       type: 'book',
-      image: b.coverImage || ''
+      image: b.coverImage || b.mockupImage || ''
     };
     if (window.state) {
       if (!Array.isArray(window.state.cart)) window.state.cart = [];
@@ -5611,7 +5619,7 @@
             <p class="text-sm text-slate-500 mt-1">অ্যাডমিন প্যানেলের "বই" সেকশন থেকে নতুন বই প্রকাশ করুন অথবা লুকানো বই পুনরায় চালু করুন।</p>
           </div>
         ` : `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 v21-books-grid">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 v21-books-grid">
           ${cards}
         </div>
         `}
@@ -5693,6 +5701,44 @@
               <span class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700">${v11Esc(b.pages || 'বিস্তারিত গাইড')}</span>
               <span class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">${v11Esc(b.deliveryNote || 'সারা বাংলাদেশে ফ্রি ডেলিভারি')}</span>
             </div>
+
+            ${b.mockupImage ? `
+              <div class="mt-5 rounded-3xl overflow-hidden border border-blue-100 shadow-lg bg-white p-2">
+                <img src="${v11Esc(b.mockupImage)}" alt="${v11Esc(b.title)} মকআপ" class="w-full h-auto rounded-2xl object-cover" />
+              </div>
+            ` : ''}
+
+            ${(() => {
+              const pages = Array.isArray(b.previewPages) ? b.previewPages.filter(Boolean) : [];
+              window._v22ActivePreviewPages = pages;
+              window._v22ActivePreviewTitle = b.title || 'বই';
+              if (pages.length > 0) {
+                return `<button type="button" onclick="window.v22OpenBookPreview()" class="mt-5 w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition">
+                  <span>📖</span><span>কিছু পেজ পড়ে দেখুন (${pages.length} পাতা)</span>
+                </button>`;
+              }
+              return `<div class="mt-5 rounded-2xl border border-dashed border-blue-200 bg-blue-50/60 p-4 text-center">
+                <div class="text-sm font-bold text-blue-800">📖 কিছু পেজ পড়ে দেখুন</div>
+                <p class="text-xs text-slate-600 mt-1">অ্যাডমিন প্যানেল থেকে প্রিভিউ পেজ আপলোড করলে এখানে বইয়ের ভেতরের পাতা দেখা যাবে।</p>
+              </div>`;
+            })()}
+
+            ${(() => {
+              const revs = Array.isArray(b.reviews) ? b.reviews.filter(r => r && (r.text || r.comment)) : [];
+              if (revs.length === 0) return '';
+              return `<div class="mt-5 rounded-3xl bg-white/95 border border-blue-100 shadow-md p-5 space-y-3">
+                <h4 class="text-base font-extrabold text-slate-900">⭐ বই সম্পর্কে শিক্ষার্থীদের মতামত (${revs.length})</h4>
+                ${revs.map(r => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-sm font-bold text-slate-900">${v11Esc(r.name || 'শিক্ষার্থী')}</span>
+                      <span class="text-amber-500 text-xs font-bold">${'★'.repeat(Math.min(5, Math.max(1, Number(r.rating || 5))))}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed">${v11Esc(r.text || r.comment || '')}</p>
+                  </div>
+                `).join('')}
+              </div>`;
+            })()}
           </div>
 
           <!-- Right: Full Book Landing Details -->
@@ -6468,5 +6514,116 @@
 </script>
 <!-- EHA_V20_SHOWCASE_END -->
 
+<!-- EHA_V22_SITE_START -->
+<style>
+  /* === V22: Cleaner, Larger Website Font & Mobile Navigation === */
+  :root {
+    --eha-font-scale: 1.07;
+  }
+  html {
+    font-size: calc(16px * var(--eha-font-scale, 1.07)) !important;
+  }
+  header nav a, header nav button {
+    font-size: 0.96rem !important;
+    font-weight: 700 !important;
+  }
+  @media (max-width: 768px) {
+    html { font-size: calc(15.5px * var(--eha-font-scale, 1.07)) !important; }
+    header nav a, header nav button { font-size: 1.02rem !important; padding: 10px 14px !important; }
+  }
+  /* Hide legacy duplicate #eha-v6-multibooks section permanently! */
+  #eha-v6-multibooks {
+    display: none !important;
+  }
+  /* Bigger Book Cards */
+  .v21-books-grid h3 {
+    font-size: 1.2rem !important;
+    line-height: 1.45 !important;
+  }
+  .v21-books-grid .p-4 {
+    padding: 1.25rem !important;
+  }
+</style>
+<script>
+(function() {
+  function applyFontScale() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
+      const scale = Number(cfg.siteFontScale || 1.07);
+      if (scale >= 0.95 && scale <= 1.3) {
+        document.documentElement.style.setProperty('--eha-font-scale', String(scale));
+      }
+    } catch (_) {}
+  }
+
+  // Book "কিছু পেজ পড়ে দেখুন" Interactive Reader Modal
+  window.v22OpenBookPreview = function() {
+    const pages = window._v22ActivePreviewPages || [];
+    const title = window._v22ActivePreviewTitle || 'বই';
+    if (!pages.length) return;
+    let ov = document.getElementById('v22-book-preview-modal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'v22-book-preview-modal';
+      ov.className = 'fixed inset-0 z-[99999] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4';
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = `
+      <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-blue-100 p-5 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between gap-3 sticky top-0 bg-white/95 backdrop-blur py-2 border-b border-slate-100 z-10">
+          <div>
+            <span class="text-xs font-bold text-blue-600">প্রিভিউ পাতা</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${title}</h3>
+          </div>
+          <button type="button" onclick="document.getElementById('v22-book-preview-modal').remove()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 font-bold text-lg transition">×</button>
+        </div>
+        <div class="space-y-4">
+          ${pages.map((p, idx) => `
+            <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50">
+              <div class="px-4 py-2 bg-slate-100 text-xs font-bold text-slate-600">পৃষ্ঠা ${idx + 1}</div>
+              <img src="${p}" alt="Page ${idx + 1}" class="w-full h-auto block" />
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  };
+
+  // Remove duplicate #eha-v6-multibooks DOM node if injected
+  function cleanDuplicatesAndSync() {
+    applyFontScale();
+    document.querySelectorAll('#eha-v6-multibooks').forEach(el => el.remove());
+
+    // Hydrate Homepage Testimonials ('শিক্ষার্থীদের অভিজ্ঞতা') from eha_reviews if real reviews exist
+    try {
+      const revs = JSON.parse(localStorage.getItem('eha_reviews') || '[]') || [];
+      if (Array.isArray(revs) && revs.length > 0 && window.state?.route === 'home') {
+        const h2s = Array.from(document.querySelectorAll('h2')).filter(h => (h.textContent || '').includes('শিক্ষার্থীদের অভিজ্ঞতা'));
+        h2s.forEach(h => {
+          const sec = h.closest('section');
+          if (!sec || sec.dataset.v22RevDone === '1') return;
+          const grid = sec.querySelector('.grid');
+          if (!grid) return;
+          grid.innerHTML = revs.slice(0, 6).map(r => `
+            <div class="rounded-2xl bg-white/95 border border-blue-100 shadow-md p-5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-900">${r.name || r.student || 'শিক্ষার্থী'}</div>
+                  <div class="text-xs text-blue-600 font-semibold">${r.course || r.batch || 'English Hujur Academy'}</div>
+                </div>
+                <div class="text-amber-500 text-sm">${'★'.repeat(Math.min(5, Math.max(1, Number(r.rating || 5))))}</div>
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed">${r.text || r.comment || r.review || ''}</p>
+            </div>`).join('');
+          sec.dataset.v22RevDone = '1';
+        });
+      }
+    } catch (_) {}
+  }
+
+  applyFontScale();
+  setInterval(cleanDuplicatesAndSync, 800);
+})();
+</script>
+<!-- EHA_V22_SITE_END -->
 </body>
 </html>
