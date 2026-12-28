@@ -1,0 +1,157 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  phone        String?
+  passwordHash String
+  role         String       @default("STUDENT") // ADMIN | STUDENT
+  createdAt    DateTime     @default(now())
+  orders       Order[]
+  enrollments  Enrollment[]
+}
+
+model Book {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  author      String   @default("Hafez Kawsar (কাওসার আল মামুন)")
+  category    String   @default("Spoken") // Spoken | Reading | Kids | Vocabulary | Combo
+  badge       String   @default("")       // Most Selling | Best Value | Best Seller | New
+  price       Int      @default(500)
+  oldPrice    Int      @default(0)
+  edition     String   @default("১ম সংস্করণ")
+  pages       String   @default("২০০ পৃষ্ঠা")
+  stock       Int      @default(50)
+  coverImage  String   @default("")
+  description String   @default("")
+  highlights  String[] @default([])
+  chapters    String[] @default([])
+  status      String   @default("Publish") // Publish | Draft | Hide
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Course {
+  id             String       @id @default(cuid())
+  slug           String       @unique
+  title          String
+  category       String       @default("Live Course") // Live Course | Video Course | 1-to-1 Coaching
+  instructor     String       @default("কাওসার আল মামুন")
+  schedule       String       @default("শনি, সোম ও বুধ রাত ৯টা (Zoom)")
+  price          Int          @default(1000)
+  oldPrice       Int          @default(0)
+  thumbnail      String       @default("")
+  videoUrl       String       @default("")
+  shortDesc      String       @default("")
+  fullDesc       String       @default("")
+  learningScopes String[]     @default([])
+  status         String       @default("Publish") // Publish | Draft | Hide
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  enrollments    Enrollment[]
+}
+
+model PdfItem {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  category      String   @default("স্টাডি রুটিন")
+  author        String   @default("Hafez Kawsar")
+  price         Int      @default(50)
+  oldPrice      Int      @default(0)
+  coverImage    String   @default("")
+  fileUrl       String   @default("")
+  previewImages String[] @default([])
+  shortDesc     String   @default("")
+  fullDesc      String   @default("")
+  status        String   @default("Publish") // Publish | Draft | Hide
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model LandingPage {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  subtitle  String   @default("")
+  badge     String   @default("বিশেষ অফার")
+  price     Int      @default(0)
+  oldPrice  Int      @default(0)
+  btnText   String   @default("এখনই শুরু করুন")
+  btnUrl    String   @default("/courses")
+  videoUrl  String   @default("")
+  bannerImg String   @default("")
+  features  String[] @default([])
+  status    String   @default("Publish") // Publish | Draft | Hide
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  batch     String   @default("")
+  rating    Int      @default(5)
+  quote     String   @default("")
+  videoUrl  String   @default("")
+  thumbnail String   @default("")
+  status    String   @default("Publish") // Publish | Draft
+  createdAt DateTime @default(now())
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  userId        String?
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  address       String?
+  itemType      String   // BOOK | COURSE | PDF
+  itemId        String
+  itemTitle     String
+  qty           Int      @default(1)
+  totalAmount   Int
+  paymentMethod String   @default("COD") // COD | ONLINE
+  paymentRef    String?
+  status        String   @default("PENDING") // PENDING | CONFIRMED | DELIVERED | CANCELLED
+  createdAt     DateTime @default(now())
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}
+
+model DemoBooking {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  country   String   @default("Bangladesh")
+  goal      String   @default("")
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}
