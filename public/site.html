@@ -795,6 +795,81 @@
     };
     window.ehaApplyCoursesFromStorage();
 
+    // === EHA V18 ALL-7-IMAGES LIVE HYDRATION (Zero Design Change) ===
+    window.__EHA_DEFAULT_ASSETS__ = {
+      hero: ASSETS.hero,
+      coaching: ASSETS.coaching,
+      pdf: ASSETS.pdf
+    };
+    window.__EHA_DEFAULT_PDFS__ = (typeof PAID_PDFS !== 'undefined' ? PAID_PDFS.map(p => Object.assign({}, p)) : []);
+
+    window.ehaApplyAssetsFromStorage = function() {
+      try {
+        const cms = JSON.parse(localStorage.getItem('eha_full_cms') || '{}') || {};
+        const vip = JSON.parse(localStorage.getItem('eha_vip_config') || '{}') || {};
+        const heroThumb = String(cms.heroVideoThumb || '').trim();
+        const vipThumb = String(vip.videoThumb || '').trim();
+
+        // Update shared ASSETS in place so ALL pages (Home Hero, Home Coaching Banner, /coaching VIP Video) reflect Admin uploads!
+        ASSETS.hero = (heroThumb && (heroThumb.startsWith('http') || heroThumb.startsWith('data:')))
+          ? heroThumb
+          : window.__EHA_DEFAULT_ASSETS__.hero;
+
+        ASSETS.coaching = (vipThumb && (vipThumb.startsWith('http') || vipThumb.startsWith('data:')))
+          ? vipThumb
+          : window.__EHA_DEFAULT_ASSETS__.coaching;
+
+        // Also update any already-rendered Hero or Coaching video poster / background / img directly!
+        if (heroThumb && (heroThumb.startsWith('http') || heroThumb.startsWith('data:'))) {
+          document.querySelectorAll('img[data-eha-hero-thumb], .hero-video-thumb').forEach(el => { el.src = heroThumb; });
+          document.querySelectorAll('[data-eha-hero-poster]').forEach(el => { el.style.backgroundImage = `url("${heroThumb}")`; });
+        }
+        return !!(heroThumb || vipThumb);
+      } catch (e) {
+        return false;
+      }
+    };
+
+    window.ehaApplyPdfsFromStorage = function() {
+      try {
+        if (typeof PAID_PDFS === 'undefined') return false;
+        const raw = localStorage.getItem('eha_pdfs');
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return false;
+        const byId = {};
+        (window.__EHA_DEFAULT_PDFS__ || []).forEach(d => { byId[d.id] = d; });
+        const mapped = parsed
+          .filter(p => p && (p.name || p.title) && String(p.status || 'Publish').toLowerCase() !== 'draft' && String(p.status || '').toLowerCase() !== 'hidden')
+          .map(p => {
+            const fb = byId[p.id] || {};
+            const img = String(p.cover || p.image || p.thumbnail || '').trim();
+            return Object.assign({}, fb, p, {
+              id: p.id || fb.id || ('pdf-' + Math.random().toString(36).slice(2, 8)),
+              name: p.name || p.title || fb.name || '',
+              category: p.category || fb.category || 'পিডিএফ',
+              edition: p.edition || fb.edition || '১ম সংস্করণ',
+              price: Number(p.discountPrice || p.price || fb.price || 0),
+              fileType: p.fileType || p.productType || fb.fileType || 'PDF',
+              previewPages: Number(p.previewPages || fb.previewPages || (Array.isArray(p.previewImages) ? p.previewImages.length : 0)),
+              image: (img && (img.startsWith('http') || img.startsWith('data:'))) ? img : (fb.image || ASSETS.pdf),
+              shortDesc: p.shortDesc || p.description || fb.shortDesc || '',
+              verifiedType: p.verifiedType || p.productType || fb.verifiedType || 'PDF'
+            });
+          });
+        if (!mapped.length) return false;
+        PAID_PDFS.length = 0;
+        mapped.forEach(item => PAID_PDFS.push(item));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
+    window.ehaApplyAssetsFromStorage();
+    window.ehaApplyPdfsFromStorage();
+
+
 
     const FREE_RESOURCES = [
       { id: 'fr-1', name: 'দৈনন্দিন ভোকাবুলারি তালিকা (নমুনা)', category: 'ভোকাবুলারি', format: 'PDF টেমপ্লেট', desc: 'প্রাথমিক পর্যায়ে বহুল ব্যবহৃত শব্দ ও সহজ বাংলা অর্থ — অ্যাডমিন থেকে মূল ফাইল যুক্ত করা হবে।' },
@@ -5637,8 +5712,14 @@
         }
       }
       let coursesUpdated = false;
+      if (typeof window.ehaApplyAssetsFromStorage === 'function') {
+        if (window.ehaApplyAssetsFromStorage()) coursesUpdated = true;
+      }
+      if (typeof window.ehaApplyPdfsFromStorage === 'function') {
+        if (window.ehaApplyPdfsFromStorage()) coursesUpdated = true;
+      }
       if (typeof window.ehaApplyCoursesFromStorage === 'function') {
-        coursesUpdated = window.ehaApplyCoursesFromStorage();
+        if (window.ehaApplyCoursesFromStorage()) coursesUpdated = true;
       }
       if (typeof window.render === 'function' && (coursesUpdated || (window.state && (window.state.route === 'pdf' || window.state.route === 'courses' || window.state.route === 'home' || window.state.route === 'coaching')))) {
         window.render();
@@ -5731,6 +5812,45 @@
 })();
 </script>
 <!-- EHA_V16_SITE_END -->
+
+<!-- EHA_V18_MEDIA_SYNC_START -->
+<script>
+(function() {
+  function patchRenderedMedia() {
+    try {
+      const cms = JSON.parse(localStorage.getItem('eha_full_cms') || '{}') || {};
+      const vip = JSON.parse(localStorage.getItem('eha_vip_config') || '{}') || {};
+      const heroThumb = String(cms.heroVideoThumb || '').trim();
+      const vipThumb = String(vip.videoThumb || '').trim();
+
+      // Replace homepage Hero video gray YouTube placeholder if Admin uploaded heroVideoThumb
+      if (heroThumb && (heroThumb.startsWith('http') || heroThumb.startsWith('data:'))) {
+        document.querySelectorAll('img').forEach(img => {
+          const s = img.getAttribute('src') || '';
+          if (s.includes('img.youtube.com') || s.includes('ytimg.com')) {
+            img.src = heroThumb;
+            img.style.objectFit = 'cover';
+          }
+        });
+      }
+      // Also apply VIP video poster thumbnail if Admin uploaded vipThumb
+      if (vipThumb && (vipThumb.startsWith('http') || vipThumb.startsWith('data:'))) {
+        document.querySelectorAll('video').forEach(v => { v.setAttribute('poster', vipThumb); });
+      }
+    } catch (_) {}
+  }
+  const origOnLive = window.onLiveSyncUpdate;
+  window.addEventListener('storage', function() {
+    if (typeof window.ehaApplyAssetsFromStorage === 'function') window.ehaApplyAssetsFromStorage();
+    if (typeof window.ehaApplyPdfsFromStorage === 'function') window.ehaApplyPdfsFromStorage();
+    if (typeof window.ehaApplyCoursesFromStorage === 'function') window.ehaApplyCoursesFromStorage();
+    if (typeof window.render === 'function') window.render();
+    setTimeout(patchRenderedMedia, 80);
+  });
+  setInterval(patchRenderedMedia, 1500);
+})();
+</script>
+<!-- EHA_V18_MEDIA_SYNC_END -->
 
 </body>
 </html>
