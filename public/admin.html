@@ -280,6 +280,62 @@
     };
   }
 
+  
+  // Universal immediate persist helper (writes localStorage + immediate POST /api/cms + BroadcastChannel)
+  window.__ehaMapCoursesForSite = function(coursesArr) {
+    if (!Array.isArray(coursesArr)) return [];
+    return coursesArr.map(c => ({
+      id: c.id,
+      name: c.name,
+      category: c.category === 'Live Course' ? 'স্পোকেন ইংলিশ'
+              : c.category === 'Video Course' ? 'রেকর্ডেড কোর্স'
+              : c.category === '1-to-1 Coaching' ? 'ওয়ান-টু-ওয়ান কোচিং'
+              : (c.category || 'স্পোকেন ইংলিশ'),
+      type: c.type || (c.category === 'Video Course' ? 'রেকর্ডেড কোর্স' : 'লাইভ ব্যাচ (Zoom)'),
+      duration: c.duration || '২.৫ মাস',
+      classes: c.classes || (c.totalClasses ? c.totalClasses + 'টি ক্লাস' : '২৫টি ক্লাস'),
+      schedule: c.schedule || 'সপ্তাহে ৩ দিন',
+      start: c.start || 'চলমান',
+      price: Number(c.discountPrice || c.price || 0),
+      oldPrice: (c.discountPrice && c.price && Number(c.price) > Number(c.discountPrice)) ? Number(c.price) : (c.oldPrice || null),
+      discountBadge: c.badge || c.discountBadge || '',
+      reviewsCount: c.reviewsCount || '০টি রিভিউ',
+      introVideoUrl: c.introVideo || c.introVideoUrl || '',
+      image: c.thumbnail || c.image || '',
+      shortDesc: c.shortDesc || c.description || '',
+      status: c.status || 'Publish',
+      outcomes: Array.isArray(c.learningScopes) && c.learningScopes.length ? c.learningScopes : (Array.isArray(c.outcomes) ? c.outcomes : ['বাস্তব অনুশীলন ও ফিডব্যাক']),
+      paymentNote: c.paymentNote || 'বিকাশ/নগদ/রকেট | WhatsApp: 01627-726956',
+      audience: c.audience || 'বাংলাভাষী শিক্ষার্থী'
+    }));
+  };
+
+  window.__ehaPersistNow = function(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (err) {
+      if (typeof window.showToast === 'function') window.showToast('⚠ মেমোরি ভর্তি! ছোট ছবি ব্যবহার করুন।', 'error');
+      return;
+    }
+    const payload = {};
+    payload[key] = value;
+    fetch('/api/cms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(r => r.json().catch(() => ({}))).then(data => {
+      if (data && data.ok) {
+        const badge = document.getElementById('eha-v14-sync-badge');
+        if (badge) badge.textContent = '✓ ডেটাবেজে স্থায়ীভাবে সেভ হয়েছে';
+        try {
+          const bc = new BroadcastChannel('eha_cms_sync');
+          bc.postMessage({ ts: Date.now(), key: key });
+          bc.close();
+        } catch (_) {}
+      }
+    }).catch(() => {});
+  };
+
   // Close modal cleanly with Escape key
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') window.closeModal();
@@ -820,12 +876,20 @@
         state.courses.unshift(d);
         showToast('নতুন কোর্স সফলভাবে যোগ করা হয়েছে!', 'success');
       }
+      // IMMEDIATELY persist courses to localStorage + Neon DB (eha-v18-db)!
+      if (typeof window.__ehaPersistNow === 'function') {
+        const mapped = window.__ehaMapCoursesForSite(state.courses);
+        window.__ehaPersistNow('eha_courses', mapped);
+      }
       go('courses');
     }
 
     function deleteCourse(id) {
       state.courses = state.courses.filter(c => c.id !== id);
-      showToast('কোর্সটি তালিকা থেকে মুছে ফেলা হয়েছে।', 'info');
+      if (typeof window.__ehaPersistNow === 'function') {
+        window.__ehaPersistNow('eha_courses', window.__ehaMapCoursesForSite(state.courses));
+      }
+      showToast('কোর্সটি তালিকা ও ডেটাবেজ থেকে স্থায়ীভাবে মুছে ফেলা হয়েছে।', 'info');
       renderMain();
     }
 
@@ -838,7 +902,7 @@
       const modal = document.getElementById('modal-root');
       const content = document.getElementById('modal-content');
       content.innerHTML = `
-        <button type="button" onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-lg btn-secondary flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="window.closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-lg btn-secondary flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         <h2 class="text-xl font-bold text-white mb-4">নতুন পেইড PDF আপলোড করুন</h2>
         <form onsubmit="submitNewPdf(event)" class="space-y-4">
           <div><label class="block text-sm mb-1">PDF শিরোনাম *</label><input id="np-title" required placeholder="যেমন: স্পোকেন ইংলিশ ভোকাবুলারি PDF" class="w-full px-4 py-2.5 rounded-xl input-dark text-sm" /></div>
@@ -866,7 +930,7 @@
             </label>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl text-sm btn-secondary">বাতিল</button>
+            <button type="button" onclick="window.closeModal()" class="px-5 py-2.5 rounded-xl text-sm btn-secondary">বাতিল</button>
             <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold btn-primary">আপলোড ও প্রকাশ করুন</button>
           </div>
         </form>
@@ -898,9 +962,7 @@
       renderMain();
     }
 
-    function closeModal() {
-      document.getElementById('modal-root').classList.add('hidden');
-    }
+    function closeModal() { const r = document.getElementById('modal-root'); if (r) { r.classList.add('hidden'); r.style.display = 'none'; } }
 
     // =========================================================================
     // VIEWS
@@ -1276,7 +1338,7 @@
       const modal = document.getElementById('modal-root');
       const content = document.getElementById('modal-content');
       content.innerHTML = `
-        <button type="button" onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-lg btn-secondary flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="window.closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-lg btn-secondary flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         <h2 class="text-xl font-bold text-white mb-4">${existing ? 'PDF ও মূল্য সম্পাদনা করুন' : 'নতুন পেইড PDF আপলোড করুন'}</h2>
         <form onsubmit="savePdfForm(event)" class="space-y-4">
           <div><label class="block text-xs text-brand-muted mb-1">PDF শিরোনাম *</label><input id="pf-title" required value="${existing ? existing.title : ''}" class="w-full px-4 py-2.5 rounded-xl input-dark text-sm" /></div>
@@ -1310,7 +1372,7 @@
             </label>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl text-sm btn-secondary">বাতিল</button>
+            <button type="button" onclick="window.closeModal()" class="px-5 py-2.5 rounded-xl text-sm btn-secondary">বাতিল</button>
             <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold btn-primary">সংরক্ষণ করুন</button>
           </div>
         </form>
@@ -1781,7 +1843,7 @@
       content.innerHTML = `
         <div class="flex justify-end gap-2 mb-4 no-print">
           <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl text-xs font-semibold btn-primary flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> প্রিন্ট / PDF সেভ</button>
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs btn-secondary">বন্ধ করুন</button>
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl text-xs btn-secondary">বন্ধ করুন</button>
         </div>
         <div class="space-y-5 border border-brand-border rounded-xl p-6 bg-brand-deep/70">
           <div class="flex items-start justify-between border-b border-brand-border pb-4">
@@ -1823,7 +1885,7 @@
       const modal = document.getElementById('modal-root');
       const content = document.getElementById('modal-content');
       content.innerHTML = `
-        <button type="button" onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-lg btn-secondary flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="window.closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-lg btn-secondary flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         <h2 class="text-xl font-bold text-white mb-4">${b ? 'হার্ড কপি বই সম্পাদনা করুন' : 'নতুন হার্ড কপি বই যোগ করুন'}</h2>
         <form onsubmit="saveBookForm(event)" class="space-y-4">
           <div><label class="block text-xs text-brand-muted mb-1">বইয়ের নাম *</label><input id="bk-title" required value="${b ? b.title : ''}" class="w-full px-4 py-2.5 rounded-xl input-dark text-sm" /></div>
@@ -1852,7 +1914,7 @@
               </select>
             </div>
           </div>
-          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl text-sm btn-secondary">বাতিল</button><button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold btn-primary">সংরক্ষণ করুন</button></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="window.closeModal()" class="px-5 py-2.5 rounded-xl text-sm btn-secondary">বাতিল</button><button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold btn-primary">সংরক্ষণ করুন</button></div>
         </form>
       `;
       modal.classList.remove('hidden');
@@ -1928,7 +1990,7 @@
       const modal = document.getElementById('modal-root');
       const content = document.getElementById('modal-content');
       content.innerHTML = `
-        <button type="button" onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-lg btn-secondary flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="window.closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-lg btn-secondary flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
         <h2 class="text-xl font-bold text-white mb-4">${r ? 'ফ্রি রিসোর্স সম্পাদনা করুন' : 'নতুন ফ্রি রিসোর্স যোগ করুন'}</h2>
         <form onsubmit="saveFreeResource(event)" class="space-y-4">
           <div><label class="block text-xs text-brand-muted mb-1">রিসোর্সের নাম *</label><input id="fr-title" required value="${r ? r.title : ''}" class="w-full px-4 py-2.5 rounded-xl input-dark text-sm" /></div>
@@ -1952,7 +2014,7 @@
             <div id="fr-file-label" class="text-[11px] text-blue-300 mt-1">${r ? r.fileName : 'কোনো ফাইল নির্বাচিত নয়'}</div>
             <input type="file" accept=".pdf,.doc,.docx" class="hidden" onchange="if(this.files[0]){ window._tempFreeFile.fileName=this.files[0].name; window._tempFreeFile.fileSize=Math.round(this.files[0].size/1024)+' KB'; document.getElementById('fr-file-label').textContent=this.files[0].name; }" />
           </label>
-          <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl text-sm btn-secondary">বাতিল</button><button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold btn-primary">সংরক্ষণ করুন</button></div>
+          <div class="flex justify-end gap-2"><button type="button" onclick="window.closeModal()" class="px-5 py-2.5 rounded-xl text-sm btn-secondary">বাতিল</button><button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold btn-primary">সংরক্ষণ করুন</button></div>
         </form>
       `;
       modal.classList.remove('hidden');
@@ -3615,7 +3677,7 @@
     </div>`;
     root.classList.remove('hidden');
   }
-  function closeModal() { document.getElementById('modal-root')?.classList.add('hidden'); }
+  function closeModal() { const r = document.getElementById('modal-root'); if (r) { r.classList.add('hidden'); r.style.display = 'none'; } }
   window.ehaV5CloseModal = closeModal;
 
   // =========================================================================
@@ -4872,7 +4934,7 @@
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm bg-white hover:bg-slate-50">বাতিল</button>
+          <button type="button" onclick="window.closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm bg-white hover:bg-slate-50">বাতিল</button>
           <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow">Save (Publish)</button>
         </div>
       </form>
@@ -5153,7 +5215,23 @@
           const b = data.cms.eha_books;
           if (Array.isArray(b) && b.length > 0 && Array.isArray(window.state.books)) window.state.books = b;
           const c = data.cms.eha_courses;
-          if (Array.isArray(c) && c.length > 0 && Array.isArray(window.state.courses)) window.state.courses = c;
+          if (Array.isArray(c) && c.length > 0 && Array.isArray(window.state.courses)) {
+            const defById = {};
+            window.state.courses.forEach(dc => { defById[dc.id] = dc; });
+            window.state.courses = c.map(item => {
+              const fb = defById[item.id] || {};
+              return Object.assign({}, fb, item, {
+                thumbnail: (item.thumbnail || item.image || fb.thumbnail || ''),
+                price: Number(item.price || item.oldPrice || fb.price || 0),
+                discountPrice: Number(item.discountPrice || (item.oldPrice && item.price < item.oldPrice ? item.price : 0) || fb.discountPrice || 0),
+                status: item.status || fb.status || 'Publish',
+                category: item.category === 'স্পোকেন ইংলিশ' ? 'Live Course'
+                        : item.category === 'রেকর্ডেড কোর্স' ? 'Video Course'
+                        : item.category === 'ওয়ান-টু-ওয়ান কোচিং' ? '1-to-1 Coaching'
+                        : (item.category || fb.category || 'Live Course')
+              });
+            });
+          }
         } catch (_) {}
       }
       isPulling = false;
@@ -5493,7 +5571,7 @@
         </div>
 
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold">বাতিল</button>
+          <button type="button" onclick="window.closeModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold">বাতিল</button>
           <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow">সংরক্ষণ ও ওয়েবসাইটে আপডেট করুন</button>
         </div>
       </form>
@@ -5634,7 +5712,7 @@
           <textarea name="features" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900">${esc(Array.isArray(lp.features) ? lp.features.join('\n') : '')}</textarea>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold">বাতিল</button>
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold">বাতিল</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">সেভ করুন</button>
         </div>
       </form>
@@ -5751,7 +5829,7 @@
           <textarea name="quote" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900">${esc(r.quote||'')}</textarea>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold">বাতিল</button>
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold">বাতিল</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold">সংরক্ষণ করুন</button>
         </div>
       </form>
