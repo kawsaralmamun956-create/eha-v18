@@ -2522,7 +2522,7 @@
               <!-- Left: Clean Vertical Book Cover -->
               <div class="lg:col-span-3">
                 <div class="bg-white p-3 rounded-2xl border border-brand-border shadow-xl sticky top-28">
-                  <div class="rounded-xl overflow-hidden aspect-[3/4] bg-slate-100">
+                  <div class="rounded-xl overflow-hidden aspect-video bg-slate-100">
                     <img src="${cover}" alt="${b.title}" class="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -4600,7 +4600,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             ${books.map(b => `
               <div class="glass-card rounded-2xl overflow-hidden border border-slate-200 flex flex-col bg-white shadow-sm hover:shadow-md transition">
-                <div class="aspect-[3/4] bg-blue-50 overflow-hidden relative">
+                <div class="aspect-video bg-blue-50 overflow-hidden relative">
                   ${b.coverImage ? `<img src="${b.coverImage}" alt="${(b.title||'').replace(/"/g,'&quot;')}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex flex-col items-center justify-center text-blue-700 p-6 text-center"><div class="text-4xl mb-2">📚</div><div class="font-bold text-sm">${b.title||''}</div></div>`}
                   <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold">বই</span>
                 </div>
@@ -4898,7 +4898,7 @@
             <!-- Left 8 cols: Cover + Full Book Details -->
             <div class="lg:col-span-8 glass-card rounded-3xl p-5 sm:p-8 bg-white border border-slate-200 shadow-sm space-y-6">
               <div class="grid sm:grid-cols-12 gap-6 items-start">
-                <div class="sm:col-span-5 aspect-[3/4] rounded-2xl overflow-hidden bg-blue-50 border border-slate-200 shadow-md">
+                <div class="sm:col-span-5 aspect-video rounded-2xl overflow-hidden bg-blue-50 border border-slate-200 shadow-md">
                   ${b.coverImage ? `<img src="${b.coverImage}" alt="${(b.title||'').replace(/"/g,'&quot;')}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-blue-700"><div class="text-5xl mb-3">📚</div><div class="font-bold">${b.title||''}</div></div>`}
                 </div>
                 <div class="sm:col-span-7 space-y-3">
@@ -4977,7 +4977,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             ${books.map(b => `
               <div onclick="window.ehaOpenBookLandingPage('${b.id}')" class="cursor-pointer glass-card rounded-2xl overflow-hidden border border-slate-200 flex flex-col bg-white shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition">
-                <div class="aspect-[3/4] bg-blue-50 overflow-hidden relative">
+                <div class="aspect-video bg-blue-50 overflow-hidden relative">
                   ${b.coverImage ? `<img src="${b.coverImage}" alt="${(b.title||'').replace(/"/g,'&quot;')}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex flex-col items-center justify-center text-blue-700 p-6 text-center"><div class="text-4xl mb-2">📚</div><div class="font-bold text-sm">${b.title||''}</div></div>`}
                   <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold">বই</span>
                 </div>
@@ -5112,7 +5112,7 @@
             const showRibbon = b.badge || (i === 0 && activeCat === 'All');
             return `
               <div onclick="window.ehaOpenBookLandingPage('${b.id}')" class="eha-book-card eha-cc-light group cursor-pointer rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
-                <div class="relative aspect-[3/4] bg-gradient-to-br from-blue-50 to-slate-100 overflow-hidden">
+                <div class="relative aspect-video bg-gradient-to-br from-blue-50 to-slate-100 overflow-hidden">
                   ${showRibbon ? `<div class="eha-book-ribbon">${b.badge || 'Most Selling'}</div>` : ''}
                   <span class="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold backdrop-blur-sm">${b.category || 'Spoken'}</span>
                   ${offAmt > 0 ? `<span class="absolute top-9 right-2.5 z-10 px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-extrabold shadow">৳${offAmt} OFF</span>` : ''}
@@ -5667,7 +5667,7 @@
           <div class="lg:col-span-5">
             <div class="eha-v11-card eha-cc-light rounded-3xl overflow-hidden border border-blue-100 shadow-xl" style="cursor:default;">
               ${b.badge ? `<div class="eha-v11-ribbon">${v11Esc(b.badge)}</div>` : ''}
-              <div class="aspect-[3/4] w-full overflow-hidden">
+              <div class="aspect-video w-full overflow-hidden">
                 ${v11RenderCoverVisual(b)}
               </div>
             </div>
@@ -5858,7 +5858,13 @@
       if (typeof window.ehaApplyCoursesFromStorage === 'function') {
         if (window.ehaApplyCoursesFromStorage()) coursesUpdated = true;
       }
-      if (typeof window.render === 'function' && (coursesUpdated || (window.state && (window.state.route === 'pdf' || window.state.route === 'courses' || window.state.route === 'home' || window.state.route === 'coaching')))) {
+      // NEVER destroy a playing video/iframe on background DB sync (fixes auto-play refresh loop!)
+      const activeIframe = document.querySelector('#eha-hero-smart-box iframe, .aspect-video iframe, video');
+      const isHeroPlaying = !!(activeIframe && window.state && (window.state.route === 'home' || window.state.route === 'coaching' || window.state.route === 'course-detail'));
+      if (isHeroPlaying) {
+        if (typeof window.v19ApplyFaviconAndNotice === 'function') window.v19ApplyFaviconAndNotice();
+        if (typeof window.ehaApplyFullSiteCMS === 'function') setTimeout(window.ehaApplyFullSiteCMS, 40);
+      } else if (typeof window.render === 'function' && (coursesUpdated || (window.state && (window.state.route === 'pdf' || window.state.route === 'courses' || window.state.route === 'home' || window.state.route === 'coaching')))) {
         window.render();
         if (typeof window.ehaApplyFullSiteCMS === 'function') setTimeout(window.ehaApplyFullSiteCMS, 60);
       }
@@ -6060,11 +6066,10 @@
         try { heroVid.pause(); } catch (_) {}
       }
     }
-    // If hero uses an iframe, toggle autoplay query flag once
+    // NEVER reload an already-playing hero iframe (eliminates refresh loop!)
     const heroIframe = document.querySelector('iframe[data-eha-hero-auto]');
-    if (heroIframe && heroIframe.dataset.ehaHeroAuto !== String(shouldAuto)) {
+    if (heroIframe && heroIframe.dataset.ehaHeroAuto === undefined) {
       heroIframe.dataset.ehaHeroAuto = String(shouldAuto);
-      heroIframe.src = parsed.src;
     }
   }
 
@@ -6163,6 +6168,96 @@
 })();
 </script>
 <!-- EHA_V18_AUTOPLAY_END -->
+
+<!-- EHA_V19_SITE_MASTER_START -->
+<style>
+  /* 16:9 YouTube size for ALL Book Covers across /books storefront */
+  .v11-book-cover, .eha-book-cover, [data-book-cover] {
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .v11-book-cover img, .eha-book-cover img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+</style>
+<script>
+(function() {
+  function readJSON(k, fb) {
+    try { const r = localStorage.getItem(k); return r ? (JSON.parse(r) ?? fb) : fb; } catch (_) { return fb; }
+  }
+
+  window.v19ApplyFaviconAndNotice = function() {
+    const cfg = readJSON('eha_site_config', {});
+    // 1. Browser Tab Favicon (next to site name, just like YouTube!)
+    const logoUrl = String(cfg.siteLogoUrl || cfg.faviconUrl || '').trim();
+    if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('data:'))) {
+      let icon = document.querySelector('link[rel="icon"]');
+      if (!icon) {
+        icon = document.createElement('link');
+        icon.rel = 'icon';
+        document.head.appendChild(icon);
+      }
+      if (icon.href !== logoUrl) icon.href = logoUrl;
+      // Also update navbar brand icon if present
+      document.querySelectorAll('header .brand-logo-img, img[data-eha-logo]').forEach(el => { el.src = logoUrl; });
+    }
+
+    // 2. Notice Bar ON/OFF + Highlight Style
+    const notice = readJSON('eha_notice_design', null);
+    const bar = document.getElementById('offer-countdown-bar');
+    if (bar && notice) {
+      if (notice.enabled === false) {
+        bar.style.setProperty('display', 'none', 'important');
+      } else {
+        bar.style.removeProperty('display');
+        const themes = {
+          blue:   'linear-gradient(90deg,#1e3a8a 0%,#2563eb 50%,#1d4ed8 100%)',
+          red:    'linear-gradient(90deg,#991b1b 0%,#dc2626 50%,#b91c1c 100%)',
+          amber:  'linear-gradient(90deg,#b45309 0%,#f59e0b 50%,#d97706 100%)',
+          green:  'linear-gradient(90deg,#065f46 0%,#059669 50%,#047857 100%)'
+        };
+        if (themes[notice.theme]) bar.style.background = themes[notice.theme];
+        if (notice.text) {
+          const txtEl = bar.querySelector('.notice-text, p, span.text-white, span.font-medium');
+          // Safely update badge text if present
+          const badgeEl = bar.querySelector('span.rounded-full, span.bg-red-500, span.bg-rose-600');
+          if (badgeEl && notice.badge) badgeEl.textContent = notice.badge;
+        }
+      }
+    }
+
+    // 3. Instructor Photo inside Course Detail card
+    const instPhoto = String(cfg.instructorPhoto || '').trim();
+    if (instPhoto && (instPhoto.startsWith('http') || instPhoto.startsWith('data:'))) {
+      document.querySelectorAll('h3, h4, div').forEach(el => {
+        if ((el.textContent || '').trim() === 'আপনার ইন্সট্রাক্টর') {
+          const card = el.parentElement;
+          if (!card) return;
+          const iconBox = card.querySelector('.rounded-full, .bg-blue-600');
+          if (iconBox && !iconBox.dataset.v19InstDone) {
+            iconBox.dataset.v19InstDone = '1';
+            iconBox.innerHTML = `<img src="${instPhoto}" alt="Instructor" class="w-full h-full object-cover rounded-full" />`;
+            iconBox.style.overflow = 'hidden';
+            iconBox.style.padding = '0';
+          }
+        }
+      });
+    }
+  };
+
+  // Run safely without ever touching iframes or videos!
+  setInterval(window.v19ApplyFaviconAndNotice, 900);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.v19ApplyFaviconAndNotice);
+  } else {
+    window.v19ApplyFaviconAndNotice();
+  }
+})();
+</script>
+<!-- EHA_V19_SITE_MASTER_END -->
 
 </body>
 </html>

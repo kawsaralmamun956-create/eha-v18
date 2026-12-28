@@ -6158,8 +6158,8 @@
             const hasImg = b.coverImage && (b.coverImage.startsWith('http') || b.coverImage.startsWith('data:'));
             const grad = b.gradient || 'linear-gradient(155deg,#1e3a8a 0%,#2563eb 60%,#3b82f6 100%)';
             const coverHtml = hasImg
-              ? `<img src="${b.coverImage}" alt="${window.esc(b.title)}" class="w-full h-56 object-cover" />`
-              : `<div class="w-full h-56 flex flex-col justify-between p-5 text-white" style="background:${grad}">
+              ? `<img src="${b.coverImage}" alt="${window.esc(b.title)}" class="w-full aspect-video object-cover" />`
+              : `<div class="w-full aspect-video flex flex-col justify-between p-4 text-white" style="background:${grad}">
                   <div class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/20 w-fit">${window.esc(b.coverTag || b.category || 'BOOK')}</div>
                   <div class="text-lg font-extrabold leading-snug whitespace-pre-line">${window.esc(b.coverTitle || b.title)}</div>
                   <div class="text-[11px] opacity-90 flex justify-between"><span>${window.esc(b.pages || '')}</span><span>Hafez Kawsar</span></div>
@@ -6541,6 +6541,312 @@
 })();
 </script>
 <!-- EHA_V18_EXTRA_AUTO_END -->
+
+<!-- EHA_V19_ADMIN_MASTER_START -->
+<script>
+(function() {
+  // === 1. Set Browser Tab Favicon inside Admin too ===
+  function applyAdminFavicon() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
+      const logo = String(cfg.siteLogoUrl || cfg.faviconUrl || '').trim();
+      if (logo && (logo.startsWith('http') || logo.startsWith('data:'))) {
+        let icon = document.querySelector('link[rel="icon"]');
+        if (!icon) { icon = document.createElement('link'); icon.rel = 'icon'; document.head.appendChild(icon); }
+        if (icon.href !== logo) icon.href = logo;
+      }
+    } catch (_) {}
+  }
+
+  // === 2. Reliable Save Book Hook (ensures Add New Book & Edit Book persist immediately to Neon DB!) ===
+  const _origV16SaveBook = window.v16SaveBook;
+  window.v16SaveBook = function(e, bookId) {
+    if (typeof _origV16SaveBook === 'function') {
+      _origV16SaveBook.call(this, e, bookId);
+    }
+    setTimeout(function() {
+      try {
+        const list = JSON.parse(localStorage.getItem('eha_books') || '[]') || [];
+        if (window.state) window.state.books = list;
+        if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_books', list);
+        if (typeof window.v18EnhanceBooksView === 'function') window.v18EnhanceBooksView();
+      } catch (_) {}
+    }, 120);
+  };
+
+  // === 3. Site Settings: Website Logo / Tab Favicon + Instructor Photo Uploaders ===
+  function attachLogoAndInstructorUploaders() {
+    const heroInp = document.getElementById('cfg-hero-vid');
+    if (!heroInp || document.getElementById('v19-branding-box')) return;
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+
+    const box = document.createElement('div');
+    box.id = 'v19-branding-box';
+    box.className = 'mb-5 p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-4';
+    box.innerHTML = `
+      <div class="text-sm font-bold text-indigo-950">🌐 ওয়েবসাইট লোগো, ট্যাব আইকন (Favicon) ও ইন্সট্রাক্টর ছবি</div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="p-3 rounded-xl bg-white border border-indigo-100 flex items-center gap-3">
+          <img id="v19-logo-prev" src="${window.esc(cfg.siteLogoUrl || '')}" style="${cfg.siteLogoUrl ? '' : 'display:none'}" class="w-14 h-14 object-contain rounded-xl border border-slate-200 bg-slate-50 shrink-0" />
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-slate-900">ব্রাউজার ট্যাব লোগো (Favicon)</div>
+            <button type="button" id="v19-logo-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">🖼️ লোগো আপলোড করুন</button>
+            <input type="file" id="v19-logo-file" accept="image/*" class="hidden" />
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-indigo-100 flex items-center gap-3">
+          <img id="v19-inst-prev" src="${window.esc(cfg.instructorPhoto || '')}" style="${cfg.instructorPhoto ? '' : 'display:none'}" class="w-14 h-14 object-cover rounded-full border border-slate-200 bg-slate-50 shrink-0" />
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-slate-900">আপনার ইন্সট্রাক্টর ছবি (কোর্স পেজ)</div>
+            <button type="button" id="v19-inst-btn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">👨‍🏫 ছবি আপলোড করুন</button>
+            <input type="file" id="v19-inst-file" accept="image/*" class="hidden" />
+          </div>
+        </div>
+      </div>`;
+
+    const card = heroInp.closest('.glass-card, .bg-white, section, div.rounded-2xl') || heroInp.parentElement;
+    if (card && card.parentElement) {
+      card.parentElement.insertBefore(box, card);
+    }
+
+    const wireUpload = (btnId, fileId, prevId, cfgKey, maxW) => {
+      const btn = document.getElementById(btnId);
+      const fi = document.getElementById(fileId);
+      const prev = document.getElementById(prevId);
+      if (!btn || !fi) return;
+      btn.onclick = () => fi.click();
+      fi.onchange = function(ev) {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const done = (dataUrl) => {
+          let c = {};
+          try { c = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+          c[cfgKey] = dataUrl;
+          if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_site_config', c);
+          else localStorage.setItem('eha_site_config', JSON.stringify(c));
+          if (prev) { prev.src = dataUrl; prev.style.display = 'block'; }
+          applyAdminFavicon();
+          if (typeof window.showToast === 'function') window.showToast('✓ সফলভাবে আপলোড ও ডেটাবেজে সেভ হয়েছে!', 'success');
+        };
+        if (typeof window.v12CompressImageFile === 'function') {
+          window.v12CompressImageFile(f, maxW, maxW, 0.88, done);
+        } else {
+          const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(f);
+        }
+      };
+    };
+    wireUpload('v19-logo-btn', 'v19-logo-file', 'v19-logo-prev', 'siteLogoUrl', 256);
+    wireUpload('v19-inst-btn', 'v19-inst-file', 'v19-inst-prev', 'instructorPhoto', 400);
+  }
+
+  // === 4. Notice Bar ON/OFF + Highlight Style Designer inside "নোটিশ ও অফার" ===
+  function attachNoticeDesigner() {
+    if (!window.state || window.state.page !== 'notice') return;
+    if (document.getElementById('v19-notice-designer')) return;
+    const main = document.getElementById('main-content') || document.querySelector('main');
+    if (!main) return;
+    let nd = { enabled: true, badge: 'জরুরি নোটিশ', theme: 'red' };
+    try { nd = Object.assign(nd, JSON.parse(localStorage.getItem('eha_notice_design') || '{}') || {}); } catch (_) {}
+
+    const panel = document.createElement('div');
+    panel.id = 'v19-notice-designer';
+    panel.className = 'mt-5 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4';
+    panel.innerHTML = `
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">নোটিশ চালু/বন্ধ ও হাইলাইট ডিজাইন</h3>
+          <p class="text-xs text-slate-500">ওয়েবসাইটের উপরের নোটিশ বারটি চালু বা বন্ধ রাখুন এবং পছন্দের হাইলাইট রঙ দিন।</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="v19-nd-on" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border ${nd.enabled !== false ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}">✓ চালু (ON)</button>
+          <button type="button" id="v19-nd-off" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border ${nd.enabled === false ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300'}">✕ বন্ধ (OFF)</button>
+        </div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-bold text-slate-700">হাইলাইট ব্যাজ লেখা</label>
+          <input id="v19-nd-badge" value="${window.esc(nd.badge || 'জরুরি নোটিশ')}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">নোটিশ বারের রঙ / থিম</label>
+          <select id="v19-nd-theme" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="red" ${nd.theme==='red'?'selected':''}>লাল হাইলাইট (Red Alert)</option>
+            <option value="blue" ${nd.theme==='blue'?'selected':''}>নীল গ্রেডিয়েন্ট (Royal Blue)</option>
+            <option value="amber" ${nd.theme==='amber'?'selected':''}>হলুদ হাইলাইট (Amber)</option>
+            <option value="green" ${nd.theme==='green'?'selected':''}>সবুজ ব্যানার (Emerald Green)</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" id="v19-nd-save" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">✓ নোটিশ ডিজাইন সেভ করুন</button>`;
+    main.appendChild(panel);
+
+    const saveNd = (overrideEnabled) => {
+      const cur = {
+        enabled: overrideEnabled !== undefined ? overrideEnabled : nd.enabled,
+        badge: (document.getElementById('v19-nd-badge')?.value || 'জরুরি নোটিশ').trim(),
+        theme: document.getElementById('v19-nd-theme')?.value || 'red'
+      };
+      nd = cur;
+      if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_notice_design', cur);
+      else localStorage.setItem('eha_notice_design', JSON.stringify(cur));
+      const onB = document.getElementById('v19-nd-on'), offB = document.getElementById('v19-nd-off');
+      if (onB) onB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold border ' + (cur.enabled ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300');
+      if (offB) offB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold border ' + (!cur.enabled ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300');
+      if (typeof window.showToast === 'function') window.showToast('✓ নোটিশ ডিজাইন ও স্ট্যাটাস সেভ হয়েছে!', 'success');
+    };
+    document.getElementById('v19-nd-on').onclick = () => saveNd(true);
+    document.getElementById('v19-nd-off').onclick = () => saveNd(false);
+    document.getElementById('v19-nd-save').onclick = () => saveNd();
+  }
+
+  // === 5. Multi-Offer / Bundle Creator inside "অফার, পপআপ ও বান্ডেল" ===
+  window.v19DeleteOffer = function(id) {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('eha_custom_offers') || '[]') || []; } catch (_) {}
+    list = list.filter(x => String(x.id) !== String(id));
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_custom_offers', list);
+    else localStorage.setItem('eha_custom_offers', JSON.stringify(list));
+    const el = document.getElementById('v19-offers-builder'); if (el) el.remove();
+    attachOffersBuilder();
+  };
+
+  window.v19OpenOfferModal = function() {
+    window.openModal('নতুন অফার / বান্ডেল তৈরি করুন', `
+      <form onsubmit="window.v19SaveNewOffer(event)" class="space-y-3">
+        <div><label class="text-xs font-bold text-slate-700">অফারের শিরোনাম *</label><input name="title" required placeholder="যেমন: স্পোকেন + রিডিং স্পেশাল বান্ডেল" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-bold text-slate-700">অফার মূল্য (৳) *</label><input name="price" type="number" required value="990" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/></div>
+          <div><label class="text-xs font-bold text-slate-700">পূর্বমূল্য (৳)</label><input name="oldPrice" type="number" value="2500" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-bold text-slate-700">ব্যাজ লেখা</label><input name="badge" value="স্পেশাল অফার" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/></div>
+          <div><label class="text-xs font-bold text-slate-700">বাটন লিংক</label><input name="link" value="#courses" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/></div>
+        </div>
+        <div><label class="text-xs font-bold text-slate-700">সংক্ষিপ্ত বিবরণ</label><textarea name="desc" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">✓ অফার সেভ করুন</button>
+        </div>
+      </form>`);
+  };
+
+  window.v19SaveNewOffer = function(e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('eha_custom_offers') || '[]') || []; } catch (_) {}
+    list.unshift({
+      id: 'off-' + Date.now(),
+      title: String(f.get('title') || '').trim(),
+      price: Number(f.get('price') || 0),
+      oldPrice: Number(f.get('oldPrice') || 0),
+      badge: String(f.get('badge') || 'স্পেশাল অফার').trim(),
+      link: String(f.get('link') || '#courses').trim(),
+      desc: String(f.get('desc') || '').trim()
+    });
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_custom_offers', list);
+    else localStorage.setItem('eha_custom_offers', JSON.stringify(list));
+    window.closeModal();
+    if (typeof window.showToast === 'function') window.showToast('✓ নতুন অফার তৈরি ও ডেটাবেজে সেভ হয়েছে!', 'success');
+    const el = document.getElementById('v19-offers-builder'); if (el) el.remove();
+    attachOffersBuilder();
+  };
+
+  function attachOffersBuilder() {
+    if (!window.state || window.state.page !== 'offers') return;
+    if (document.getElementById('v19-offers-builder')) return;
+    const main = document.getElementById('main-content') || document.querySelector('main');
+    if (!main) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('eha_custom_offers') || '[]') || []; } catch (_) {}
+
+    const wrap = document.createElement('div');
+    wrap.id = 'v19-offers-builder';
+    wrap.className = 'mt-6 p-5 rounded-2xl bg-white border border-blue-200 shadow-sm space-y-4';
+    wrap.innerHTML = `
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">কাস্টম অফার ও বান্ডেল ম্যানেজার (মোট: ${list.length}টি)</h3>
+          <p class="text-xs text-slate-500">এখান থেকে নতুন নতুন অফার ও বান্ডেল তৈরি, ডিজাইন ও ডিলিট করতে পারবেন।</p>
+        </div>
+        <button type="button" onclick="window.v19OpenOfferModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">+ নতুন অফার / বান্ডেল তৈরি করুন</button>
+      </div>
+      ${list.length === 0 ? '<div class="p-4 rounded-xl bg-slate-50 text-xs text-slate-500 text-center">এখনো কোনো কাস্টম অফার তৈরি করা হয়নি। উপরের বাটনে ক্লিক করে প্রথম অফারটি বানান।</div>' : `
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${list.map(o => `
+            <div class="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-white border border-blue-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">${window.esc(o.badge || 'অফার')}</span>
+                <button type="button" onclick="window.v19DeleteOffer('${window.esc(o.id)}')" class="text-xs text-rose-600 font-bold hover:underline">মুছুন</button>
+              </div>
+              <div class="text-sm font-bold text-slate-900">${window.esc(o.title)}</div>
+              <div class="text-xs text-slate-600">${window.esc(o.desc || '')}</div>
+              <div class="text-base font-extrabold text-blue-700">৳${o.price} ${o.oldPrice > o.price ? `<span class="text-xs text-slate-400 line-through font-normal ml-1">৳${o.oldPrice}</span>` : ''}</div>
+            </div>`).join('')}
+        </div>`}`;
+    main.appendChild(wrap);
+  }
+
+  // === 6. Per-Course Rating, Review Count & Coupon Fields inside Course Form ===
+  function attachCourseExtraFields() {
+    if (!window.state || window.state.page !== 'course-form' || !window.state.editingCourseDraft) return;
+    if (document.getElementById('v19-course-extras')) return;
+    const main = document.getElementById('main-content') || document.querySelector('main');
+    if (!main) return;
+    const d = window.state.editingCourseDraft;
+
+    const card = document.createElement('div');
+    card.id = 'v19-course-extras';
+    card.className = 'mt-5 p-5 rounded-2xl bg-white border border-emerald-200 shadow-sm space-y-3';
+    card.innerHTML = `
+      <h3 class="text-sm font-bold text-slate-900">⭐ কোর্সের স্টার রেটিং, রিভিউ সংখ্যা ও নিজস্ব কুপন কোড</h3>
+      <div class="grid sm:grid-cols-4 gap-3">
+        <div>
+          <label class="text-xs font-bold text-slate-700">স্টার রেটিং (১–৫)</label>
+          <input id="v19-c-stars" value="${window.esc(d.ratingStars || '4.9')}" placeholder="4.9" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">রিভিউ সংখ্যা</label>
+          <input id="v19-c-reviews" value="${window.esc(d.reviewsCount || '৯৬৭ রিভিউ')}" placeholder="যেমন: ৯৬৭ রিভিউ" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">কোর্সের কুপন কোড</label>
+          <input id="v19-c-coupon" value="${window.esc(d.couponCode || '')}" placeholder="যেমন: SPOKEN200" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase"/>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">কুপন ছাড় (৳)</label>
+          <input id="v19-c-cdisc" type="number" value="${Number(d.couponDiscount || 0)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500">মান পরিবর্তন করলেই সাথে সাথে কোর্সের ড্রাফটে যুক্ত হবে—এরপর উপরে "আপডেট (প্রকাশ করুন)" ক্লিক করে সেভ করুন।</p>`;
+    main.appendChild(card);
+
+    const bind = (id, key, isNum) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        if (window.state && window.state.editingCourseDraft) {
+          window.state.editingCourseDraft[key] = isNum ? Number(el.value || 0) : el.value;
+        }
+      });
+    };
+    bind('v19-c-stars', 'ratingStars', false);
+    bind('v19-c-reviews', 'reviewsCount', false);
+    bind('v19-c-coupon', 'couponCode', false);
+    bind('v19-c-cdisc', 'couponDiscount', true);
+  }
+
+  setInterval(function() {
+    applyAdminFavicon();
+    attachLogoAndInstructorUploaders();
+    attachNoticeDesigner();
+    attachOffersBuilder();
+    attachCourseExtraFields();
+  }, 700);
+})();
+</script>
+<!-- EHA_V19_ADMIN_MASTER_END -->
 
 </body>
 </html>
