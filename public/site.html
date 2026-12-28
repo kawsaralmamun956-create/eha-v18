@@ -486,6 +486,34 @@
 </script>
 <!-- EHA_V18_SMART_VIDEO_END -->
 
+<!-- EHA_V25_SITE_POLISH_START -->
+<style>
+  /* === V25: Subtle Dynamic Polish for Website (Preserving Bright Light Theme!) === */
+  html { scroll-behavior: smooth; }
+  section {
+    transition: opacity 0.4s ease;
+  }
+  /* Smooth card hover lift on courses, PDFs & trust badges */
+  main article, main .glass-card {
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+  }
+  main article:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 0 22px 44px rgba(37, 99, 235, 0.15) !important;
+  }
+  /* Crisp button sheen & tactile click */
+  button, a.btn-primary {
+    transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
+  }
+  button:active {
+    transform: scale(0.97) !important;
+  }
+  /* Sleek glass navbar shadow on scroll */
+  header {
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
+  }
+</style>
+<!-- EHA_V25_SITE_POLISH_END -->
 </head>
 <body class="bg-brand-deep text-brand-light min-h-screen flex flex-col pb-20 md:pb-0">
 <!-- Live Offer Countdown Timer Bar (Editable from Admin Panel) -->
@@ -6625,5 +6653,786 @@
 })();
 </script>
 <!-- EHA_V22_SITE_END -->
+<!-- EHA_V23_STUDENT_HUB_START -->
+<style>
+  .eha-hub-tab {
+    padding: 0.6rem 1.05rem;
+    border-radius: 9999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    border: 1.5px solid rgba(37, 99, 235, 0.16);
+    background: #ffffff;
+    color: #334155;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .eha-hub-tab:hover {
+    border-color: #2563eb;
+    color: #1d4ed8;
+    background: #eff6ff;
+  }
+  .eha-hub-tab.active {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+  }
+</style>
+<script>
+(function() {
+  const HUB_KEY = 'eha_class_hub_v2';
+  const BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  const toBn = (v) => String(v ?? '').replace(/\d/g, d => BN[+d]);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const TIME_LABELS = {
+    '10:00':'সকাল ১০:০০ – ১১:০০', '14:00':'দুপুর ২:০০ – ৩:০০', '15:00':'বিকাল ৩:০০ – ৪:০০',
+    '16:00':'বিকাল ৪:০০ – ৫:০০', '17:00':'বিকাল ৫:০০ – ৬:০০', '18:00':'সন্ধ্যা ৬:০০ – ৭:০০',
+    '19:00':'সন্ধ্যা ৭:০০ – ৮:০০', '20:00':'রাত ৮:০০ – ৯:০০', '21:00':'রাত ৯:০০ – ১০:০০',
+    '22:00':'রাত ১০:০০ – ১১:০০', '23:00':'রাত ১১:০০ – ১২:০০'
+  };
+
+  function getHub() {
+    try {
+      const raw = localStorage.getItem(HUB_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            students: Array.isArray(parsed.students) ? parsed.students : [],
+            schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
+            classLogs: Array.isArray(parsed.classLogs) ? parsed.classLogs : [],
+            quizzes: Array.isArray(parsed.quizzes) ? parsed.quizzes : [],
+            quizResults: Array.isArray(parsed.quizResults) ? parsed.quizResults : [],
+            voiceNotes: Array.isArray(parsed.voiceNotes) ? parsed.voiceNotes : [],
+            invoices: Array.isArray(parsed.invoices) ? parsed.invoices : []
+          };
+        }
+      }
+    } catch (_) {}
+    return { students: [], schedules: [], classLogs: [], quizzes: [], quizResults: [], voiceNotes: [], invoices: [] };
+  }
+
+  function saveHub(hub) {
+    try { localStorage.setItem(HUB_KEY, JSON.stringify(hub)); } catch (_) {}
+    try {
+      fetch('/api/cms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: HUB_KEY, value: hub })
+      }).catch(() => {});
+    } catch (_) {}
+    try {
+      if ('BroadcastChannel' in window) {
+        const bc = new BroadcastChannel('eha_live_sync');
+        bc.postMessage({ key: HUB_KEY, ts: Date.now() });
+      }
+    } catch (_) {}
+  }
+
+  function matchStudent(hub, user) {
+    if (!user) return null;
+    const uName = String(user.name || '').trim().toLowerCase();
+    const uEmail = String(user.email || '').trim().toLowerCase();
+    const uPhone = String(user.phone || '').replace(/\D/g, '');
+    return hub.students.find(s => {
+      const sEmail = String(s.email || '').trim().toLowerCase();
+      const sPhone = String(s.phone || '').replace(/\D/g, '');
+      const sName = String(s.name || '').trim().toLowerCase();
+      if (uEmail && sEmail && uEmail === sEmail) return true;
+      if (uPhone && sPhone && uPhone.slice(-8) === sPhone.slice(-8)) return true;
+      if (uName && sName && uName === sName) return true;
+      return false;
+    }) || null;
+  }
+
+  window._v23StuTab = 'overview';
+  window._v23ActiveQuizId = null;
+  let stuRec = null;
+  let stuChunks = [];
+  let stuIsRec = false;
+  let stuRecStart = 0;
+  let stuRecTimer = null;
+
+  window.v23SetStuTab = function(t) {
+    window._v23StuTab = t;
+    window._v23ActiveQuizId = null;
+    window.v23RenderStudentHub(true);
+  };
+
+  window.v23SpeakEn = function(text) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  };
+
+  window.v23OpenSheet = function(logId) {
+    const hub = getHub();
+    const l = hub.classLogs.find(x => String(x.id) === String(logId));
+    if (!l) return;
+    if (l.sheetLink && /^https?:\/\//i.test(l.sheetLink)) {
+      window.open(l.sheetLink, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    let ov = document.getElementById('v23-sheet-modal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'v23-sheet-modal';
+      ov.className = 'fixed inset-0 z-[99999] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4';
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = `
+      <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-blue-200 space-y-4">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <div class="text-xs font-bold text-blue-600">ENGLISH HUJUR ACADEMY • ক্লাস শিট</div>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">${esc(l.subject)}</h3>
+            <div class="text-xs text-slate-500 mt-0.5">${esc(l.date)} • ${esc(l.student)}</div>
+          </div>
+          <button type="button" onclick="document.getElementById('v23-sheet-modal').remove()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-600 hover:text-white font-bold">×</button>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 leading-relaxed">
+          <div class="font-bold text-slate-900 mb-1">আজকের ক্লাসে যা পড়ানো হয়েছে:</div>
+          ${esc(l.summary || 'ক্লাসের সারসংক্ষেপ এখানে যুক্ত করা হবে।')}
+        </div>
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-sm text-slate-900 leading-relaxed">
+          <div class="font-bold text-blue-800 mb-1">হোমওয়ার্ক (বাড়ির কাজ):</div>
+          ${esc(l.homework || '')}
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">প্রিন্ট / PDF সেভ</button>
+        </div>
+      </div>`;
+  };
+
+  window.v23StartQuiz = function(qid) {
+    window._v23ActiveQuizId = qid;
+    window.v23RenderStudentHub(true);
+  };
+
+  window.v23SubmitQuiz = function(e, qid) {
+    if (e && e.preventDefault) e.preventDefault();
+    const hub = getHub();
+    const q = hub.quizzes.find(x => String(x.id) === String(qid));
+    if (!q) return;
+    const fd = new FormData(e.target);
+    let score = 0;
+    (q.questions || []).forEach(qs => {
+      if (Number(fd.get(qs.id)) === Number(qs.answer)) score++;
+    });
+    const total = Math.max(1, (q.questions || []).length);
+    const pct = Math.round((score / total) * 100);
+    const user = window.state?.user || {};
+    hub.quizResults.unshift({
+      id: 'QR' + Date.now(),
+      quizId: q.id,
+      quizTitle: q.title,
+      student: user.name || 'শিক্ষার্থী',
+      email: user.email || '',
+      score, total, pct,
+      date: new Date().toISOString().slice(0, 10)
+    });
+    saveHub(hub);
+    window._v23ActiveQuizId = null;
+    alert('মাশাআল্লাহ! কুইজ সম্পন্ন হয়েছে। আপনার স্কোর: ' + toBn(score) + '/' + toBn(total) + ' (' + toBn(pct) + '%)');
+    window.v23RenderStudentHub(true);
+  };
+
+  window.v23ToggleVoiceRec = async function() {
+    if (stuIsRec && stuRec) {
+      stuRec.stop();
+      stuIsRec = false;
+      clearInterval(stuRecTimer);
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('এই ব্রাউজারে মাইক্রোফোন রেকর্ডিং সাপোর্ট নেই। অনুগ্রহ করে Google Chrome ব্যবহার করুন।');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stuChunks = [];
+      stuRec = new MediaRecorder(stream);
+      stuRecStart = Date.now();
+      stuIsRec = true;
+      stuRec.ondataavailable = (ev) => { if (ev.data.size > 0) stuChunks.push(ev.data); };
+      stuRec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(stuChunks, { type: 'audio/webm' });
+        const secs = Math.max(1, Math.round((Date.now() - stuRecStart) / 1000));
+        const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = reader.result && String(reader.result).length < 650000 ? String(reader.result) : '';
+          const hub = getHub();
+          const user = window.state?.user || {};
+          const topic = (document.getElementById('v23-stu-vtopic')?.value || 'Speaking Homework').trim();
+          hub.voiceNotes.unshift({
+            id: 'VN' + Date.now(),
+            student: user.name || 'শিক্ষার্থী',
+            email: user.email || '',
+            topic,
+            date: new Date().toISOString().slice(0, 10),
+            duration: toBn(mm) + ':' + toBn(ss),
+            audioData: dataUrl,
+            audioLink: '',
+            feedback: 'নতুন জমা হয়েছে — শিক্ষকের ফিডব্যাকের অপেক্ষায়।',
+            score: 'অপেক্ষমাণ'
+          });
+          saveHub(hub);
+          window.v23RenderStudentHub(true);
+        };
+        reader.readAsDataURL(blob);
+      };
+      stuRec.start();
+      window.v23RenderStudentHub(true);
+      stuRecTimer = setInterval(() => {
+        const secs = Math.floor((Date.now() - stuRecStart) / 1000);
+        const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        const el = document.getElementById('v23-stu-rectimer');
+        if (el) el.textContent = toBn(mm) + ':' + toBn(ss);
+      }, 500);
+    } catch (_) {
+      stuIsRec = false;
+      alert('মাইক্রোফোন অনুমতি দেওয়া হয়নি। ব্রাউজারে Allow করে আবার চেষ্টা করুন।');
+    }
+  };
+
+  window.v24SubmitHomework = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const f = new FormData(e.target);
+    const hub = getHub();
+    if (!Array.isArray(hub.submissions)) hub.submissions = [];
+    const user = window.state?.user || {};
+    hub.submissions.unshift({
+      id: 'SUB' + Date.now(),
+      student: user.name || 'শিক্ষার্থী',
+      email: user.email || '',
+      topic: String(f.get('topic') || 'হোমওয়ার্ক').trim(),
+      text: String(f.get('text') || '').trim(),
+      link: String(f.get('link') || '').trim(),
+      date: new Date().toISOString().slice(0, 10)
+    });
+    saveHub(hub);
+    alert('✓ আপনার হোমওয়ার্ক সফলভাবে জমা হয়েছে! শিক্ষক আপনার প্রোফাইল থেকে এটি দেখতে পারবেন।');
+    window.v23RenderStudentHub(true);
+  };
+
+  window.v23SubmitVoiceLink = function() {
+    const link = (document.getElementById('v23-stu-vlink')?.value || '').trim();
+    const topic = (document.getElementById('v23-stu-vtopic')?.value || 'Speaking Homework').trim();
+    if (!link) return alert('ভয়েস রেকর্ডিংয়ের লিংক দিন।');
+    const hub = getHub();
+    const user = window.state?.user || {};
+    hub.voiceNotes.unshift({
+      id: 'VN' + Date.now(),
+      student: user.name || 'শিক্ষার্থী',
+      email: user.email || '',
+      topic,
+      date: new Date().toISOString().slice(0, 10),
+      duration: 'লিংক',
+      audioData: '',
+      audioLink: link,
+      feedback: 'নতুন জমা হয়েছে — শিক্ষকের ফিডব্যাকের অপেক্ষায়।',
+      score: 'অপেক্ষমাণ'
+    });
+    saveHub(hub);
+    window.v23RenderStudentHub(true);
+  };
+
+  window.v23RenderStudentHub = function(force) {
+    if (!window.state || window.state.route !== 'student' || !window.state.user) {
+      const old = document.getElementById('eha-v23-student-hub');
+      if (old) old.remove();
+      return;
+    }
+    const existing = document.getElementById('eha-v23-student-hub');
+    if (existing && !force) return;
+
+    const root = document.getElementById('view-root') || document.querySelector('main');
+    if (!root) return;
+
+    const hub = getHub();
+    const user = window.state.user;
+    const stu = matchStudent(hub, user);
+    const uNameLow = String(user.name || '').trim().toLowerCase();
+    const uEmailLow = String(user.email || '').trim().toLowerCase();
+
+    const myLogs = stu
+      ? hub.classLogs.filter(l => String(l.studentId) === String(stu.id) || String(l.student || '').toLowerCase() === String(stu.name || '').toLowerCase())
+      : hub.classLogs.filter(l => l.student === 'সবাই' || (uNameLow && String(l.student || '').toLowerCase() === uNameLow));
+
+    const mySchedules = stu
+      ? hub.schedules.filter(c => c.status !== 'বাতিল' && (String(c.studentId) === String(stu.id) || String(c.student || '').toLowerCase() === String(stu.name || '').toLowerCase()))
+      : hub.schedules.filter(c => c.status !== 'বাতিল' && c.student === 'সবাই');
+
+    const myQuizzes = hub.quizzes.filter(q =>
+      !q.assignedTo || q.assignedTo === 'সবাই' ||
+      (stu && String(q.assignedTo).toLowerCase() === String(stu.name || '').toLowerCase()) ||
+      (uNameLow && String(q.assignedTo).toLowerCase() === uNameLow)
+    );
+
+    const myResults = hub.quizResults.filter(r =>
+      (uEmailLow && String(r.email || '').toLowerCase() === uEmailLow) ||
+      (uNameLow && String(r.student || '').toLowerCase() === uNameLow) ||
+      (stu && String(r.student || '').toLowerCase() === String(stu.name || '').toLowerCase())
+    );
+
+    const myVoices = hub.voiceNotes.filter(v =>
+      (uEmailLow && String(v.email || '').toLowerCase() === uEmailLow) ||
+      (uNameLow && String(v.student || '').toLowerCase() === uNameLow) ||
+      (stu && String(v.student || '').toLowerCase() === String(stu.name || '').toLowerCase())
+    );
+
+    const totalClasses = stu ? Number(stu.totalClasses || 24) : 24;
+    const doneClasses = myLogs.length;
+    const remClasses = Math.max(0, totalClasses - doneClasses);
+    const pct = totalClasses > 0 ? Math.min(100, Math.round((doneClasses / totalClasses) * 100)) : 0;
+    const tab = window._v23StuTab || 'overview';
+    const latest = myLogs[0];
+
+    let bodyHTML = '';
+    if (tab === 'overview') {
+      bodyHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-blue-50/80 border border-blue-200 p-4">
+            <div class="text-xs font-bold text-blue-700">সম্পন্ন ক্লাস</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${toBn(doneClasses)} / ${toBn(totalClasses)} <span class="text-sm text-emerald-600">(${toBn(pct)}%)</span></div>
+            <div class="w-full h-2 bg-white rounded-full overflow-hidden mt-2"><div class="h-full bg-gradient-to-r from-blue-600 to-sky-500 rounded-full" style="width:${pct}%"></div></div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4">
+            <div class="text-xs font-bold text-emerald-700">বাকি ক্লাস</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${toBn(remClasses)} টি</div>
+            <div class="text-xs text-slate-600 mt-1">${stu ? esc(stu.course || 'English Hujur Course') : 'অ্যাডমিন আপনার ব্যাচ যুক্ত করলে এখানে দেখাবে'}</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4">
+            <div class="text-xs font-bold text-amber-800">পরবর্তী ক্লাস</div>
+            <div class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">${mySchedules[0] ? (esc(mySchedules[0].day) + ' • ' + (TIME_LABELS[mySchedules[0].time] || mySchedules[0].time)) : 'শীঘ্রই জানানো হবে'}</div>
+            <div class="text-xs text-slate-600 mt-1">${mySchedules[0] ? ('শিক্ষক: ' + esc(mySchedules[0].teacher || 'কাওসার স্যার')) : ''}</div>
+          </div>
+        </div>
+        ${latest ? `
+          <div class="mt-4 rounded-2xl bg-gradient-to-br from-blue-600/5 to-sky-50 border-2 border-blue-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">সর্বশেষ ক্লাস • ${esc(latest.date)}</span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${latest.status === 'সম্পন্ন' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(latest.status || 'চলমান')}</span>
+            </div>
+            <div>
+              <h4 class="text-lg font-extrabold text-slate-900">${esc(latest.subject)}</h4>
+              <p class="text-sm text-slate-700 mt-1">${esc(latest.summary || '')}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-blue-200 text-sm">
+              <strong class="text-blue-700">হোমওয়ার্ক:</strong> ${esc(latest.homework || '')}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="window.v23OpenSheet('${esc(latest.id)}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">📄 ক্লাস শিট / PDF দেখুন</button>
+              <button type="button" onclick="window.v23SetStuTab('voice')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🎤 ভয়েস হোমওয়ার্ক দিন</button>
+            </div>
+          </div>
+        ` : `<div class="mt-4 p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-600">আপনার জন্য নতুন ক্লাস ও রুটিন যুক্ত হলে এখানে সাথে সাথে দেখা যাবে।</div>`}
+        ${mySchedules.length ? `
+          <div class="mt-4 space-y-2">
+            <h4 class="text-sm font-extrabold text-slate-900">আপনার সাপ্তাহিক ক্লাস রুটিন</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${mySchedules.map(c => `
+                <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-bold text-slate-900">${esc(c.day)}</div>
+                    <div class="text-xs text-blue-700 font-semibold">${TIME_LABELS[c.time] || c.time}</div>
+                  </div>
+                  <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-bold">${esc(c.teacher || 'কাওসার স্যার')}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    } else if (tab === 'homework') {
+      const subForm = `
+        <form onsubmit="window.v24SubmitHomework(event)" class="mb-4 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
+          <div class="text-sm font-extrabold text-emerald-900">📤 হোমওয়ার্ক জমা দিন (সরাসরি আপনার প্রোফাইলে চলে যাবে)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input name="topic" required placeholder="টপিক / ক্লাস (যেমন: Day 1 Homework)" class="px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs" />
+            <input name="link" placeholder="Google Drive / ফাইল লিংক (ঐচ্ছিক)" class="px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs" />
+          </div>
+          <textarea name="text" rows="2" placeholder="আপনার উত্তর বা মন্তব্য লিখুন..." class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-xs"></textarea>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">হোমওয়ার্ক সাবমিট করুন</button>
+        </form>`;
+      bodyHTML = subForm + (myLogs.length ? `
+        <div class="space-y-3">
+          ${myLogs.map(l => `
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-base font-extrabold text-slate-900">${esc(l.subject)}</span>
+                  <span class="text-xs text-slate-500">(${esc(l.date)})</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${l.status === 'সম্পন্ন' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(l.status || 'চলমান')}</span>
+                </div>
+                ${l.summary ? `<p class="text-xs text-slate-600 mt-1">${esc(l.summary)}</p>` : ''}
+                <p class="text-sm text-blue-900 font-semibold mt-1">হোমওয়ার্ক: ${esc(l.homework)}</p>
+              </div>
+              <button type="button" onclick="window.v23OpenSheet('${esc(l.id)}')" class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 border border-blue-200 text-xs font-bold transition">📄 ${esc(l.sheetName || 'PDF শিট')}</button>
+            </div>
+          `).join('')}
+        </div>` : `<div class="p-8 rounded-2xl bg-slate-50 text-center text-sm text-slate-500">এখনো কোনো ক্লাস লগ বা হোমওয়ার্ক যোগ করা হয়নি।</div>`);
+    } else if (tab === 'quizzes') {
+      const activeQ = window._v23ActiveQuizId ? myQuizzes.find(q => String(q.id) === String(window._v23ActiveQuizId)) : null;
+      if (activeQ) {
+        bodyHTML = `
+          <form onsubmit="window.v23SubmitQuiz(event, '${esc(activeQ.id)}')" class="space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <h4 class="text-lg font-extrabold text-slate-900">${esc(activeQ.title)}</h4>
+              <button type="button" onclick="window._v23ActiveQuizId=null;window.v23RenderStudentHub(true);" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold">ফিরে যান</button>
+            </div>
+            ${(activeQ.questions || []).map((q, i) => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="font-bold text-slate-900 text-sm">${toBn(i + 1)}. ${esc(q.text)}</div>
+                  <button type="button" onclick="window.v23SpeakEn('${esc(q.text).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 text-xs font-bold">🔊 শুনুন</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${(q.options || []).map((opt, oi) => `
+                    <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-sm cursor-pointer hover:border-blue-400">
+                      <input type="radio" name="${esc(q.id)}" value="${oi}" required class="accent-blue-600" />
+                      <span>${esc(opt)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+            <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow">উত্তর জমা দিন</button>
+          </form>`;
+      } else {
+        bodyHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${myQuizzes.length ? myQuizzes.map(q => `
+              <div class="p-4 rounded-2xl bg-white border border-blue-100 shadow-sm space-y-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">${esc(q.subject || 'English')}</span>
+                <h4 class="text-base font-extrabold text-slate-900">${esc(q.title)}</h4>
+                <div class="text-xs text-slate-500">মোট প্রশ্ন: ${toBn((q.questions || []).length)} টি</div>
+                <button type="button" onclick="window.v23StartQuiz('${esc(q.id)}')" class="w-full mt-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">কুইজ শুরু করুন</button>
+              </div>`).join('') : `<div class="col-span-2 p-6 rounded-2xl bg-slate-50 text-center text-sm text-slate-500">এখনো কোনো কুইজ প্রকাশিত হয়নি।</div>`}
+          </div>
+          ${myResults.length ? `
+            <div class="mt-4 space-y-2">
+              <h4 class="text-sm font-extrabold text-slate-900">আপনার আগের ফলাফল</h4>
+              ${myResults.map(r => `
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between text-xs font-bold">
+                  <span>${esc(r.quizTitle)} (${esc(r.date)})</span>
+                  <span class="text-emerald-800">${toBn(r.score)}/${toBn(r.total)} (${toBn(r.pct)}%)</span>
+                </div>`).join('')}
+            </div>` : ''}`;
+      }
+    } else if (tab === 'voice') {
+      bodyHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-blue-50/60 border border-blue-200 space-y-3 text-center">
+            <h4 class="text-base font-extrabold text-slate-900">🎤 ভয়েস হোমওয়ার্ক রেকর্ড করুন</h4>
+            <input id="v23-stu-vtopic" value="Speaking Homework" placeholder="টপিকের নাম..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-left" />
+            <div id="v23-stu-rectimer" class="text-3xl font-extrabold text-blue-700">০০:০০</div>
+            <button type="button" onclick="window.v23ToggleVoiceRec()" class="px-6 py-3 rounded-2xl ${stuIsRec ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-sm shadow-lg">
+              ${stuIsRec ? '⏹ রেকর্ডিং বন্ধ ও জমা দিন' : '🎙️ রেকর্ড শুরু করুন'}
+            </button>
+            <div class="pt-3 border-t border-blue-200/60 space-y-2 text-left">
+              <div class="text-[11px] font-bold text-slate-600">অথবা বড় অডিও হলে Google Drive / অডিও লিংক দিন:</div>
+              <div class="flex gap-2">
+                <input id="v23-stu-vlink" placeholder="https://drive.google.com/..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs" />
+                <button type="button" onclick="window.v23SubmitVoiceLink()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">পাঠান</button>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-extrabold text-slate-900">আপনার জমা দেওয়া ভয়েস নোট (${toBn(myVoices.length)})</h4>
+            ${myVoices.length ? myVoices.map(v => `
+              <div class="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-sm font-bold text-slate-900">${esc(v.topic)}</div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">${esc(v.score || 'অপেক্ষমাণ')}</span>
+                </div>
+                <div class="text-[11px] text-slate-500">${esc(v.date)} • ${esc(v.duration || '')}</div>
+                ${v.audioData ? `<audio controls src="${v.audioData}" class="w-full h-9"></audio>` : ''}
+                ${v.audioLink ? `<a href="${esc(v.audioLink)}" target="_blank" rel="noopener" class="inline-block text-xs font-bold text-blue-600 underline">অডিও লিংক শুনুন →</a>` : ''}
+                <div class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg"><strong>শিক্ষকের মন্তব্য:</strong> ${esc(v.feedback || 'ফিডব্যাকের অপেক্ষায়')}</div>
+              </div>`).join('') : `<div class="p-6 rounded-2xl bg-slate-50 text-center text-xs text-slate-500">এখনো কোনো ভয়েস নোট জমা দেওয়া হয়নি।</div>`}
+          </div>
+        </div>`;
+    }
+
+    const wrap = existing || document.createElement('section');
+    wrap.id = 'eha-v23-student-hub';
+    wrap.className = 'max-w-7xl mx-auto px-4 sm:px-6 pb-8';
+    wrap.innerHTML = `
+      <div class="rounded-3xl bg-white/95 backdrop-blur border border-blue-200 shadow-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-blue-600">স্টুডেন্ট ক্লাস হাব</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">আমার রুটিন, হোমওয়ার্ক, কুইজ ও ভয়েস প্র্যাকটিস</h3>
+          </div>
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button type="button" onclick="window.v23SetStuTab('overview')" class="eha-hub-tab ${tab === 'overview' ? 'active' : ''}">📅 রুটিন ও আজকের ক্লাস</button>
+            <button type="button" onclick="window.v23SetStuTab('homework')" class="eha-hub-tab ${tab === 'homework' ? 'active' : ''}">📚 হোমওয়ার্ক ও শিট</button>
+            <button type="button" onclick="window.v23SetStuTab('quizzes')" class="eha-hub-tab ${tab === 'quizzes' ? 'active' : ''}">📝 কুইজ (${toBn(myQuizzes.length)})</button>
+            <button type="button" onclick="window.v23SetStuTab('voice')" class="eha-hub-tab ${tab === 'voice' ? 'active' : ''}">🎤 ভয়েস প্র্যাকটিস</button>
+          </div>
+        </div>
+        ${bodyHTML}
+      </div>`;
+    if (!existing) root.appendChild(wrap);
+  };
+
+  setInterval(() => window.v23RenderStudentHub(false), 800);
+})();
+</script>
+<!-- EHA_V23_STUDENT_HUB_END -->
+<!-- EHA_V26_VID_REVIEWS_START -->
+<style>
+  .v26-vr-card {
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.48s cubic-bezier(.22,1,.36,1);
+    cursor: pointer;
+    background: #0f172a;
+    border: 2px solid rgba(37, 99, 235, 0.16);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+  }
+  .v26-vr-card.side {
+    transform: scale(0.88);
+    opacity: 0.78;
+    filter: saturate(0.92);
+  }
+  .v26-vr-card.side:hover {
+    opacity: 0.96;
+    transform: scale(0.93);
+  }
+  .v26-vr-card.center {
+    transform: scale(1.03);
+    opacity: 1;
+    border-color: #2563eb;
+    box-shadow: 0 22px 50px rgba(37, 99, 235, 0.32), 0 0 0 3px rgba(59, 130, 246, 0.2);
+    z-index: 5;
+  }
+  @keyframes v26PlayPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+    50% { transform: scale(1.08); box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
+  }
+  .v26-play-btn {
+    animation: v26PlayPulse 2s ease-in-out infinite;
+  }
+  .v26-arrow {
+    width: 44px; height: 44px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1.5px solid rgba(37, 99, 235, 0.24);
+    color: #1d4ed8;
+    font-size: 24px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .v26-arrow:hover {
+    background: #2563eb;
+    color: #ffffff;
+    transform: scale(1.08);
+  }
+</style>
+<script>
+(function() {
+  const VR_KEY = 'eha_video_reviews';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  function toEmbedUrl(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    // Raw iframe src extract
+    const srcM = s.match(/src=["']([^"']+)["']/i);
+    const u = srcM ? srcM[1] : s;
+    // YouTube
+    const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+    if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
+    // Vidlify
+    const vl = u.match(/vidlify\.to\/(?:v|e|embed)\/([A-Za-z0-9_-]{6,})/i);
+    if (vl) return 'https://vidlify.to/e/' + vl[1];
+    if (/^[A-Za-z0-9_-]{8,14}$/.test(u)) return 'https://vidlify.to/e/' + u;
+    // Vimeo
+    const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+    if (vm) return 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1';
+    // Wistia
+    const ws = u.match(/wistia\.(?:com|net)\/(?:medias|embed\/iframe)\/([A-Za-z0-9]+)/i);
+    if (ws) return 'https://fast.wistia.net/embed/iframe/' + ws[1] + '?autoPlay=true';
+    // Loom
+    const lm = u.match(/loom\.com\/(?:share|embed)\/([A-Za-z0-9]+)/i);
+    if (lm) return 'https://www.loom.com/embed/' + lm[1] + '?autoplay=1';
+    // Google Drive
+    const gd = u.match(/drive\.google\.com\/file\/d\/([^\/]+)/i);
+    if (gd) return 'https://drive.google.com/file/d/' + gd[1] + '/preview';
+    return u;
+  }
+
+  function getVRData() {
+    try {
+      const p = JSON.parse(localStorage.getItem(VR_KEY) || 'null');
+      if (p && Array.isArray(p.items) && p.items.length) return p;
+    } catch (_) {}
+    return {
+      autoRotate: true,
+      intervalSec: 4.5,
+      items: [
+        { id: 'vr1', name: 'শিক্ষার্থীর অভিজ্ঞতা ১', subtitle: '৩ মাস কোর্স করার পর পরিবর্তন', duration: '2:31', videoUrl: 'https://vidlify.to/e/ugPYTwklng', thumb: '' },
+        { id: 'vr2', name: 'আমাদের ক্লাস কেমন?', subtitle: 'শিক্ষার্থীদের মুখ থেকেই শুনুন!', duration: '1:48', videoUrl: 'https://vidlify.to/e/EesBa6NS1j', thumb: '' },
+        { id: 'vr3', name: 'প্রবাসী ভাইয়ের সফলতা', subtitle: 'বাস্তব জীবনে ইংরেজি চর্চা', duration: '2:12', videoUrl: 'https://vidlify.to/e/j9zCQ8eMw0', thumb: '' }
+      ]
+    };
+  }
+
+  window._v26Idx = 1;
+  window._v26Playing = false;
+  window._v26Hover = false;
+
+  window.v26PlayVideo = function(idx) {
+    const data = getVRData();
+    const item = data.items[idx];
+    if (!item || !item.videoUrl) return;
+    window._v26Playing = true;
+    const emb = toEmbedUrl(item.videoUrl);
+    const isMp4 = /\.(mp4|webm|ogg)(\?|$)/i.test(emb);
+    let ov = document.getElementById('v26-video-modal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'v26-video-modal';
+      ov.className = 'fixed inset-0 z-[999999] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4';
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = `
+      <div class="relative w-full max-w-3xl bg-slate-900 rounded-3xl overflow-hidden border border-blue-500/40 shadow-2xl">
+        <div class="flex items-center justify-between px-5 py-3 bg-slate-900 border-b border-white/10">
+          <div class="text-white font-bold text-sm sm:text-base">${esc(item.name || 'শিক্ষার্থীর ভিডিও অভিজ্ঞতা')}</div>
+          <button type="button" onclick="window.v26CloseVideo()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-600 text-white font-bold text-lg transition">×</button>
+        </div>
+        <div class="aspect-video w-full bg-black">
+          ${isMp4
+            ? `<video src="${esc(emb)}" controls autoplay class="w-full h-full object-contain"></video>`
+            : `<iframe src="${esc(emb)}" class="w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`}
+        </div>
+      </div>`;
+  };
+
+  window.v26CloseVideo = function() {
+    window._v26Playing = false;
+    const ov = document.getElementById('v26-video-modal');
+    if (ov) ov.remove();
+  };
+
+  window.v26Step = function(dir) {
+    const data = getVRData();
+    const n = data.items.length;
+    if (n <= 1) return;
+    window._v26Idx = (window._v26Idx + dir + n) % n;
+    window.v26RenderCarousel();
+  };
+
+  function cardHTML(item, realIdx, isCenter) {
+    const bg = item.thumb
+      ? `<img src="${esc(item.thumb)}" alt="${esc(item.name)}" class="w-full h-full object-cover" />`
+      : `<div class="w-full h-full flex flex-col justify-between p-5 text-white" style="background:linear-gradient(155deg,#0f172a 0%,#1e3a8a 52%,#0284c7 100%);">
+           <div class="flex items-center justify-between">
+             <span class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold">English Hujur</span>
+             <span class="px-2.5 py-1 rounded-full bg-black/50 text-[11px] font-bold">⏱ ${esc(item.duration || '2:00')}</span>
+           </div>
+           <div class="my-auto text-center py-6">
+             <div class="text-xs font-bold text-amber-300 mb-2">${esc(item.subtitle || 'শিক্ষার্থীর অভিজ্ঞতা')}</div>
+             <div class="text-xl sm:text-2xl font-extrabold leading-snug drop-shadow">${esc(item.name || 'স্টুডেন্ট রিভিউ')}</div>
+           </div>
+           <div class="text-center text-[11px] text-blue-100 font-semibold">ক্লিক করে ভিডিওটি দেখুন</div>
+         </div>`;
+    return `
+      <div onclick="${isCenter ? `window.v26PlayVideo(${realIdx})` : `window._v26Idx=${realIdx};window.v26RenderCarousel();`}"
+           class="v26-vr-card ${isCenter ? 'center' : 'side'} w-[250px] sm:w-[295px] h-[390px] sm:h-[430px] shrink-0">
+        ${bg}
+        ${item.thumb ? `<div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur text-white text-[11px] font-bold">⏱ ${esc(item.duration || '2:00')}</div>` : ''}
+        <div class="absolute inset-0 flex items-center justify-center bg-black/15 hover:bg-black/25 transition">
+          <div class="w-16 h-16 rounded-full bg-blue-600/95 text-white flex items-center justify-center text-2xl shadow-2xl ${isCenter ? 'v26-play-btn' : ''}">▶</div>
+        </div>
+        ${item.thumb ? `
+          <div class="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent text-white">
+            <div class="text-sm font-extrabold">${esc(item.name || '')}</div>
+            <div class="text-[11px] text-blue-200">${esc(item.subtitle || '')}</div>
+          </div>` : ''}
+      </div>`;
+  }
+
+  window.v26RenderCarousel = function() {
+    const track = document.getElementById('v26-vr-track');
+    const dots = document.getElementById('v26-vr-dots');
+    if (!track) return;
+    const data = getVRData();
+    const items = data.items;
+    const n = items.length;
+    if (n === 0) return;
+    const c = ((window._v26Idx % n) + n) % n;
+    const l = (c - 1 + n) % n;
+    const r = (c + 1) % n;
+    if (n === 1) {
+      track.innerHTML = cardHTML(items[c], c, true);
+    } else if (n === 2) {
+      track.innerHTML = cardHTML(items[l], l, false) + cardHTML(items[c], c, true);
+    } else {
+      track.innerHTML = cardHTML(items[l], l, false) + cardHTML(items[c], c, true) + cardHTML(items[r], r, false);
+    }
+    if (dots) {
+      dots.innerHTML = items.map((_, i) =>
+        `<button type="button" onclick="window._v26Idx=${i};window.v26RenderCarousel();" class="h-2.5 rounded-full transition-all ${i===c?'w-7 bg-blue-600':'w-2.5 bg-blue-200 hover:bg-blue-400'}"></button>`
+      ).join('');
+    }
+  };
+
+  function replaceTestimonialsSection() {
+    if (!window.state || window.state.route !== 'home') return;
+    if (document.getElementById('v26-vr-section')) return;
+    const h2s = Array.from(document.querySelectorAll('h2')).filter(h => (h.textContent || '').includes('শিক্ষার্থীদের অভিজ্ঞতা'));
+    if (!h2s.length) return;
+    const sec = h2s[0].closest('section');
+    if (!sec) return;
+
+    sec.id = 'v26-vr-section';
+    sec.innerHTML = `
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-2">
+            🎬 ভিডিও রিভিউ
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">শিক্ষার্থীদের সাফল্য ও অভিজ্ঞতা</h2>
+          <p class="mt-2 text-sm sm:text-base text-slate-600">আমাদের শিক্ষার্থীদের মুখ থেকেই শুনুন ইংরেজি শেখার অভিজ্ঞতা, আত্মবিশ্বাসের পরিবর্তন এবং শেখার যাত্রার গল্প।</p>
+        </div>
+        <div class="relative flex items-center justify-center gap-3 sm:gap-5"
+             onmouseenter="window._v26Hover=true" onmouseleave="window._v26Hover=false">
+          <button type="button" onclick="window.v26Step(-1)" class="v26-arrow" aria-label="Previous">‹</button>
+          <div id="v26-vr-track" class="flex items-center justify-center gap-3 sm:gap-5 overflow-hidden py-6 px-2"></div>
+          <button type="button" onclick="window.v26Step(1)" class="v26-arrow" aria-label="Next">›</button>
+        </div>
+        <div id="v26-vr-dots" class="flex items-center justify-center gap-2 mt-2"></div>
+      </div>`;
+    window.v26RenderCarousel();
+  }
+
+  setInterval(replaceTestimonialsSection, 600);
+  setInterval(() => {
+    const data = getVRData();
+    if (!data.autoRotate || window._v26Playing || window._v26Hover) return;
+    if (!document.getElementById('v26-vr-track')) return;
+    window.v26Step(1);
+  }, 4500);
+})();
+</script>
+<!-- EHA_V26_VID_REVIEWS_END -->
 </body>
 </html>
