@@ -360,6 +360,39 @@
     border-color: transparent !important;
   }
 </style>
+<!-- EHA_V18_NO_YT_FLASH_START -->
+<style>
+  img[src*="img.youtube.com"], img[src*="ytimg.com"] {
+    background: #0f172a !important;
+  }
+</style>
+<script>
+(function() {
+  try {
+    const scfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
+    const cms = JSON.parse(localStorage.getItem('eha_full_cms') || '{}') || {};
+    const heroThumb = String(scfg.homeHeroVideoThumb || cms.heroVideoThumb || '').trim();
+    if (heroThumb && (heroThumb.startsWith('http') || heroThumb.startsWith('data:'))) {
+      const swap = () => {
+        document.querySelectorAll('img').forEach(img => {
+          const s = img.getAttribute('src') || '';
+          if (s.includes('img.youtube.com') || s.includes('ytimg.com')) {
+            img.src = heroThumb;
+            img.style.objectFit = 'cover';
+          }
+        });
+      };
+      // Observe DOM immediately so the YouTube gray placeholder NEVER even flashes for 1 frame!
+      const mo = new MutationObserver(swap);
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+      setTimeout(swap, 0);
+      setTimeout(() => mo.disconnect(), 8000);
+    }
+  } catch (_) {}
+})();
+</script>
+<!-- EHA_V18_NO_YT_FLASH_END -->
+
 </head>
 <body class="bg-brand-deep text-brand-light min-h-screen flex flex-col pb-20 md:pb-0">
 <!-- Live Offer Countdown Timer Bar (Editable from Admin Panel) -->

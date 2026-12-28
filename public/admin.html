@@ -1804,15 +1804,15 @@
                 <div><label class="block text-xs text-black font-semibold mb-1">রানিং ব্যাচ</label><input id="cfg-st-batches" value="${cfg.stats?.batches || '৫০+'}" class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
                 <div><label class="block text-xs text-black font-semibold mb-1">শিক্ষার্থী রেটিং</label><input id="cfg-st-rating" value="${cfg.stats?.rating || '৪.৯/৫'}" class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
               </div>
-              <div><label class="block text-xs text-black font-semibold mb-1">হোমপেজ হিরো ভিডিও URL (ওয়েবসাইটে ঢুকেই অটো-প্লে হবে)</label><input id="cfg-hero-vid" value="${cfg.homeHeroVideoUrl || ''}" placeholder="যেকোনো ভিডিওর সরাসরি লিংক পেস্ট করুন..." class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
+              <div><label class="block text-xs text-black font-semibold mb-1">হোমপেজ হিরো ভিডিও URL (ওয়েবসাইটে ঢুকেই অটো-প্লে হবে)</label><input id="cfg-hero-vid" value="${window.esc(cfg.homeHeroVideoUrl || '')}" placeholder="যেকোনো ভিডিওর সরাসরি লিংক পেস্ট করুন..." class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
             </div>
 
             <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
               <div class="text-sm font-bold text-slate-900">ইউনিভার্সাল ভিডিও লিংক (যেকোনো প্ল্যাটফর্ম — Vimeo, Drive, Loom, Facebook, MP4, YouTube)</div>
               <p class="text-[11px] text-slate-600">লিংক দিলেই ওয়েবসাইটের ক্লিন প্লেয়ারে (বিজ্ঞাপন ও বাড়তি লোগো ছাড়া) ভিডিওটি প্লে হবে।</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-xs text-slate-700 font-semibold mb-1">হোমপেজ মিশন ভিডিও URL</label><input id="cfg-mission-vid" value="${cfg.missionVideoUrl || ''}" placeholder="যেকোনো ভিডিওর সরাসরি লিংক পেস্ট করুন..." class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
-                <div><label class="block text-xs text-slate-700 font-semibold mb-1">ওয়ান-টু-ওয়ান ভিআইপি ভিডিও URL</label><input id="cfg-vip-vid" value="${cfg.vipVideoUrl || ''}" placeholder="যেকোনো ভিডিওর সরাসরি লিংক পেস্ট করুন..." class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
+                <div><label class="block text-xs text-slate-700 font-semibold mb-1">হোমপেজ মিশন ভিডিও URL</label><input id="cfg-mission-vid" value="${window.esc(cfg.missionVideoUrl || '')}" placeholder="যেকোনো ভিডিওর সরাসরি লিংক পেস্ট করুন..." class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
+                <div><label class="block text-xs text-slate-700 font-semibold mb-1">ওয়ান-টু-ওয়ান ভিআইপি ভিডিও URL</label><input id="cfg-vip-vid" value="${window.esc(cfg.vipVideoUrl || '')}" placeholder="যেকোনো ভিডিওর সরাসরি লিংক পেস্ট করুন..." class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
                 <div><label class="block text-xs text-slate-700 font-semibold mb-1">VIP হিরো শিরোনাম</label><input id="cfg-vip-title" value="${cfg.vipTitle || ''}" class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
                 <div><label class="block text-xs text-slate-700 font-semibold mb-1">VIP হিরো সাবটাইটেল</label><input id="cfg-vip-sub" value="${cfg.vipSubtitle || ''}" class="w-full px-3 py-2 rounded-xl input-dark text-sm" /></div>
               </div>
@@ -6410,6 +6410,68 @@
 })();
 </script>
 <!-- EHA_V18_HERO_AUTO_TOGGLE_END -->
+
+<!-- EHA_V18_IFRAME_CLEAN_START -->
+<script>
+(function() {
+  function extractCleanVideoSrc(raw) {
+    if (!raw) return '';
+    const s = String(raw).trim();
+    const m = s.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (m && m[1]) return m[1].trim();
+    return s;
+  }
+
+  // Whenever user pastes raw <iframe> embed code into ANY video URL input, safely extract & save the clean src URL!
+  function bindVideoInputs() {
+    document.querySelectorAll('#cfg-hero-vid, #cfg-mission-vid, #cfg-vip-vid, input[name="introVideo"], input[name="introVideoUrl"], input[name="videoUrl"]').forEach(inp => {
+      if (inp.dataset.v18IframeBound) return;
+      inp.dataset.v18IframeBound = '1';
+      // Clean existing broken iframe HTML value if present
+      if (inp.value && /<iframe/i.test(inp.value)) {
+        inp.value = extractCleanVideoSrc(inp.value);
+      }
+      inp.addEventListener('change', () => {
+        if (inp.value && /<iframe/i.test(inp.value)) {
+          inp.value = extractCleanVideoSrc(inp.value);
+          if (typeof window.showToast === 'function') window.showToast('✓ <iframe> এমবেড কোড থেকে সরাসরি ভিডিও লিংক নেওয়া হয়েছে!', 'success');
+        }
+      });
+      inp.addEventListener('paste', () => {
+        setTimeout(() => {
+          if (inp.value && /<iframe/i.test(inp.value)) {
+            inp.value = extractCleanVideoSrc(inp.value);
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+            if (typeof window.showToast === 'function') window.showToast('✓ <iframe> এমবেড কোড অটো-কনভার্ট হয়েছে!', 'success');
+          }
+        }, 30);
+      });
+    });
+  }
+
+  // Also sanitize any previously corrupted eha_site_config video URLs already stored in localStorage / DB!
+  setTimeout(function() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
+      let changed = false;
+      ['homeHeroVideoUrl', 'missionVideoUrl', 'vipVideoUrl'].forEach(k => {
+        if (cfg[k] && /<iframe/i.test(String(cfg[k]))) {
+          cfg[k] = extractCleanVideoSrc(cfg[k]);
+          changed = true;
+        }
+      });
+      if (changed) {
+        if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_site_config', cfg);
+        else localStorage.setItem('eha_site_config', JSON.stringify(cfg));
+      }
+    } catch (_) {}
+  }, 400);
+
+  setInterval(bindVideoInputs, 700);
+})();
+</script>
+<!-- EHA_V18_IFRAME_CLEAN_END -->
 
 </body>
 </html>
