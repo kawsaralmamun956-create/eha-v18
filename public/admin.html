@@ -674,7 +674,7 @@
         info: 'border-brand-blue/60 bg-[#101D36]/95 text-blue-100'
       };
       el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-sm flex items-center gap-2 fade-in ${cls[type] || cls.info}`;
-      el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+      el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${typeof window.esc === 'function' ? window.esc(msg) : msg}</span>`;
       root.appendChild(el);
       if (window.lucide) lucide.createIcons();
       setTimeout(() => el.remove(), 3400);
@@ -6434,7 +6434,7 @@
       inp.addEventListener('change', () => {
         if (inp.value && /<iframe/i.test(inp.value)) {
           inp.value = extractCleanVideoSrc(inp.value);
-          if (typeof window.showToast === 'function') window.showToast('✓ <iframe> এমবেড কোড থেকে সরাসরি ভিডিও লিংক নেওয়া হয়েছে!', 'success');
+          if (typeof window.showToast === 'function') window.showToast('✓ এমবেড কোড থেকে সরাসরি ভিডিও লিংক নেওয়া হয়েছে!', 'success');
         }
       });
       inp.addEventListener('paste', () => {
@@ -6443,7 +6443,7 @@
             inp.value = extractCleanVideoSrc(inp.value);
             inp.dispatchEvent(new Event('input', { bubbles: true }));
             inp.dispatchEvent(new Event('change', { bubbles: true }));
-            if (typeof window.showToast === 'function') window.showToast('✓ <iframe> এমবেড কোড অটো-কনভার্ট হয়েছে!', 'success');
+            if (typeof window.showToast === 'function') window.showToast('✓ এমবেড কোড অটো-কনভার্ট হয়েছে!', 'success');
           }
         }, 30);
       });
@@ -6472,6 +6472,75 @@
 })();
 </script>
 <!-- EHA_V18_IFRAME_CLEAN_END -->
+
+<!-- EHA_V18_EXTRA_AUTO_START -->
+<script>
+(function() {
+  function buildToggle(id, cfgKey, title, desc, parent) {
+    if (!parent || document.getElementById(id)) return;
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+    const isOn = cfg[cfgKey] !== false;
+
+    const wrap = document.createElement('div');
+    wrap.id = id;
+    wrap.className = 'mt-2.5 p-3 rounded-xl bg-white border border-blue-200 flex items-center justify-between gap-3 flex-wrap';
+    wrap.innerHTML = `
+      <div>
+        <div class="text-xs font-bold text-slate-900">${title}</div>
+        <div class="text-[11px] text-slate-500">${desc}</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="${id}-on" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${isOn ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50'}">✓ চালু (ON)</button>
+        <button type="button" id="${id}-off" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${!isOn ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50'}">✕ বন্ধ (OFF)</button>
+      </div>`;
+
+    const setMode = function(val) {
+      let c = {};
+      try { c = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+      c[cfgKey] = val;
+      if (typeof window.__ehaPersistNow === 'function') {
+        window.__ehaPersistNow('eha_site_config', c);
+      } else {
+        localStorage.setItem('eha_site_config', JSON.stringify(c));
+      }
+      const onB = document.getElementById(id + '-on');
+      const offB = document.getElementById(id + '-off');
+      if (onB) onB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ' + (val ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50');
+      if (offB) offB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ' + (!val ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50');
+      if (typeof window.showToast === 'function') {
+        window.showToast('✓ ' + title + (val ? ' চালু (ON)' : ' বন্ধ (OFF)') + ' করা হয়েছে!', 'success');
+      }
+    };
+
+    parent.appendChild(wrap);
+    document.getElementById(id + '-on').onclick = () => setMode(true);
+    document.getElementById(id + '-off').onclick = () => setMode(false);
+  }
+
+  function attachExtraAutoToggles() {
+    const vipInp = document.getElementById('cfg-vip-vid');
+    if (vipInp && vipInp.parentElement) {
+      buildToggle(
+        'v18-vip-auto-toggle',
+        'vipVideoAutoplay',
+        'ওয়ান-টু-ওয়ান VIP ভিডিও অটো-প্লে (Auto-Play)',
+        'চালু রাখলে VIP পেজে ঢুকেই ভিডিও চলবে; বন্ধ রাখলে ক্লিক না করলে চলবে না।',
+        vipInp.parentElement
+      );
+      buildToggle(
+        'v18-course-auto-toggle',
+        'courseDetailAutoplay',
+        'কোর্সের ভেতরের ইন্ট্রো ভিডিও অটো-প্লে (বিস্তারিত দেখুন)',
+        'চালু রাখলে কোর্সের "বিস্তারিত দেখুন" পেজে ঢুকেই ইন্ট্রো ভিডিও চলবে।',
+        vipInp.parentElement
+      );
+    }
+  }
+  setInterval(attachExtraAutoToggles, 600);
+})();
+</script>
+<!-- EHA_V18_EXTRA_AUTO_END -->
 
 </body>
 </html>
