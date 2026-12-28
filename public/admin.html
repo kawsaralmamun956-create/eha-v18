@@ -175,6 +175,119 @@
 </style>
 </head>
 <body class="bg-brand-deep text-brand-light min-h-screen flex flex-col">
+<!-- EHA_V18_ADMIN_FIX_START -->
+<script>
+(function() {
+  // Global safe HTML escaper (prevents ReferenceError: esc is not defined)
+  if (typeof window.esc !== 'function') {
+    window.esc = function(s) {
+      return String(s === undefined || s === null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    };
+  }
+  // Global readLS / writeLS helpers
+  if (typeof window.readLS !== 'function') {
+    window.readLS = function(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        return JSON.parse(raw);
+      } catch (_) { return fallback; }
+    };
+  }
+  if (typeof window.writeLS !== 'function') {
+    window.writeLS = function(key, val) {
+      try {
+        localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+        return true;
+      } catch (e) {
+        if (typeof window.showToast === 'function') window.showToast('⚠ মেমোরি ভর্তি! ছোট সাইজের ছবি ব্যবহার করুন।', 'error');
+        return false;
+      }
+    };
+  }
+  // Global closeModal
+  window.closeModal = function() {
+    const root = document.getElementById('modal-root');
+    if (root) { root.classList.add('hidden'); root.style.display = 'none'; }
+  };
+  // Global openModal (guaranteed visible with high z-index + backdrop/Escape close)
+  window.openModal = function(title, bodyHtml, maxW) {
+    let root = document.getElementById('modal-root');
+    let content = document.getElementById('modal-content');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'modal-root';
+      root.className = 'fixed inset-0 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm';
+      root.innerHTML = '<div id="modal-content" class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl relative"></div>';
+      document.body.appendChild(root);
+      content = document.getElementById('modal-content');
+    }
+    root.style.zIndex = '99999';
+    root.classList.remove('hidden');
+    root.style.display = 'flex';
+    content.style.maxWidth = maxW || '46rem';
+    content.style.background = '#ffffff';
+    content.style.color = '#0f172a';
+    content.innerHTML = `
+      <div class="p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3 sticky top-0 bg-white z-10">
+          <h3 class="text-lg font-bold text-slate-900">${window.esc(title || '')}</h3>
+          <button type="button" onclick="window.closeModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-lg leading-none" aria-label="Close">&times;</button>
+        </div>
+        <div>${bodyHtml || ''}</div>
+      </div>`;
+    root.onclick = function(ev) {
+      if (ev.target === root) window.closeModal();
+    };
+  };
+  // Ensure bare global identifiers exist as well (for onclick handlers & older scripts)
+  if (typeof globalThis.esc !== 'function') globalThis.esc = window.esc;
+  if (typeof globalThis.openModal !== 'function') globalThis.openModal = window.openModal;
+  if (typeof globalThis.closeModal !== 'function') globalThis.closeModal = window.closeModal;
+  if (typeof globalThis.readLS !== 'function') globalThis.readLS = window.readLS;
+  if (typeof globalThis.writeLS !== 'function') globalThis.writeLS = window.writeLS;
+
+  // Global fast image compressor (keeps every uploaded image ~60-120 KB so Neon & localStorage never break!)
+  if (typeof window.v12CompressImageFile !== 'function') {
+    window.v12CompressImageFile = function(file, maxW, maxH, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width, h = img.height;
+          const mw = maxW || 960, mh = maxH || 720;
+          const ratio = Math.min(mw / w, mh / h, 1);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL('image/jpeg', quality || 0.82));
+        };
+        img.onerror = function() { cb(e.target.result); };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  // Close modal cleanly with Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') window.closeModal();
+  });
+})();
+</script>
+<!-- EHA_V18_ADMIN_FIX_END -->
+
 
   <!-- Top Admin Header -->
   <header id="admin-top-header" class="glass-header sticky top-0 z-40 h-16 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3" style="background: linear-gradient(90deg, #0B2A5B 0%, #1D4ED8 60%, #2563EB 100%) !important;">
@@ -621,21 +734,27 @@
     function handleThumbnailUpload(event, targetField) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target.result;
-        state.editingCourseDraft[targetField] = dataUrl;
+      const applyImg = (dataUrl) => {
+        if (!state.editingCourseDraft) state.editingCourseDraft = {};
+        state.editingCourseDraft[targetField || 'thumbnail'] = dataUrl;
+        if (!Array.isArray(state.mediaGallery)) state.mediaGallery = [];
         state.mediaGallery.unshift({
           id: 'img-' + Date.now(),
           name: file.name,
           type: 'Image',
           url: dataUrl,
-          size: Math.round(file.size / 1024) + ' KB'
+          size: Math.round((dataUrl.length * 0.75) / 1024) + ' KB'
         });
-        showToast(`"${file.name}" সফলভাবে আপলোড ও প্রিভিউ করা হয়েছে!`, 'success');
-        renderMain();
+        if (typeof showToast === 'function') showToast('✓ থাম্বনেইল আপলোড ও অপটিমাইজ হয়েছে!', 'success');
+        if (typeof renderMain === 'function') renderMain();
       };
-      reader.readAsDataURL(file);
+      if (typeof window.v12CompressImageFile === 'function') {
+        window.v12CompressImageFile(file, 960, 540, 0.82, applyImg);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => applyImg(e.target.result);
+        reader.readAsDataURL(file);
+      }
     }
 
     function addModuleToDraft() {
@@ -814,7 +933,7 @@
             <div class="flex flex-wrap gap-2.5 shrink-0">
               <button type="button" onclick="openCourseForm(null)" class="px-4 py-2.5 rounded-xl text-sm font-semibold btn-primary flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> নতুন কোর্স</button>
               <button type="button" onclick="go('orders')" class="px-4 py-2.5 rounded-xl text-sm font-semibold btn-secondary flex items-center gap-1.5"><i data-lucide="shopping-bag" class="w-4 h-4"></i> সব অর্ডার</button>
-              <button type="button" onclick="openPdfFormModal(null)" class="px-4 py-2.5 rounded-xl text-sm font-semibold btn-orange flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i> PDF আপলোড</button>
+              <button type="button" onclick="window.openPdfFormModal(null)" class="px-4 py-2.5 rounded-xl text-sm font-semibold btn-orange flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i> PDF আপলোড</button>
             </div>
           </div>
 
@@ -1233,7 +1352,7 @@
               <h1 class="text-2xl font-bold text-white">পিডিএফ ব্যবস্থাপনা</h1>
               <p class="text-xs text-brand-muted">পেইড PDF আপলোড, মূল্য এডিট, থাম্বনেইল ও প্রিভিউ পাতা নির্ধারণ করুন।</p><div class="mt-2 flex flex-wrap gap-2"><span class="eha-ratio-hint">📐 PDF থাম্বনেইল সাইজ: 3:4 (600×800px Portrait)</span><span class="eha-ratio-hint">📖 প্রিভিউ পেজ: 3:4 (একাধিক পাতা আপলোডযোগ্য)</span></div>
             </div>
-            <button type="button" onclick="openPdfFormModal(null)" class="px-5 py-2.5 rounded-xl text-sm font-semibold btn-primary flex items-center gap-2"><i data-lucide="file-up" class="w-4 h-4"></i> নতুন PDF আপলোড করুন</button>
+            <button type="button" onclick="window.openPdfFormModal(null)" class="px-5 py-2.5 rounded-xl text-sm font-semibold btn-primary flex items-center gap-2"><i data-lucide="file-up" class="w-4 h-4"></i> নতুন PDF আপলোড করুন</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             ${state.pdfs.map(p => `
@@ -1249,7 +1368,7 @@
                   <div class="mt-auto pt-3 border-t border-brand-border flex items-center justify-between gap-2">
                     <span class="text-lg font-bold text-white">${formatBDT(p.price)}</span>
                     <div class="flex gap-1.5">
-                      <button type="button" onclick="openPdfFormModal('${p.id}')" class="w-8 h-8 rounded-lg btn-orange flex items-center justify-center" title="এডিট ও মূল্য পরিবর্তন"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button type="button" onclick="window.openPdfFormModal('${p.id}')" class="w-8 h-8 rounded-lg btn-orange flex items-center justify-center" title="এডিট ও মূল্য পরিবর্তন"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                       <button type="button" onclick="state.pdfs=state.pdfs.filter(x=>x.id!=='${p.id}'); showToast('PDF মুছে ফেলা হয়েছে।','info'); renderMain();" class="w-8 h-8 rounded-lg btn-danger flex items-center justify-center" title="মুছুন"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                     </div>
                   </div>
@@ -1771,7 +1890,7 @@
         <div class="space-y-5 fade-in">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div><h1 class="text-2xl font-bold text-white">বই ব্যবস্থাপনা</h1><p class="text-xs text-brand-muted">অফলাইন মুদ্রিত বই, কভার থাম্বনেইল, মূল্য, স্টক ও কুরিয়ার চার্জ পরিচালনা করুন।</p></div>
-            <button type="button" onclick="openBookFormModal(null)" class="px-5 py-2.5 rounded-xl text-sm font-semibold btn-primary flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> নতুন বই যোগ করুন</button>
+            <button type="button" onclick="window.openBookFormModal(null)" class="px-5 py-2.5 rounded-xl text-sm font-semibold btn-primary flex items-center gap-2"><i data-lucide="plus" class="w-4 h-4"></i> নতুন বই যোগ করুন</button>
           </div>
           ${state.books.length === 0 ? `<div class="glass-card rounded-2xl p-10 text-center text-sm text-brand-muted">এখনো কোনো হার্ড কপি বই নেই।</div>` : `
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -1786,7 +1905,7 @@
                     <div class="mt-auto pt-3 border-t border-brand-border flex items-center justify-between">
                       <span class="text-lg font-bold text-white">${formatBDT(b.price)}</span>
                       <div class="flex gap-1.5">
-                        <button type="button" onclick="openBookFormModal('${b.id}')" class="w-8 h-8 rounded-lg btn-orange flex items-center justify-center"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button type="button" onclick="window.openBookFormModal('${b.id}')" class="w-8 h-8 rounded-lg btn-orange flex items-center justify-center"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                         <button type="button" onclick="state.books=state.books.filter(x=>x.id!=='${b.id}'); showToast('বই মুছে ফেলা হয়েছে।','info'); renderMain();" class="w-8 h-8 rounded-lg btn-danger flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                       </div>
                     </div>
@@ -3482,7 +3601,7 @@
   function toast(msg, type) {
     if (typeof window.showToast === 'function') window.showToast(msg, type || 'success');
   }
-  function openModal(title, bodyHtml, maxW) {
+  window.openModal = window.openModal; function _legacyShadowOpenModal(title, bodyHtml, maxW) {
     const root = document.getElementById('modal-root');
     const content = document.getElementById('modal-content');
     if (!root || !content) return;
@@ -4433,16 +4552,21 @@
     fileInp.onchange = function(e) {
       const f = e.target.files?.[0];
       if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        inputEl.value = reader.result;
-        preview.src = reader.result;
+      const done = (dataUrl) => {
+        inputEl.value = dataUrl;
+        preview.src = dataUrl;
         preview.style.display = 'block';
         inputEl.dispatchEvent(new Event('input', { bubbles: true }));
         inputEl.dispatchEvent(new Event('change', { bubbles: true }));
-        if (typeof window.showToast === 'function') window.showToast('✓ ছবিটি সফলভাবে আপলোড হয়েছে — এখন সেভ করুন!', 'success');
+        if (typeof window.showToast === 'function') window.showToast('✓ ছবিটি সফলভাবে আপলোড ও অপটিমাইজ হয়েছে — এখন সেভ করুন!', 'success');
       };
-      reader.readAsDataURL(f);
+      if (typeof window.v12CompressImageFile === 'function') {
+        window.v12CompressImageFile(f, 960, 540, 0.82, done);
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => done(reader.result);
+        reader.readAsDataURL(f);
+      }
     };
 
     inputEl.addEventListener('input', () => {
