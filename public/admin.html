@@ -5883,5 +5883,342 @@
 </script>
 <!-- EHA_V16_ADMIN_END -->
 
+<!-- EHA_V18_BOOKS_SYNC_START -->
+<script>
+(function() {
+  window.EHA_V18_DEFAULT_BOOKS = [
+      {
+        id: 'book-spoken-1',
+        title: 'SPOKEN ENGLISH — ফুল ভিডিও কোর্স',
+        author: 'Hafez Kawsar (কাওসার আল মামুন)',
+        category: 'Spoken',
+        badge: 'Most Selling',
+        price: 500,
+        oldPrice: 700,
+        edition: '১ম সংস্করণ (প্রিন্টেড)',
+        pages: '২৪০ পৃষ্ঠা',
+        deliveryNote: 'সারা বাংলাদেশে ফ্রি ডেলিভারি',
+        coverImage: '',
+        description: 'একদম শূন্য থেকে ইংরেজি শেখার পূর্ণাঙ্গ প্রিন্টেড বই ও প্রতিটি লেকচারের সঙ্গে ভিডিও ক্লাস। সহজ বাংলা ব্যাখ্যা, দৈনন্দিন সংলাপ ও বাস্তব উদাহরণসহ সাজানো।',
+        highlights: [
+          'প্রতিটি অধ্যায়ের সঙ্গে আলাদা ভিডিও ক্লাস গাইড',
+          'সহজ বাংলায় বাক্য তৈরির সূত্র ও প্র্যাকটিস',
+          'দৈনন্দিন কথোপকথন ও উচ্চারণ কৌশল',
+          'সারা বাংলাদেশে সম্পূর্ণ ফ্রি হোম ডেলিভারি'
+        ],
+        chapters: [
+          'অধ্যায় ১: একদম শূন্য থেকে বাক্য তৈরির কৌশল',
+          'অধ্যায় ২: দৈনন্দিন প্রয়োজনীয় ১০০+ স্পোকেন ফর্মুলা',
+          'অধ্যায় ৩: বাস্তব কথোপকথন (বাসা, অফিস, বাজার ও ভ্রমণ)',
+          'অধ্যায় ৪: আত্মবিশ্বাসের সঙ্গে কথা বলার প্র্যাকটিস শিট'
+        ]
+      },
+      {
+        id: 'book-reading-2',
+        title: 'সহজ বাংলায় ইংরেজি রিডিং গাইড',
+        author: 'Hafez Kawsar (কাওসার আল মামুন)',
+        category: 'Reading',
+        badge: 'Best Value',
+        price: 450,
+        oldPrice: 600,
+        edition: 'আপডেটেড সংস্করণ',
+        pages: '১৯৬ পৃষ্ঠা',
+        deliveryNote: 'সারা বাংলাদেশে ফ্রি ডেলিভারি',
+        coverImage: '',
+        gradient: 'linear-gradient(155deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%)',
+        coverTag: 'READING & PHONICS',
+        coverTitle: 'ইংরেজি রিডিং\nসহজ গাইড',
+        coverSub: 'অক্ষরের সাউন্ড • বানান • সঠিক উচ্চারণ',
+        description: 'যারা ইংরেজি রিডিং পড়তে গিয়ে আটকে যান, তাদের জন্য অক্ষরের সাউন্ড, ফনিক্স ও বানান শেখার সহজ বাংলা বই।',
+        highlights: [
+          'A–Z প্রতিটি অক্ষরের সহজ বাংলা সাউন্ড চার্ট',
+          'বড় ইংরেজি শব্দ ভেঙে পড়ার জাদুকরী নিয়ম',
+          'ছোট গল্প ও সংবাদপত্র পড়ে অনুশীলনের ব্যবস্থা',
+          'ক্যাশ অন ডেলিভারিতে সারা দেশে পৌঁছে যাবে'
+        ],
+        chapters: [
+          'অধ্যায় ১: Vowel ও Consonant-এর আসল উচ্চারণ',
+          'অধ্যায় ২: ২ ও ৩ অক্ষরের শব্দ গঠনের সহজ সূত্র',
+          'অধ্যায় ৩: দীর্ঘ শব্দ ভেঙে সঠিক রিডিং পড়া',
+          'অধ্যায় ৪: অনুচ্ছেদ ও গল্প পড়ে আত্মবিশ্বাস তৈরি'
+        ]
+      },
+      {
+        id: 'book-kids-3',
+        title: 'কিডস ফনিক্স ও ইংলিশ স্টার্টার',
+        author: 'Hafez Kawsar (কাওসার আল মামুন)',
+        category: 'Kids',
+        badge: 'New',
+        price: 380,
+        oldPrice: 500,
+        edition: 'রঙিন ইলাস্ট্রেশন সংস্করণ',
+        pages: '১৬০ পৃষ্ঠা',
+        deliveryNote: 'সারা বাংলাদেশে ফ্রি ডেলিভারি',
+        coverImage: '',
+        gradient: 'linear-gradient(155deg, #14532d 0%, #059669 55%, #0d9488 100%)',
+        coverTag: 'KIDS ENGLISH',
+        coverTitle: 'কিডস ফনিক্স ও\nইংলিশ স্টার্টার',
+        coverSub: 'ছোটদের জন্য সহজ উচ্চারণ ও শব্দভাণ্ডার',
+        description: 'ছোট বাচ্চাদের খেলার ছলে ইংরেজি অক্ষরের সাউন্ড, সহজ শব্দ ও ছোট বাক্য শেখানোর জন্য বিশেষভাবে তৈরি বই।',
+        highlights: [
+          'ছোটদের উপযোগী সহজ ভাষা ও বড় ফন্ট',
+          'প্রতিটি শব্দের সঙ্গে বাংলা উচ্চারণ ও অর্থ',
+          'অভিভাবকদের জন্য বাসায় পড়ানোর সহজ গাইড',
+          'মজাদার প্র্যাকটিস ও রিডিং এক্সারসাইজ'
+        ],
+        chapters: [
+          'অধ্যায় ১: মজার ফনিক্স ও অক্ষর পরিচিতি',
+          'অধ্যায় ২: পরিবার, স্কুল ও প্রকৃতির ২০০+ শব্দ',
+          'অধ্যায় ৩: ছোটদের সহজ ইংরেজি সংলাপ',
+          'অধ্যায় ৪: প্রতিদিনের ছোট বাক্য অনুশীলন'
+        ]
+      },
+      {
+        id: 'book-vocab-4',
+        title: 'দৈনন্দিন স্পোকেন ভোকাবুলারি হ্যান্ডবুক',
+        author: 'Hafez Kawsar (কাওসার আল মামুন)',
+        category: 'Vocabulary',
+        badge: '',
+        price: 350,
+        oldPrice: 450,
+        edition: 'পকেট ও ডেস্ক সংস্করণ',
+        pages: '১৮০ পৃষ্ঠা',
+        deliveryNote: 'সারা বাংলাদেশে ফ্রি ডেলিভারি',
+        coverImage: '',
+        gradient: 'linear-gradient(155deg, #312e81 0%, #4338ca 55%, #6d28d9 100%)',
+        coverTag: 'VOCABULARY',
+        coverTitle: 'স্পোকেন\nভোকাবুলারি',
+        coverSub: '১৫০০+ দরকারি শব্দ ও বাস্তব বাক্য',
+        description: 'প্রতিদিনের কথোপকথনে সবচেয়ে বেশি ব্যবহৃত শব্দ, ফ্রেজাল ভার্ব ও সহজ উদাহরণ বাক্যের সমৃদ্ধ সংকলন।',
+        highlights: [
+          'বিষয়ভিত্তিক ১৫০০+ সবচেয়ে দরকারি ইংরেজি শব্দ',
+          'প্রতিটি শব্দের উচ্চারণ, অর্থ ও বাস্তব উদাহরণ',
+          'মুখস্থ নয়—বাক্যে ব্যবহার করে শেখার পদ্ধতি',
+          'ভ্রমণ, চাকরি ও দৈনন্দিন জীবনের জন্য উপযোগী'
+        ],
+        chapters: [
+          'অধ্যায় ১: প্রতিদিনের ক্রিয়াপদ (Daily Action Verbs)',
+          'অধ্যায় ২: অফিস, ব্যবসা ও পড়াশোনার শব্দভাণ্ডার',
+          'অধ্যায় ৩: অনুভূতি ও মতামত প্রকাশের শব্দ',
+          'অধ্যায় ৪: গুরুত্বপূর্ণ Phrasal Verbs ও Idioms'
+        ]
+      },
+      {
+        id: 'book-combo-5',
+        title: 'Spoken, Reading & Kids Combo Pack',
+        author: 'Hafez Kawsar (কাওসার আল মামুন)',
+        category: 'Combo',
+        badge: 'Best Seller',
+        price: 990,
+        oldPrice: 1330,
+        edition: '৩টি বইয়ের কম্বো সেট',
+        pages: '৫৯৬ পৃষ্ঠা (মোট)',
+        deliveryNote: 'সারা বাংলাদেশে ফ্রি ডেলিভারি',
+        coverImage: '',
+        gradient: 'linear-gradient(155deg, #7c2d12 0%, #c2410c 52%, #b91c1c 100%)',
+        coverTag: 'COMBO OFFER',
+        coverTitle: '৩টি বইয়ের\nকম্বো প্যাক',
+        coverSub: 'স্পোকেন + রিডিং + কিডস ফনিক্স একসাথে',
+        description: 'একসাথে স্পোকেন, রিডিং ও কিডস ফনিক্স—তিনটি বইয়ে বিশেষ কম্বো ছাড় এবং সারা বাংলাদেশে সম্পূর্ণ ফ্রি ডেলিভারি।',
+        highlights: [
+          'এক অর্ডারে ৩টি প্রিন্টেড বই ও ভিডিও গাইড',
+          'আলাদা কেনার চেয়ে ৳৩৪০ টাকা সরাসরি সাশ্রয়',
+          'পরিবারের বড় ও ছোট সবার জন্য উপযোগী সেট',
+          'ক্যাশ অন ডেলিভারি ও অনলাইন পেমেন্ট সুবিধা'
+        ],
+        chapters: [
+          'বই ১: SPOKEN ENGLISH — ফুল ভিডিও কোর্স',
+          'বই ২: সহজ বাংলায় ইংরেজি রিডিং গাইড',
+          'বই ৩: কিডস ফনিক্স ও ইংলিশ স্টার্টার'
+        ]
+      }
+    ]
+
+  function v18MergeWithDefaults(rawList) {
+    const defs = window.EHA_V18_DEFAULT_BOOKS || [];
+    const list = Array.isArray(rawList) ? rawList.filter(Boolean) : [];
+    const byId = {};
+    list.forEach(b => { if (b && b.id) byId[String(b.id)] = b; });
+
+    // Keep ALL 5 website books visible in Admin (unless user explicitly deleted via _v18DeletedBooks)
+    let deletedIds = [];
+    try { deletedIds = JSON.parse(localStorage.getItem('eha_deleted_books') || '[]') || []; } catch (_) {}
+    const delSet = new Set(deletedIds.map(String));
+
+    const merged = [];
+    defs.forEach(d => {
+      if (delSet.has(String(d.id))) return;
+      const saved = byId[String(d.id)];
+      if (saved) {
+        merged.push(Object.assign({}, d, saved, {
+          title: saved.title || saved.name || d.title,
+          name: saved.title || saved.name || d.title,
+          coverImage: (saved.coverImage || saved.cover || d.coverImage || ''),
+          status: saved.status || 'Published',
+          price: Number(saved.price ?? d.price ?? 0),
+          oldPrice: Number(saved.oldPrice ?? d.oldPrice ?? 0)
+        }));
+        delete byId[String(d.id)];
+      } else {
+        merged.push(Object.assign({}, d, {
+          name: d.title,
+          status: d.status || 'Published'
+        }));
+      }
+    });
+    // Append any custom books the user created
+    Object.values(byId).forEach(b => {
+      if (b && b.id && !delSet.has(String(b.id))) {
+        merged.push(Object.assign({}, b, {
+          title: b.title || b.name || 'নতুন বই',
+          name: b.title || b.name || 'নতুন বই',
+          status: b.status || 'Published'
+        }));
+      }
+    });
+    return merged;
+  }
+
+  window.v18GetMergedBooks = function() {
+    const raw = (typeof window.readLS === 'function') ? window.readLS('eha_books', []) : [];
+    return v18MergeWithDefaults(raw);
+  };
+
+  window.v18SetBookStatus = function(bookId, newStatus) {
+    const list = window.v18GetMergedBooks();
+    const idx = list.findIndex(x => String(x.id) === String(bookId));
+    if (idx === -1) return;
+    list[idx].status = newStatus;
+    if (window.state) window.state.books = list;
+    if (typeof window.__ehaPersistNow === 'function') {
+      window.__ehaPersistNow('eha_books', list);
+    } else {
+      localStorage.setItem('eha_books', JSON.stringify(list));
+    }
+    if (typeof window.showToast === 'function') {
+      const lbl = newStatus === 'Published' ? 'প্রকাশিত (Published)' : (newStatus === 'Draft' ? 'খসড়া (Draft)' : 'লুকানো (Hidden)');
+      window.showToast('✓ বইটির স্ট্যাটাস "' + lbl + '" করা হয়েছে!', 'success');
+    }
+    window.v18EnhanceBooksView();
+  };
+
+  window.v18DeleteBook = function(bookId) {
+    if (!confirm('এই বইটি সত্যিই মুছে ফেলতে চান?')) return;
+    const list = window.v18GetMergedBooks().filter(x => String(x.id) !== String(bookId));
+    let del = [];
+    try { del = JSON.parse(localStorage.getItem('eha_deleted_books') || '[]') || []; } catch (_) {}
+    if (!del.includes(String(bookId))) del.push(String(bookId));
+    localStorage.setItem('eha_deleted_books', JSON.stringify(del));
+    if (window.state) window.state.books = list;
+    if (typeof window.__ehaPersistNow === 'function') {
+      window.__ehaPersistNow('eha_books', list);
+    } else {
+      localStorage.setItem('eha_books', JSON.stringify(list));
+    }
+    if (typeof window.showToast === 'function') window.showToast('✓ বইটি মুছে ফেলা হয়েছে!', 'info');
+    window.v18EnhanceBooksView();
+  };
+
+  window.v18RestoreDefaultBooks = function() {
+    localStorage.removeItem('eha_deleted_books');
+    const list = window.v18GetMergedBooks();
+    if (window.state) window.state.books = list;
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_books', list);
+    if (typeof window.showToast === 'function') window.showToast('✓ ওয়েবসাইটের সব ৫টি বই অ্যাডমিন প্যানেলে আনা হয়েছে!', 'success');
+    window.v18EnhanceBooksView();
+  };
+
+  // Ensure window.state.books ALWAYS contains all 5 website books when Admin renders "বই"
+  window.v18EnhanceBooksView = function() {
+    const books = window.v18GetMergedBooks();
+    if (window.state) window.state.books = books;
+    if (window.state && window.state.page !== 'books') return;
+    const main = document.getElementById('main-content') || document.querySelector('main');
+    if (!main) return;
+    main.innerHTML = `
+      <div class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">বই ব্যবস্থাপনা</h1>
+            <p class="text-xs text-slate-500">ওয়েবসাইটের সব ${books.length}টি বই এখান থেকে এডিট, কভার পরিবর্তন, ড্রাফট (Draft), হাইড (Hidden) বা প্রকাশ (Published) করুন।</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="window.v18RestoreDefaultBooks()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">↻ ডিফল্ট ৫টি বই আনুন</button>
+            <button type="button" onclick="window.v16OpenBookModal(null)" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow">+ নতুন বই যোগ করুন</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${books.map(b => {
+            const st = String(b.status || 'Published');
+            const stBadge = st === 'Published'
+              ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">প্রকাশিত</span>'
+              : (st === 'Draft'
+                ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">খসড়া (Draft)</span>'
+                : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">লুকানো (Hidden)</span>');
+            const hasImg = b.coverImage && (b.coverImage.startsWith('http') || b.coverImage.startsWith('data:'));
+            const grad = b.gradient || 'linear-gradient(155deg,#1e3a8a 0%,#2563eb 60%,#3b82f6 100%)';
+            const coverHtml = hasImg
+              ? `<img src="${b.coverImage}" alt="${window.esc(b.title)}" class="w-full h-56 object-cover" />`
+              : `<div class="w-full h-56 flex flex-col justify-between p-5 text-white" style="background:${grad}">
+                  <div class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/20 w-fit">${window.esc(b.coverTag || b.category || 'BOOK')}</div>
+                  <div class="text-lg font-extrabold leading-snug whitespace-pre-line">${window.esc(b.coverTitle || b.title)}</div>
+                  <div class="text-[11px] opacity-90 flex justify-between"><span>${window.esc(b.pages || '')}</span><span>Hafez Kawsar</span></div>
+                </div>`;
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
+                <div class="relative">
+                  ${coverHtml}
+                  ${b.badge ? `<span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-500 text-white">${window.esc(b.badge)}</span>` : ''}
+                </div>
+                <div class="p-4 flex flex-col flex-1 gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-blue-700">${window.esc(b.category || 'Spoken')}</span>
+                    ${stBadge}
+                  </div>
+                  <h3 class="text-sm font-bold text-slate-900 leading-snug">${window.esc(b.title)}</h3>
+                  <p class="text-[11px] text-slate-500 line-clamp-2">${window.esc(b.description || '')}</p>
+                  <div class="mt-auto pt-3 border-t border-slate-100 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <span class="text-lg font-extrabold text-slate-900">৳${Number(b.price || 0)}</span>
+                        ${Number(b.oldPrice || 0) > Number(b.price || 0) ? `<span class="text-xs text-slate-400 line-through ml-1">৳${Number(b.oldPrice)}</span>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="window.v16OpenBookModal('${window.esc(b.id)}')" title="এডিট করুন" class="px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">✏️ এডিট</button>
+                        <button type="button" onclick="window.v18DeleteBook('${window.esc(b.id)}')" title="মুছুন" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold">🗑️</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <button type="button" onclick="window.v18SetBookStatus('${window.esc(b.id)}','Published')" class="py-1 rounded-lg text-[10px] font-bold border ${st==='Published'?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">প্রকাশিত</button>
+                      <button type="button" onclick="window.v18SetBookStatus('${window.esc(b.id)}','Draft')" class="py-1 rounded-lg text-[10px] font-bold border ${st==='Draft'?'bg-amber-500 text-white border-amber-500':'bg-white text-slate-600 border-slate-200 hover:bg-amber-50'}">খসড়া</button>
+                      <button type="button" onclick="window.v18SetBookStatus('${window.esc(b.id)}','Hidden')" class="py-1 rounded-lg text-[10px] font-bold border ${st==='Hidden'?'bg-rose-600 text-white border-rose-600':'bg-white text-slate-600 border-slate-200 hover:bg-rose-50'}">লুকানো</button>
+                    </div>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  };
+
+  // Hook renderMain so whenever user clicks "বই" in Admin sidebar, ALL 5 books + Draft/Hide/Publish controls render cleanly!
+  const prevRM = window.renderMain;
+  window.renderMain = function() {
+    if (typeof prevRM === 'function') prevRM.apply(this, arguments);
+    if (window.state && window.state.page === 'books') {
+      window.v18EnhanceBooksView();
+    }
+  };
+
+  // Also ensure initial sync after DOM ready + seed merged list into window.state.books
+  setTimeout(function() {
+    const books = window.v18GetMergedBooks();
+    if (window.state) window.state.books = books;
+    if (window.state && window.state.page === 'books') window.v18EnhanceBooksView();
+  }, 250);
+})();
+</script>
+<!-- EHA_V18_BOOKS_SYNC_END -->
+
 </body>
 </html>
