@@ -6848,5 +6848,146 @@
 </script>
 <!-- EHA_V19_ADMIN_MASTER_END -->
 
+<!-- EHA_V20_BOOKS_FIX_START -->
+<script>
+(function() {
+  // Replace v16OpenBookModal & v16SaveBook with rock-solid merged-list CRUD that works on ALL 5 default books + new books!
+  window.v16OpenBookModal = function(bookId) {
+    const list = (typeof window.v18GetMergedBooks === 'function')
+      ? window.v18GetMergedBooks()
+      : (JSON.parse(localStorage.getItem('eha_books') || '[]') || []);
+    const b = bookId ? (list.find(x => String(x.id) === String(bookId)) || {}) : {};
+    window._v20BookCover = (b.coverImage && (b.coverImage.startsWith('http') || b.coverImage.startsWith('data:'))) ? b.coverImage : '';
+
+    window.v20PickBookCover = function(inp) {
+      const f = inp && inp.files && inp.files[0];
+      if (!f) return;
+      const done = function(dataUrl) {
+        window._v20BookCover = dataUrl;
+        const p = document.getElementById('v20-book-cover-prev');
+        if (p) { p.src = dataUrl; p.style.display = 'block'; }
+        const u = document.getElementById('v20-book-cover-url');
+        if (u) u.value = '';
+        if (typeof window.showToast === 'function') window.showToast('✓ কভার ছবি আপলোড হয়েছে — এখন সেভ করুন!', 'success');
+      };
+      if (typeof window.v12CompressImageFile === 'function') {
+        window.v12CompressImageFile(f, 960, 540, 0.84, done);
+      } else {
+        const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(f);
+      }
+    };
+
+    window.openModal(bookId ? 'বই সম্পাদনা করুন (16:9 কভার)' : 'নতুন বই যোগ করুন (16:9 কভার)', `
+      <form onsubmit="window.v16SaveBook(event, '${window.esc(bookId || '')}')" class="space-y-3.5">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700">বইয়ের নাম *</label>
+            <input name="title" required value="${window.esc(b.title || b.name || '')}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"/>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">ক্যাটাগরি</label>
+            <select name="category" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white text-slate-900">
+              ${['Spoken','Reading','Kids','Vocabulary','Combo','Grammar'].map(c => `<option ${(b.category||'Spoken')===c?'selected':''}>${c}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700">বিক্রয় মূল্য (৳) *</label>
+            <input name="price" type="number" min="0" required value="${Number(b.price ?? 500)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"/>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">পুরোনো দাম (৳)</label>
+            <input name="oldPrice" type="number" min="0" value="${Number(b.oldPrice ?? 0)}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"/>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">ব্যাজ (রিবন)</label>
+            <input name="badge" value="${window.esc(b.badge || '')}" placeholder="Most Selling / New" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"/>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">স্ট্যাটাস</label>
+            <select name="status" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white text-slate-900">
+              <option value="Published" ${(b.status||'Published')==='Published'?'selected':''}>প্রকাশিত</option>
+              <option value="Draft" ${b.status==='Draft'?'selected':''}>খসড়া (Draft)</option>
+              <option value="Hidden" ${b.status==='Hidden'?'selected':''}>লুকানো (Hidden)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-700">লেখক</label>
+            <input name="author" value="${window.esc(b.author || 'Hafez Kawsar (কাওসার আল মামুন)')}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"/>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">পৃষ্ঠা / সংস্করণ</label>
+            <input name="pages" value="${window.esc(b.pages || '২০০ পৃষ্ঠা')}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900"/>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-slate-800">বইয়ের কভার / থাম্বনেইল <span class="text-blue-600">(16:9 YouTube সাইজ)</span></div>
+          <img id="v20-book-cover-prev" src="${window.esc(window._v20BookCover || '')}" style="${window._v20BookCover ? '' : 'display:none'}" class="w-48 aspect-video object-cover rounded-lg border border-slate-300"/>
+          <input type="file" accept="image/*" onchange="window.v20PickBookCover(this)" class="block w-full text-xs text-slate-700"/>
+          <input id="v20-book-cover-url" name="coverUrl" value="${window.esc((b.coverImage && b.coverImage.startsWith('http')) ? b.coverImage : '')}" placeholder="অথবা ছবির সরাসরি লিংক পেস্ট করুন..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-900"/>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-700">বিস্তারিত বিবরণ</label>
+          <textarea name="description" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm text-slate-900">${window.esc(b.description || '')}</textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="window.closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">✓ বই সেভ ও প্রকাশ করুন</button>
+        </div>
+      </form>`, '48rem');
+  };
+
+  window.v16SaveBook = function(e, bookId) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const list = (typeof window.v18GetMergedBooks === 'function')
+      ? window.v18GetMergedBooks()
+      : (JSON.parse(localStorage.getItem('eha_books') || '[]') || []);
+    const idx = bookId ? list.findIndex(x => String(x.id) === String(bookId)) : -1;
+    const existing = idx >= 0 ? list[idx] : {};
+    const coverUrl = String(f.get('coverUrl') || '').trim();
+    const finalCover = coverUrl || window._v20BookCover || existing.coverImage || '';
+    const updated = Object.assign({}, existing, {
+      id: bookId || ('book-' + Date.now()),
+      title: String(f.get('title') || '').trim(),
+      name: String(f.get('title') || '').trim(),
+      category: String(f.get('category') || 'Spoken'),
+      price: Number(f.get('price') || 0),
+      oldPrice: Number(f.get('oldPrice') || 0),
+      badge: String(f.get('badge') || '').trim(),
+      status: String(f.get('status') || 'Published'),
+      author: String(f.get('author') || 'Hafez Kawsar (কাওসার আল মামুন)').trim(),
+      pages: String(f.get('pages') || '২০০ পৃষ্ঠা').trim(),
+      coverImage: finalCover,
+      cover: finalCover,
+      description: String(f.get('description') || '').trim()
+    });
+    if (idx >= 0) {
+      list[idx] = updated;
+    } else {
+      list.unshift(updated);
+    }
+    // Remove from deleted list if user re-added it
+    try {
+      const del = (JSON.parse(localStorage.getItem('eha_deleted_books') || '[]') || []).filter(x => String(x) !== String(updated.id));
+      localStorage.setItem('eha_deleted_books', JSON.stringify(del));
+    } catch (_) {}
+    if (window.state) window.state.books = list;
+    if (typeof window.__ehaPersistNow === 'function') {
+      window.__ehaPersistNow('eha_books', list);
+    } else {
+      localStorage.setItem('eha_books', JSON.stringify(list));
+    }
+    window.closeModal();
+    if (typeof window.showToast === 'function') window.showToast('✓ বইটি সফলভাবে সেভ ও ডেটাবেজে সংরক্ষিত হয়েছে!', 'success');
+    if (typeof window.v18EnhanceBooksView === 'function') window.v18EnhanceBooksView();
+  };
+})();
+</script>
+<!-- EHA_V20_BOOKS_FIX_END -->
+
 </body>
 </html>
