@@ -6358,5 +6358,58 @@
 </script>
 <!-- EHA_V18_VID_THUMBS_END -->
 
+<!-- EHA_V18_HERO_AUTO_TOGGLE_START -->
+<script>
+(function() {
+  function attachHeroAutoToggle() {
+    const inp = document.getElementById('cfg-hero-vid');
+    if (!inp || document.getElementById('v18-hero-auto-toggle-wrap')) return;
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+    const isOn = cfg.homeHeroAutoplay !== false;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'v18-hero-auto-toggle-wrap';
+    wrap.className = 'mt-2.5 p-3 rounded-xl bg-white border border-emerald-200 flex items-center justify-between gap-3 flex-wrap';
+    wrap.innerHTML = `
+      <div>
+        <div class="text-xs font-bold text-slate-900">হোমপেজ হিরো ভিডিও অটো-প্লে (Auto-Play)</div>
+        <div class="text-[11px] text-slate-500">চালু রাখলে হোমপেজে ঢুকেই ভিডিও চলবে; বন্ধ রাখলে ক্লিক না করলে প্লে হবে না।</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="v18-hero-auto-on" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${isOn ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50'}">✓ চালু (ON)</button>
+        <button type="button" id="v18-hero-auto-off" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${!isOn ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50'}">✕ বন্ধ (OFF)</button>
+      </div>`;
+
+    const setMode = function(val) {
+      let c = {};
+      try { c = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+      c.homeHeroAutoplay = val;
+      if (typeof window.__ehaPersistNow === 'function') {
+        window.__ehaPersistNow('eha_site_config', c);
+      } else {
+        localStorage.setItem('eha_site_config', JSON.stringify(c));
+      }
+      const onB = document.getElementById('v18-hero-auto-on');
+      const offB = document.getElementById('v18-hero-auto-off');
+      if (onB) onB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ' + (val ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-emerald-50');
+      if (offB) offB.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ' + (!val ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-300 hover:bg-rose-50');
+      if (typeof window.showToast === 'function') {
+        window.showToast(val ? '✓ হোমপেজ হিরো ভিডিও অটো-প্লে চালু (ON) করা হয়েছে!' : '✓ হোমপেজ হিরো ভিডিও অটো-প্লে বন্ধ (OFF) করা হয়েছে!', 'success');
+      }
+    };
+
+    const parent = inp.parentElement;
+    if (parent) {
+      parent.appendChild(wrap);
+      document.getElementById('v18-hero-auto-on').onclick = () => setMode(true);
+      document.getElementById('v18-hero-auto-off').onclick = () => setMode(false);
+    }
+  }
+  setInterval(attachHeroAutoToggle, 600);
+})();
+</script>
+<!-- EHA_V18_HERO_AUTO_TOGGLE_END -->
+
 </body>
 </html>

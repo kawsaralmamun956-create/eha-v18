@@ -1715,7 +1715,7 @@
                 <div class="rounded-2xl border border-dashed border-brand-blue/50 bg-blue-50/50 p-4 space-y-1.5 text-xs sm:text-sm">
                   <div class="font-bold text-slate-900">ক্লাস ও ভর্তি তথ্য</div>
                   <div class="text-slate-700"><span class="font-semibold">সময়সূচি:</span> ${c.schedule}</div>
-                  <div class="text-slate-700"><span class="font-semibold">যাদের জন্য:</span> ${c.whoFor}</div>
+                  <div class="text-slate-700"><span class="font-semibold">যাদের জন্য:</span> ${c.whoFor || c.audience || 'বাংলাভাষী শিক্ষার্থী'}</div>
                   <a href="${waLink}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 pt-1 text-brand-blue font-bold hover:underline">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>WhatsApp-এ কথা বলুন
                   </a>
@@ -3896,6 +3896,7 @@
 <script id="eha-v3-runtime">
 (function() {
   // === 1. Universal Video URL Parser (YouTube, Shorts, Vimeo, Drive, Loom, Facebook, Wistia, MP4) ===
+  window.parseUniversalVideo = parseUniversalVideo;
   function parseUniversalVideo(url) {
     if (!url) return null;
     const u = String(url).trim();
@@ -3914,9 +3915,19 @@
     // Loom
     m = u.match(/loom\.com\/share\/([A-Za-z0-9]+)/);
     if (m) return { kind: 'iframe', src: `https://www.loom.com/embed/${m[1]}?autoplay=1` };
-    // Wistia
-    m = u.match(/wistia\.(?:com|net)\/(?:medias|embed\/iframe)\/([A-Za-z0-9]+)/);
-    if (m) return { kind: 'iframe', src: `https://fast.wistia.net/embed/iframe/${m[1]}?autoPlay=true` };
+    // Raw <iframe> embed code (Vidlify / Wistia / any provider)
+    const rawIframe = u.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (rawIframe) {
+      return parseUniversalVideo(rawIframe[1]);
+    }
+    // Vidlify (URL or embed)
+    m = u.match(/vidlify\.to\/(?:v|e|embed)\/([A-Za-z0-9_-]+)/i);
+    if (m) return { kind: 'iframe', src: `https://vidlify.to/e/${m[1]}?autoplay=1`, vidlifyId: m[1] };
+    // Bare Vidlify ID (e.g. ugPYTwklng, EesBa6NS1j)
+    if (/^[A-Za-z0-9_-]{8,14}$/.test(u)) return { kind: 'iframe', src: `https://vidlify.to/e/${u}?autoplay=1`, vidlifyId: u };
+    // Wistia (medias / embed / iframe)
+    m = u.match(/wistia\.(?:com|net)\/(?:medias|embed\/iframe)\/([A-Za-z0-9]+)/i);
+    if (m) return { kind: 'iframe', src: `https://fast.wistia.net/embed/iframe/${m[1]}?autoPlay=true&muted=true&seo=true`, wistiaId: m[1] };
     // Facebook video
     if (/facebook\.com|fb\.watch/i.test(u)) return { kind: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=0&autoplay=1` };
     // Generic embeddable URL
@@ -5865,6 +5876,133 @@
 })();
 </script>
 <!-- EHA_V18_MEDIA_SYNC_END -->
+
+<!-- EHA_V18_AUTOPLAY_START -->
+<script>
+(function() {
+  function getSiteCfg() {
+    try { return JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) { return {}; }
+  }
+  function getHeroAutoplay() {
+    const cfg = getSiteCfg();
+    // Default ON if never explicitly set to false
+    return cfg.homeHeroAutoplay !== false;
+  }
+  function normalizeEmbed(rawUrl, autoPlay) {
+    if (!rawUrl) return null;
+    let s = String(rawUrl).trim();
+    const im = s.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (im) s = im[1];
+    // Vidlify
+    let m = s.match(/vidlify\.to\/(?:v|e|embed)\/([A-Za-z0-9_-]+)/i);
+    if (m) return { kind: 'iframe', src: 'https://vidlify.to/e/' + m[1] + (autoPlay ? '?autoplay=1&muted=1' : '') };
+    if (/^[A-Za-z0-9_-]{8,14}$/.test(s)) return { kind: 'iframe', src: 'https://vidlify.to/e/' + s + (autoPlay ? '?autoplay=1&muted=1' : '') };
+    // Wistia
+    m = s.match(/wistia\.(?:com|net)\/(?:medias|embed\/iframe)\/([A-Za-z0-9]+)/i);
+    if (m) return { kind: 'iframe', src: 'https://fast.wistia.net/embed/iframe/' + m[1] + (autoPlay ? '?autoPlay=true&muted=true' : '?autoPlay=false') };
+    // YouTube
+    m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (m) return { kind: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&modestbranding=1' + (autoPlay ? '&autoplay=1&mute=1' : '') };
+    // Vimeo
+    m = s.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (m) return { kind: 'iframe', src: 'https://player.vimeo.com/video/' + m[1] + (autoPlay ? '?autoplay=1&muted=1' : '') };
+    // Google Drive
+    m = s.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+    if (m) return { kind: 'iframe', src: 'https://drive.google.com/file/d/' + m[1] + '/preview' };
+    // MP4 / WebM
+    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(s)) return { kind: 'video', src: s };
+    if (/^https?:\/\//i.test(s)) return { kind: 'iframe', src: s };
+    return null;
+  }
+
+  function applyHeroAutoplayState() {
+    if (window.state && window.state.route !== 'home') return;
+    const cfg = getSiteCfg();
+    const shouldAuto = getHeroAutoplay();
+    const url = String(cfg.homeHeroVideoUrl || '').trim();
+    if (!url) return;
+    const parsed = normalizeEmbed(url, shouldAuto);
+    if (!parsed) return;
+
+    // Respect OFF setting cleanly on any <video> element in hero
+    const heroVid = document.querySelector('video');
+    if (heroVid) {
+      if (shouldAuto) {
+        heroVid.muted = true;
+        heroVid.setAttribute('autoplay', '');
+        heroVid.play().catch(() => {});
+      } else {
+        heroVid.removeAttribute('autoplay');
+        try { heroVid.pause(); } catch (_) {}
+      }
+    }
+    // If hero uses an iframe, toggle autoplay query flag once
+    const heroIframe = document.querySelector('iframe[data-eha-hero-auto]');
+    if (heroIframe && heroIframe.dataset.ehaHeroAuto !== String(shouldAuto)) {
+      heroIframe.dataset.ehaHeroAuto = String(shouldAuto);
+      heroIframe.src = parsed.src;
+    }
+  }
+
+  // Auto-play Course Detail Intro Video IMMEDIATELY when user clicks "বিস্তারিত দেখুন"!
+  function autoPlayCourseDetailVideo() {
+    if (!window.state || window.state.route !== 'course-detail') return;
+    const cid = window.state.selectedCourseId;
+    if (!cid || window._v18AutoPlayedCourse === cid) return;
+    const c = (window.__EHA_COURSES__ || []).find(x => String(x.id) === String(cid));
+    if (!c) return;
+    const rawUrl = String(c.introVideoUrl || c.introVideo || '').trim();
+    if (!rawUrl) return;
+    const parsed = normalizeEmbed(rawUrl, true);
+    if (!parsed) return;
+
+    // Find the main top video box inside Course Detail view
+    const vidBox = document.querySelector('.aspect-video, [data-eha-course-video], video');
+    if (!vidBox) return;
+    window._v18AutoPlayedCourse = cid;
+
+    if (vidBox.tagName === 'VIDEO') {
+      if (parsed.kind === 'video') {
+        vidBox.src = parsed.src;
+        vidBox.muted = true;
+        vidBox.autoplay = true;
+        vidBox.controls = true;
+        vidBox.play().catch(() => {});
+      } else if (vidBox.parentElement) {
+        vidBox.parentElement.innerHTML = `<iframe src="${parsed.src}" class="w-full h-full border-0 rounded-2xl" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+      }
+    } else if (!vidBox.querySelector('iframe')) {
+      if (parsed.kind === 'iframe') {
+        vidBox.innerHTML = `<iframe src="${parsed.src}" class="w-full h-full border-0 rounded-2xl" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+      } else {
+        vidBox.innerHTML = `<video src="${parsed.src}" class="w-full h-full object-cover rounded-2xl" autoplay muted playsinline controls></video>`;
+      }
+    }
+  }
+
+  // Reset course autoplay tracker when leaving course-detail
+  const _origRender = window.render;
+  if (typeof _origRender === 'function') {
+    window.render = function() {
+      const r = _origRender.apply(this, arguments);
+      if (window.state && window.state.route !== 'course-detail') {
+        window._v18AutoPlayedCourse = null;
+      } else {
+        setTimeout(autoPlayCourseDetailVideo, 120);
+      }
+      if (window.state && window.state.route === 'home') {
+        setTimeout(applyHeroAutoplayState, 150);
+      }
+      return r;
+    };
+  }
+  setTimeout(function() {
+    applyHeroAutoplayState();
+    autoPlayCourseDetailVideo();
+  }, 400);
+})();
+</script>
+<!-- EHA_V18_AUTOPLAY_END -->
 
 </body>
 </html>
