@@ -362,16 +362,7 @@
 </style>
 </head>
 <body class="bg-brand-deep text-brand-light min-h-screen flex flex-col pb-20 md:pb-0">
-<!-- EHA_V17_ZEROFLASH_START -->
-<div id="eha-boot-loader" style="position:fixed;inset:0;z-index:99999;background:#f4f7fc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 0.25s ease;">
-  <div style="width:44px;height:44px;border-radius:999px;border:4px solid #dbeafe;border-top-color:#2563eb;animation:ehaBootSpin 0.7s linear infinite;"></div>
-  <div style="font-family:'Noto Serif Bengali',serif;font-size:15px;font-weight:700;color:#1e3a8a;">English Hujur Academy লোড হচ্ছে...</div>
-</div>
-<style>@keyframes ehaBootSpin{to{transform:rotate(360deg);}}</style>
-<!-- EHA_V17_ZEROFLASH_END -->
-
-
-  <!-- Live Offer Countdown Timer Bar (Editable from Admin Panel) -->
+<!-- Live Offer Countdown Timer Bar (Editable from Admin Panel) -->
   <div id="offer-countdown-bar" class="offer-bar px-4 py-2.5 text-xs sm:text-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-white">
       <span class="inline-flex items-center gap-2 font-bold">
@@ -751,6 +742,59 @@
     ];
 
     const BOOKS_HARDCOPY = []; // Zero confirmed offline hard-copy books on englishhujuracademy.com homepage!
+
+    // === EHA V17->V18 LIVE DB HYDRATION (Zero Design Change) ===
+    window.__EHA_COURSES__ = COURSES;
+    window.__EHA_DEFAULT_COURSES__ = COURSES.map(c => Object.assign({}, c));
+    window.ehaApplyCoursesFromStorage = function() {
+      try {
+        const raw = localStorage.getItem('eha_courses');
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return false;
+        const byId = {};
+        (window.__EHA_DEFAULT_COURSES__ || []).forEach(d => { byId[d.id] = d; });
+        const mapped = parsed
+          .filter(c => c && c.name && String(c.status || 'Published').toLowerCase() !== 'draft' && String(c.status || '').toLowerCase() !== 'hidden')
+          .map(c => {
+            const fb = byId[c.id] || {};
+            const price = Number(c.discountPrice || c.price || fb.price || 0);
+            const regPrice = Number(c.oldPrice || c.price || fb.oldPrice || 0);
+            return Object.assign({}, fb, c, {
+              id: c.id || fb.id || ('c-' + Math.random().toString(36).slice(2, 8)),
+              name: c.name || fb.name || '',
+              category: c.category === 'Live Course' ? 'স্পোকেন ইংলিশ'
+                      : c.category === 'Video Course' ? 'রেকর্ডেড কোর্স'
+                      : c.category === '1-to-1 Coaching' ? 'ওয়ান-টু-ওয়ান কোচিং'
+                      : (c.category || fb.category || 'স্পোকেন ইংলিশ'),
+              type: c.type || fb.type || (c.category === 'Video Course' ? 'রেকর্ডেড কোর্স' : 'লাইভ ব্যাচ (Zoom)'),
+              duration: c.duration || fb.duration || '২.৫ মাস',
+              classes: c.classes || fb.classes || '২৫টি ক্লাস',
+              schedule: c.schedule || fb.schedule || 'সপ্তাহে ৩ দিন',
+              start: c.start || fb.start || 'চলমান',
+              price: price,
+              oldPrice: regPrice > price ? regPrice : (fb.oldPrice || null),
+              discountBadge: c.discountBadge || c.badge || fb.discountBadge || '',
+              reviewsCount: c.reviewsCount || fb.reviewsCount || '০টি রিভিউ',
+              image: (c.image || c.thumbnail || '').trim() || fb.image || '',
+              shortDesc: c.shortDesc || c.description || fb.shortDesc || '',
+              outcomes: Array.isArray(c.outcomes) && c.outcomes.length ? c.outcomes
+                      : (Array.isArray(c.learningScopes) && c.learningScopes.length ? c.learningScopes : (fb.outcomes || ['বাস্তব অনুশীলন ও ফিডব্যাক'])),
+              paymentNote: c.paymentNote || fb.paymentNote || 'বিকাশ/নগদ/রকেট | WhatsApp: 01627-726956',
+              audience: c.audience || fb.audience || 'বাংলাভাষী শিক্ষার্থী'
+            });
+          });
+        if (!mapped.length) return false;
+        COURSES.length = 0;
+        mapped.forEach(item => COURSES.push(item));
+        return true;
+      } catch (err) {
+        console.warn('ehaApplyCoursesFromStorage:', err);
+        return false;
+      }
+    };
+    window.ehaApplyCoursesFromStorage();
+
 
     const FREE_RESOURCES = [
       { id: 'fr-1', name: 'দৈনন্দিন ভোকাবুলারি তালিকা (নমুনা)', category: 'ভোকাবুলারি', format: 'PDF টেমপ্লেট', desc: 'প্রাথমিক পর্যায়ে বহুল ব্যবহৃত শব্দ ও সহজ বাংলা অর্থ — অ্যাডমিন থেকে মূল ফাইল যুক্ত করা হবে।' },
@@ -3096,6 +3140,7 @@
       ];
     }
 
+    window.render = render;
     function render() {
       applySiteConfig();
       applyContactAndCms();
@@ -3127,6 +3172,7 @@
 
     // Initialize
     updateHeader();
+    window.state = state;
     render();
   </script>
 
@@ -4164,6 +4210,7 @@
 
   // === 7. Real-Time Live Sync with Admin Panel (BroadcastChannel + storage event + /api/cms) ===
   function onLiveSyncUpdate() {
+    if (typeof window.ehaApplyCoursesFromStorage === 'function') window.ehaApplyCoursesFromStorage();
     applyDynamicThemeAndOfferBar();
     if (typeof window.render === 'function') {
       try { window.render(); } catch (e) {}
@@ -5589,8 +5636,13 @@
           root.innerHTML = window.v11BuildBooksStoreHTML(window._v11BookCat || 'All', window._v11ShowAllBooks);
         }
       }
-      if (window.state && window.state.route === 'pdf' && typeof window.render === 'function') {
+      let coursesUpdated = false;
+      if (typeof window.ehaApplyCoursesFromStorage === 'function') {
+        coursesUpdated = window.ehaApplyCoursesFromStorage();
+      }
+      if (typeof window.render === 'function' && (coursesUpdated || (window.state && (window.state.route === 'pdf' || window.state.route === 'courses' || window.state.route === 'home' || window.state.route === 'coaching')))) {
         window.render();
+        if (typeof window.ehaApplyFullSiteCMS === 'function') setTimeout(window.ehaApplyFullSiteCMS, 60);
       }
     } catch (_) {}
   }
@@ -5679,25 +5731,6 @@
 })();
 </script>
 <!-- EHA_V16_SITE_END -->
-
-<!-- EHA_V17_BOOT_JS_START -->
-<script>
-(function() {
-  function hideBootLoader() {
-    var el = document.getElementById('eha-boot-loader');
-    if (!el || el.getAttribute('data-done')) return;
-    el.setAttribute('data-done', '1');
-    el.style.opacity = '0';
-    setTimeout(function() { if (el && el.parentNode) el.parentNode.removeChild(el); }, 280);
-  }
-  // Hide right after CMS finishes OR max 1.1s so the page feels instant & zero flash!
-  window.addEventListener('load', function() {
-    setTimeout(hideBootLoader, 420);
-  });
-  setTimeout(hideBootLoader, 1100);
-})();
-</script>
-<!-- EHA_V17_BOOT_JS_END -->
 
 </body>
 </html>
