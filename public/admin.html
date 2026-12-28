@@ -6220,5 +6220,143 @@
 </script>
 <!-- EHA_V18_BOOKS_SYNC_END -->
 
+<!-- EHA_V18_VID_THUMBS_START -->
+<script>
+(function() {
+  const VIDEO_THUMB_FIELDS = [
+    { inputId: 'cfg-hero-vid',    key: 'homeHeroVideoThumb', label: 'হিরো ভিডিওর থাম্বনেইল / কভার ফটো', extraTarget: ['eha_full_cms', 'heroVideoThumb'] },
+    { inputId: 'cfg-mission-vid', key: 'missionVideoThumb',  label: 'মিশন ভিডিওর থাম্বনেইল / কভার ফটো', extraTarget: ['eha_full_cms', 'missionVideoThumb'] },
+    { inputId: 'cfg-vip-vid',     key: 'vipVideoThumb',      label: 'ওয়ান-টু-ওয়ান VIP ভিডিওর থাম্বনেইল', extraTarget: ['eha_vip_config', 'videoThumb'] }
+  ];
+
+  function getSavedThumb(cfgKey, extraTarget) {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
+      if (cfg[cfgKey]) return String(cfg[cfgKey]);
+      if (extraTarget) {
+        const obj = JSON.parse(localStorage.getItem(extraTarget[0]) || '{}') || {};
+        if (obj[extraTarget[1]]) return String(obj[extraTarget[1]]);
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function saveThumbNow(cfgKey, dataUrl, extraTarget) {
+    // 1. Update eha_site_config
+    let cfg = {};
+    try { cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) {}
+    cfg[cfgKey] = dataUrl;
+    if (typeof window.__ehaPersistNow === 'function') {
+      window.__ehaPersistNow('eha_site_config', cfg);
+    } else {
+      localStorage.setItem('eha_site_config', JSON.stringify(cfg));
+    }
+    // 2. Also mirror into eha_full_cms / eha_vip_config so ALL homepage sections update instantaneously!
+    if (extraTarget) {
+      let obj = {};
+      try { obj = JSON.parse(localStorage.getItem(extraTarget[0]) || '{}') || {}; } catch (_) {}
+      obj[extraTarget[1]] = dataUrl;
+      if (typeof window.__ehaPersistNow === 'function') {
+        window.__ehaPersistNow(extraTarget[0], obj);
+      } else {
+        localStorage.setItem(extraTarget[0], JSON.stringify(obj));
+      }
+    }
+  }
+
+  function attachVideoThumbUploaders() {
+    VIDEO_THUMB_FIELDS.forEach(f => {
+      const inp = document.getElementById(f.inputId);
+      if (!inp || inp.dataset.v18ThumbAttached) return;
+      inp.dataset.v18ThumbAttached = '1';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3 flex-wrap';
+
+      const prev = document.createElement('img');
+      prev.className = 'w-24 h-14 object-cover rounded-lg border border-slate-300 bg-slate-200 shrink-0';
+      const cur = getSavedThumb(f.key, f.extraTarget);
+      if (cur && (cur.startsWith('http') || cur.startsWith('data:'))) {
+        prev.src = cur;
+      } else {
+        prev.style.display = 'none';
+      }
+
+      const fileInp = document.createElement('input');
+      fileInp.type = 'file';
+      fileInp.accept = 'image/*';
+      fileInp.className = 'hidden';
+
+      const info = document.createElement('div');
+      info.className = 'flex-1 min-w-[160px] space-y-1';
+      info.innerHTML = `<div class="text-[11px] font-bold text-slate-800">${f.label} <span class="text-blue-600">(16:9)</span></div>`;
+
+      const btns = document.createElement('div');
+      btns.className = 'flex items-center gap-2 flex-wrap';
+
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-sm transition';
+      upBtn.textContent = cur ? '🔄 থাম্বনেইল বদলান' : '🖼️ থাম্বনেইল আপলোড করুন';
+      upBtn.onclick = () => fileInp.click();
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold';
+      delBtn.textContent = '✕ মুছুন';
+      delBtn.style.display = cur ? 'inline-flex' : 'none';
+      delBtn.onclick = () => {
+        saveThumbNow(f.key, '', f.extraTarget);
+        prev.style.display = 'none';
+        prev.src = '';
+        delBtn.style.display = 'none';
+        upBtn.textContent = '🖼️ থাম্বনেইল আপলোড করুন';
+        if (typeof window.showToast === 'function') window.showToast('থাম্বনেইল মুছে ফেলা হয়েছে।', 'info');
+      };
+
+      fileInp.onchange = function(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const done = function(dataUrl) {
+          saveThumbNow(f.key, dataUrl, f.extraTarget);
+          prev.src = dataUrl;
+          prev.style.display = 'block';
+          delBtn.style.display = 'inline-flex';
+          upBtn.textContent = '🔄 থাম্বনেইল বদলান';
+          if (typeof window.showToast === 'function') window.showToast('✓ থাম্বনেইল সাথে সাথেই আপলোড ও ডেটাবেজে সেভ হয়েছে!', 'success');
+        };
+        if (typeof window.v12CompressImageFile === 'function') {
+          window.v12CompressImageFile(file, 960, 540, 0.82, done);
+        } else {
+          const r = new FileReader();
+          r.onload = () => done(r.result);
+          r.readAsDataURL(file);
+        }
+      };
+
+      btns.appendChild(upBtn);
+      btns.appendChild(delBtn);
+      btns.appendChild(fileInp);
+      info.appendChild(btns);
+      wrap.appendChild(prev);
+      wrap.appendChild(info);
+
+      // Insert directly after the video input (or its test button wrapper if present)
+      const parent = inp.parentElement;
+      if (parent) parent.appendChild(wrap);
+    });
+  }
+
+  // Run periodically so whenever user navigates to Site Settings it attaches immediately
+  setInterval(attachVideoThumbUploaders, 600);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachVideoThumbUploaders);
+  } else {
+    attachVideoThumbUploaders();
+  }
+})();
+</script>
+<!-- EHA_V18_VID_THUMBS_END -->
+
 </body>
 </html>

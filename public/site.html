@@ -807,8 +807,10 @@
       try {
         const cms = JSON.parse(localStorage.getItem('eha_full_cms') || '{}') || {};
         const vip = JSON.parse(localStorage.getItem('eha_vip_config') || '{}') || {};
-        const heroThumb = String(cms.heroVideoThumb || '').trim();
-        const vipThumb = String(vip.videoThumb || '').trim();
+        const scfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
+        const heroThumb = String(scfg.homeHeroVideoThumb || cms.heroVideoThumb || '').trim();
+        const missionThumb = String(scfg.missionVideoThumb || cms.missionVideoThumb || '').trim();
+        const vipThumb = String(scfg.vipVideoThumb || vip.videoThumb || '').trim();
 
         // Update shared ASSETS in place so ALL pages (Home Hero, Home Coaching Banner, /coaching VIP Video) reflect Admin uploads!
         ASSETS.hero = (heroThumb && (heroThumb.startsWith('http') || heroThumb.startsWith('data:')))
@@ -5818,10 +5820,22 @@
 (function() {
   function patchRenderedMedia() {
     try {
+      const scfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
       const cms = JSON.parse(localStorage.getItem('eha_full_cms') || '{}') || {};
       const vip = JSON.parse(localStorage.getItem('eha_vip_config') || '{}') || {};
-      const heroThumb = String(cms.heroVideoThumb || '').trim();
-      const vipThumb = String(vip.videoThumb || '').trim();
+      const heroThumb = String(scfg.homeHeroVideoThumb || cms.heroVideoThumb || '').trim();
+      const missionThumb = String(scfg.missionVideoThumb || cms.missionVideoThumb || '').trim();
+      const vipThumb = String(scfg.vipVideoThumb || vip.videoThumb || '').trim();
+      if (missionThumb && (missionThumb.startsWith('http') || missionThumb.startsWith('data:'))) {
+        document.querySelectorAll('[data-eha-mission-thumb]').forEach(el => { el.src = missionThumb; });
+      }
+      // Update any video poster in hero / mission / coaching sections
+      const vids = document.querySelectorAll('video');
+      vids.forEach((v, idx) => {
+        if (idx === 0 && heroThumb) v.setAttribute('poster', heroThumb);
+        else if (idx === 1 && missionThumb) v.setAttribute('poster', missionThumb);
+        else if (vipThumb) v.setAttribute('poster', vipThumb);
+      });
 
       // Replace homepage Hero video gray YouTube placeholder if Admin uploaded heroVideoThumb
       if (heroThumb && (heroThumb.startsWith('http') || heroThumb.startsWith('data:'))) {
