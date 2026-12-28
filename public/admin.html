@@ -6108,7 +6108,7 @@
     let del = [];
     try { del = JSON.parse(localStorage.getItem('eha_deleted_books') || '[]') || []; } catch (_) {}
     if (!del.includes(String(bookId))) del.push(String(bookId));
-    localStorage.setItem('eha_deleted_books', JSON.stringify(del));
+    if (typeof window.__ehaPersistNow === 'function') { window.__ehaPersistNow('eha_deleted_books', del); } else { localStorage.setItem('eha_deleted_books', JSON.stringify(del)); }
     if (window.state) window.state.books = list;
     if (typeof window.__ehaPersistNow === 'function') {
       window.__ehaPersistNow('eha_books', list);
@@ -6120,7 +6120,7 @@
   };
 
   window.v18RestoreDefaultBooks = function() {
-    localStorage.removeItem('eha_deleted_books');
+    localStorage.removeItem('eha_deleted_books'); if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_deleted_books', []);
     const list = window.v18GetMergedBooks();
     if (window.state) window.state.books = list;
     if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow('eha_books', list);
@@ -6973,7 +6973,7 @@
     // Remove from deleted list if user re-added it
     try {
       const del = (JSON.parse(localStorage.getItem('eha_deleted_books') || '[]') || []).filter(x => String(x) !== String(updated.id));
-      localStorage.setItem('eha_deleted_books', JSON.stringify(del));
+      if (typeof window.__ehaPersistNow === 'function') { window.__ehaPersistNow('eha_deleted_books', del); } else { localStorage.setItem('eha_deleted_books', JSON.stringify(del)); }
     } catch (_) {}
     if (window.state) window.state.books = list;
     if (typeof window.__ehaPersistNow === 'function') {
@@ -6988,6 +6988,108 @@
 })();
 </script>
 <!-- EHA_V20_BOOKS_FIX_END -->
+
+
+<!-- EHA_V21_MARQUEE_CONTROL_START -->
+<script>
+(function() {
+  function readCfg() {
+    try { return JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {}; } catch (_) { return {}; }
+  }
+  function saveCfg(patch) {
+    const cfg = Object.assign({}, readCfg(), patch);
+    if (typeof window.__ehaPersistNow === 'function') {
+      window.__ehaPersistNow('eha_site_config', cfg);
+    } else {
+      localStorage.setItem('eha_site_config', JSON.stringify(cfg));
+    }
+    return cfg;
+  }
+  function speedLabel(sec) {
+    if (sec <= 12) return 'খুব দ্রুত';
+    if (sec <= 22) return 'দ্রুত';
+    if (sec <= 36) return 'মাঝারি (সুন্দর)';
+    if (sec <= 50) return 'ধীর';
+    return 'খুব ধীর';
+  }
+
+  window.v21ToggleMarquee = function(enabled) {
+    saveCfg({ categoryMarqueeEnabled: !!enabled });
+    const onBtn = document.getElementById('v21-mq-on');
+    const offBtn = document.getElementById('v21-mq-off');
+    if (onBtn && offBtn) {
+      onBtn.className = enabled ? 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow' : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+      offBtn.className = !enabled ? 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow' : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+    }
+    if (typeof window.showToast === 'function') {
+      window.showToast(enabled ? '✓ ক্যাটাগরি অ্যানিমেশন চালু হয়েছে!' : '✓ ক্যাটাগরি অ্যানিমেশন বন্ধ হয়েছে!', 'success');
+    }
+  };
+
+  window.v21UpdateMarqueeSpeedLabel = function(val) {
+    const num = Number(val || 28);
+    const lbl = document.getElementById('v21-mq-speed-lbl');
+    if (lbl) lbl.textContent = num + ' সেকেন্ড (' + speedLabel(num) + ')';
+  };
+
+  window.v21SaveMarqueeSpeed = function(val) {
+    const num = Math.min(80, Math.max(6, Number(val || 28)));
+    saveCfg({ categoryMarqueeSpeed: num });
+    window.v21UpdateMarqueeSpeedLabel(num);
+    if (typeof window.showToast === 'function') {
+      window.showToast('✓ ক্যাটাগরি অ্যানিমেশন স্পিড সেভ হয়েছে: ' + num + ' সেকেন্ড!', 'success');
+    }
+  };
+
+  function injectMarqueeSettingsBox() {
+    // Only inject inside Site Settings view (when cfg-hero-vid exists)
+    const heroVid = document.getElementById('cfg-hero-vid');
+    if (!heroVid) return;
+    if (document.getElementById('v21-marquee-ctrl-box')) return;
+
+    const host = heroVid.closest('.bg-green-50, .rounded-2xl, .rounded-xl, div');
+    const targetParent = host && host.parentElement ? host.parentElement : heroVid.parentElement;
+    if (!targetParent) return;
+
+    const cfg = readCfg();
+    const enabled = cfg.categoryMarqueeEnabled !== false;
+    const speed = Math.min(80, Math.max(6, Number(cfg.categoryMarqueeSpeed || 28)));
+
+    const box = document.createElement('div');
+    box.id = 'v21-marquee-ctrl-box';
+    box.className = 'rounded-2xl border-2 border-blue-200 bg-blue-50/70 p-4 sm:p-5 my-4 space-y-3';
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h4 class="text-sm sm:text-base font-extrabold text-slate-900">ক্যাটাগরি অ্যানিমেশন স্পিড কন্ট্রোল (ডান → বাম স্ক্রলিং)</h4>
+          <p class="text-xs text-slate-600">হোমপেজের "আপনি যা শিখতে চান তা বেছে নিন" কার্ডগুলো কত দ্রুত ডান থেকে বামে যাবে তা এখান থেকে নিয়ন্ত্রণ করুন।</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="v21-mq-on" type="button" onclick="window.v21ToggleMarquee(true)" class="${enabled ? 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow' : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200'}">✓ চালু (ON)</button>
+          <button id="v21-mq-off" type="button" onclick="window.v21ToggleMarquee(false)" class="${!enabled ? 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow' : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200'}">✕ বন্ধ (OFF)</button>
+        </div>
+      </div>
+      <div class="space-y-2 pt-2 border-t border-blue-200/70">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-700">দ্রুত (6s)</span>
+          <span id="v21-mq-speed-lbl" class="px-3 py-1 rounded-full bg-white text-blue-700 border border-blue-200">${speed} সেকেন্ড (${speedLabel(speed)})</span>
+          <span class="text-slate-700">ধীর (80s)</span>
+        </div>
+        <input id="v21-mq-range" type="range" min="6" max="80" step="1" value="${speed}"
+               oninput="window.v21UpdateMarqueeSpeedLabel(this.value)"
+               onchange="window.v21SaveMarqueeSpeed(this.value)"
+               class="w-full accent-blue-600 cursor-pointer" />
+        <p class="text-[11px] text-slate-500">স্লাইডারটি ছেড়ে দিলেই সাথে সাথে ওয়েবসাইটে ও ডেটাবেজে সেভ হয়ে যাবে।</p>
+      </div>
+    `;
+    targetParent.insertBefore(box, host);
+  }
+
+  // Also ensure admin panel updates books heading text cleanly
+  setInterval(injectMarqueeSettingsBox, 700);
+})();
+</script>
+<!-- EHA_V21_MARQUEE_CONTROL_END -->
 
 </body>
 </html>

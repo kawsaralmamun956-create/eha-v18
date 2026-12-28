@@ -4891,7 +4891,7 @@
       ov.innerHTML = `
         <div class="max-w-6xl mx-auto px-4 py-6 sm:py-10 space-y-6">
           <div class="flex items-center justify-between gap-3">
-            <button type="button" onclick="document.getElementById('eha-v8-book-landing').remove()" class="eha-back-btn">← বইসমূহে ফিরে যান</button>
+            <button type="button" onclick="document.getElementById('eha-v8-book-landing').remove()" class="eha-back-btn">← বইয়ে ফিরে যান</button>
             <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${b.deliveryNote || 'সারা বাংলাদেশে ফ্রি ডেলিভারি'}</span>
           </div>
           <div class="grid lg:grid-cols-12 gap-6 items-start">
@@ -4971,7 +4971,7 @@
       if (oldGrid && Array.isArray(books) && books.length) {
         oldGrid.innerHTML = `
           <div class="mb-6">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">বইসমূহ</h2>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">বই</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1">যেকোনো বইয়ে ক্লিক করে বিস্তারিত ল্যান্ডিং পেজ, কিছু পৃষ্ঠা পড়ে দেখুন ও সরাসরি অর্ডার করুন।</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -5092,7 +5092,7 @@
     host.innerHTML = `
       <div class="space-y-6">
         <div class="text-center space-y-2">
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">বইসমূহ</h2>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">বই</h2>
           <p class="text-xs sm:text-sm text-slate-600">যেকোনো বইয়ে ক্লিক করে পূর্ণাঙ্গ ল্যান্ডিং পেজ, কিছু পৃষ্ঠা পড়ে দেখুন ও সরাসরি অর্ডার করুন।</p>
         </div>
 
@@ -5429,37 +5429,46 @@
       }
     ];
 
-    const stored = v11ReadLS('eha_books', []);
-    if (!Array.isArray(stored) || stored.length === 0) {
-      return defaults;
+    const deletedIds = new Set((v11ReadLS('eha_deleted_books', []) || []).map(x => String(x)));
+    const storedRaw = localStorage.getItem('eha_books');
+    const hasStored = storedRaw !== null && storedRaw !== undefined && storedRaw !== '';
+    const stored = hasStored ? v11ReadLS('eha_books', []) : [];
+
+    // Helper: check if book is published (accepts 'Published', 'Publish', 'active', or empty)
+    const isPub = (b) => {
+      if (!b) return false;
+      const st = String(b.status || 'Published').trim().toLowerCase();
+      return st === 'published' || st === 'publish' || st === 'active';
+    };
+
+    // If admin has NEVER saved eha_books yet, show defaults (minus any deleted IDs)
+    if (!hasStored || !Array.isArray(stored)) {
+      return defaults.filter(d => !deletedIds.has(String(d.id)) && isPub(d));
     }
 
-    // Merge stored books with defaults so Spoken/Reading/Kids are ALWAYS visible unless deleted in future
-    const byId = new Map();
+    // If admin explicitly saved an empty list, respect it (show 0 books instead of resurrecting defaults!)
+    if (stored.length === 0) {
+      return [];
+    }
+
+    // Build list strictly from Admin's saved array (preserving edits, status, order)
+    const result = [];
     stored.forEach(b => {
       if (!b || !b.id) return;
-      const fallback = defaults.find(d => d.id === b.id);
-      byId.set(b.id, {
+      if (deletedIds.has(String(b.id))) return;
+      if (!isPub(b)) return;
+      const fallback = defaults.find(d => String(d.id) === String(b.id));
+      result.push({
         ...(fallback || {}),
         ...b,
         category: b.category || (fallback ? fallback.category : 'Spoken'),
-        coverImage: b.coverImage || (fallback ? fallback.coverImage : ''),
+        coverImage: (b.coverImage !== undefined && b.coverImage !== '') ? b.coverImage : (b.cover || (fallback ? fallback.coverImage : '')),
         oldPrice: (b.oldPrice != null && Number(b.oldPrice) > 0) ? Number(b.oldPrice) : (fallback ? fallback.oldPrice : 0),
         deliveryNote: b.deliveryNote || 'সারা বাংলাদেশে ফ্রি ডেলিভারি'
       });
     });
 
-    // If user only had 1-2 old seeded books, ensure Reading, Kids & Vocabulary books also show up right away
-    defaults.forEach(d => {
-      if (!byId.has(d.id)) {
-        // Avoid duplicating Spoken if user renamed it
-        const titleLower = String(d.title).toLowerCase();
-        const existsByTitle = Array.from(byId.values()).some(x => String(x.title || '').toLowerCase() === titleLower);
-        if (!existsByTitle) byId.set(d.id, d);
-      }
-    });
-
-    return Array.from(byId.values());
+    return result;
   }
 
   function v11RenderCoverVisual(b) {
@@ -5587,7 +5596,7 @@
           <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-3">
             হার্ড কপি ও প্র্যাকটিস গাইড
           </span>
-          <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">বইসমূহ</h1>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">বই</h1>
           <p class="mt-2 text-sm sm:text-base text-slate-600">স্পোকেন, রিডিং, কিডস ও ভোকাবুলারি—যেকোনো বইয়ে ক্লিক করে বিস্তারিত দেখে অর্ডার করুন।</p>
         </div>
 
@@ -5595,9 +5604,17 @@
           ${filterPills}
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        ${filtered.length === 0 ? `
+          <div class="max-w-lg mx-auto text-center rounded-3xl bg-white/90 border border-blue-100 shadow-sm p-10">
+            <div class="text-4xl mb-3">📚</div>
+            <h3 class="text-lg font-bold text-slate-900">এই মুহূর্তে কোনো প্রকাশিত বই নেই</h3>
+            <p class="text-sm text-slate-500 mt-1">অ্যাডমিন প্যানেলের "বই" সেকশন থেকে নতুন বই প্রকাশ করুন অথবা লুকানো বই পুনরায় চালু করুন।</p>
+          </div>
+        ` : `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 v21-books-grid">
           ${cards}
         </div>
+        `}
 
         ${hasMore ? `
           <div class="mt-9 flex justify-center">
@@ -5659,7 +5676,7 @@
       <section class="max-w-6xl mx-auto px-4 py-7 sm:py-10">
         <button type="button" onclick="window.navigate('books')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/90 hover:bg-blue-50 text-blue-700 border border-blue-200 text-sm font-bold shadow-sm transition mb-6">
           <span>←</span>
-          <span>সকল বইসমূহে ফিরে যান</span>
+          <span>সকল বইয়ে ফিরে যান</span>
         </button>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
@@ -5896,33 +5913,7 @@
 <script>
 (function() {
   // Respect Book status (Publish ONLY on public website; Draft/Hide stay hidden!)
-  if (typeof window.v11BuildBooksStoreHTML === 'function' && !window.v11BuildBooksStoreHTML._v16Wrapped) {
-    const origBuild = window.v11BuildBooksStoreHTML;
-    window.v11BuildBooksStoreHTML = function(cat, showAll) {
-      // Filter hidden/draft books from localStorage temporarily during render
-      try {
-        const raw = localStorage.getItem('eha_books');
-        if (raw) {
-          const all = JSON.parse(raw);
-          if (Array.isArray(all)) {
-            const pub = all.filter(b => !b.status || b.status === 'Publish');
-            if (pub.length !== all.length) {
-              const tmpKey = '__eha_books_all_tmp';
-              localStorage.setItem(tmpKey, raw);
-              localStorage.setItem('eha_books', JSON.stringify(pub));
-              const out = origBuild(cat, showAll);
-              localStorage.setItem('eha_books', localStorage.getItem(tmpKey));
-              localStorage.removeItem(tmpKey);
-              return out;
-            }
-          }
-        }
-      } catch (_) {}
-      return origBuild(cat, showAll);
-    };
-    window.v11BuildBooksStoreHTML._v16Wrapped = true;
-  }
-
+  // V21: v11GetBooksCatalog() now filters Published & deleted books directly!
   // Render custom landing page when visiting /?lp=<slug>
   function tryRenderCustomLanding() {
     try {
@@ -6261,43 +6252,97 @@
 
 <!-- EHA_V20_SHOWCASE_START -->
 <style>
-  /* Rounded animated category cards & trust strip matching user reference layout (bright EHA light theme!) */
+  /* === V21: Seamless Right-to-Left Animated Category Marquee (Admin Speed Control) === */
+  @keyframes v21MarqueeRTL {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .v21-marquee-viewport {
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+    padding: 10px 0 18px;
+    mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+  }
+  .v21-marquee-track {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    animation: v21MarqueeRTL var(--v21-marquee-dur, 28s) linear infinite;
+    will-change: transform;
+  }
+  .v21-marquee-viewport:hover .v21-marquee-track,
+  .v21-marquee-track.paused {
+    animation-play-state: paused;
+  }
   .v20-cat-card {
-    border-radius: 20px;
+    border-radius: 26px;
     border: 2px solid rgba(37, 99, 235, 0.14);
     background: #ffffff;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease, border-color 0.28s ease;
     cursor: pointer;
-    flex: 0 0 185px;
+    flex: 0 0 192px;
     overflow: hidden;
   }
   .v20-cat-card:hover {
-    transform: translateY(-6px);
+    transform: translateY(-7px) scale(1.02);
     border-color: #2563eb;
-    box-shadow: 0 16px 36px rgba(37, 99, 235, 0.18);
+    box-shadow: 0 18px 38px rgba(37, 99, 235, 0.2);
   }
   .v20-cat-card.active-glow {
     border-color: #f59e0b;
-    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.22);
+    box-shadow: 0 12px 28px rgba(245, 158, 11, 0.22);
   }
-  .v20-scroll-strip {
-    display: flex;
-    gap: 16px;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    padding: 8px 4px 16px;
-    scrollbar-width: none;
-  }
-  .v20-scroll-strip::-webkit-scrollbar { display: none; }
   .v20-trust-pill {
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.9);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.92);
     border: 1px solid rgba(37, 99, 235, 0.14);
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease;
   }
-  .v20-trust-pill:hover { transform: translateY(-2px); }
+  .v20-trust-pill:hover {
+    transform: translateY(-2px);
+    border-color: rgba(37, 99, 235, 0.35);
+  }
+
+  /* === V21: Rounded Sequential Animated Book Cards === */
+  @keyframes v21BookPopIn {
+    0% { opacity: 0; transform: translateY(22px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .v21-books-grid > article,
+  .eha-v11-store article {
+    border-radius: 26px !important;
+    overflow: hidden !important;
+    opacity: 0;
+    animation: v21BookPopIn 0.55s cubic-bezier(.22,1,.36,1) forwards !important;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+    border: 1.5px solid rgba(37, 99, 235, 0.14) !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07) !important;
+  }
+  .v21-books-grid > article:nth-child(1) { animation-delay: 0.04s !important; }
+  .v21-books-grid > article:nth-child(2) { animation-delay: 0.12s !important; }
+  .v21-books-grid > article:nth-child(3) { animation-delay: 0.20s !important; }
+  .v21-books-grid > article:nth-child(4) { animation-delay: 0.28s !important; }
+  .v21-books-grid > article:nth-child(5) { animation-delay: 0.36s !important; }
+  .v21-books-grid > article:nth-child(6) { animation-delay: 0.44s !important; }
+  .v21-books-grid > article:nth-child(7) { animation-delay: 0.52s !important; }
+  .v21-books-grid > article:nth-child(8) { animation-delay: 0.60s !important; }
+  .v21-books-grid > article:hover,
+  .eha-v11-store article:hover {
+    transform: translateY(-7px) scale(1.015) !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 20px 42px rgba(37, 99, 235, 0.18) !important;
+  }
+  /* Round cover frame (16:9 YouTube style) cleanly inside the rounded book card */
+  .v21-books-grid > article > div:first-child,
+  .eha-v11-store article > div:first-child {
+    aspect-ratio: 16 / 9 !important;
+    border-radius: 22px 22px 0 0 !important;
+    overflow: hidden !important;
+  }
 </style>
 <script>
 (function() {
@@ -6306,13 +6351,27 @@
     { label: 'বাচ্চাদের ইংরেজি', sub: 'কিডস ফনিক্স', count: 'সহজ গাইড →', route: 'books', grad: 'linear-gradient(135deg,#f59e0b,#eab308)', glow: true, icon: '🧒' },
     { label: 'ইংলিশ রিডিং', sub: 'ফনিক্স ও বানান', count: 'কোর্স ও বই →', route: 'courses', grad: 'linear-gradient(135deg,#2563eb,#06b6d4)', glow: false, icon: '📖' },
     { label: 'ওয়ান-টু-ওয়ান VIP', sub: 'পার্সোনাল কোচিং', count: 'প্রাইভেট ক্লাস →', route: 'coaching', grad: 'linear-gradient(135deg,#059669,#10b981)', glow: false, icon: '🎓' },
-    { label: 'বই ও স্টাডি গাইড', sub: 'সারা দেশে ডেলিভারি', count: '৫টি বই →', route: 'books', grad: 'linear-gradient(135deg,#7c3aed,#a855f7)', glow: false, icon: '📚' },
+    { label: 'বই ও স্টাডি গাইড', sub: 'সারা দেশে ডেলিভারি', count: 'বই দেখুন →', route: 'books', grad: 'linear-gradient(135deg,#7c3aed,#a855f7)', glow: false, icon: '📚' },
     { label: 'পেইড পিডিএফ', sub: 'তাৎক্ষণিক ডাউনলোড', count: 'সব PDF →', route: 'pdf', grad: 'linear-gradient(135deg,#ec4899,#f43f5e)', glow: false, icon: '📄' }
   ];
 
-  window.v20ScrollCatStrip = function(dir) {
-    const el = document.getElementById('v20-cat-strip');
-    if (el) el.scrollBy({ left: dir * 240, behavior: 'smooth' });
+  function getMarqueeConfig() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
+      const enabled = cfg.categoryMarqueeEnabled !== false;
+      const spd = Math.min(80, Math.max(6, Number(cfg.categoryMarqueeSpeed || 28)));
+      return { enabled, speed: spd };
+    } catch (_) {
+      return { enabled: true, speed: 28 };
+    }
+  }
+
+  window.v21ToggleMarqueePause = function() {
+    const track = document.getElementById('v21-cat-track');
+    const btn = document.getElementById('v21-pause-btn');
+    if (!track) return;
+    const isPaused = track.classList.toggle('paused');
+    if (btn) btn.textContent = isPaused ? '▶ চালু করুন' : '⏸ থামান';
   };
 
   window.v20GoRoute = function(r) {
@@ -6324,45 +6383,66 @@
     }
   };
 
+  function applyMarqueeSpeedLive() {
+    const track = document.getElementById('v21-cat-track');
+    if (!track) return;
+    const { enabled, speed } = getMarqueeConfig();
+    track.style.setProperty('--v21-marquee-dur', speed + 's');
+    track.style.animationName = enabled ? 'v21MarqueeRTL' : 'none';
+  }
+
+  function renderCardHTML(c) {
+    return `
+      <div onclick="window.v20GoRoute('${c.route}')" class="v20-cat-card ${c.glow ? 'active-glow' : ''} p-3 text-center">
+        <div class="w-full h-28 rounded-2xl flex flex-col items-center justify-center text-white font-extrabold shadow-inner mb-3" style="background:${c.grad}">
+          <span class="text-3xl mb-1">${c.icon}</span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur-sm">${c.sub}</span>
+        </div>
+        <div class="text-sm font-extrabold text-slate-900">${c.label}</div>
+        <div class="text-[11px] font-bold text-emerald-600 mt-1">${c.count}</div>
+      </div>`;
+  }
+
   function injectHomepageShowcase() {
     if (!window.state || window.state.route !== 'home') {
       const old = document.getElementById('v20-home-showcase');
       if (old) old.remove();
       return;
     }
-    if (document.getElementById('v20-home-showcase')) return;
+    const existing = document.getElementById('v20-home-showcase');
+    if (existing) {
+      applyMarqueeSpeedLive();
+      return;
+    }
     const root = document.getElementById('view-root') || document.querySelector('main');
     if (!root) return;
     const firstSec = root.querySelector('section');
     if (!firstSec || !firstSec.parentElement) return;
 
+    const { enabled, speed } = getMarqueeConfig();
+    const cardsHTML = CATS.map(renderCardHTML).join('');
+
     const sec = document.createElement('section');
     sec.id = 'v20-home-showcase';
     sec.className = 'max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-8 space-y-6';
     sec.innerHTML = `
-      <div class="relative rounded-3xl bg-white/85 backdrop-blur border border-blue-100 shadow-lg p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-3 mb-3">
+      <div class="relative rounded-3xl bg-white/88 backdrop-blur border border-blue-100 shadow-lg p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
             <span class="text-xs font-bold text-blue-600 uppercase tracking-wide">ক্যাটাগরি</span>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">আপনি যা শিখতে চান তা বেছে নিন</h2>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="window.v20ScrollCatStrip(-1)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 font-bold transition shadow-sm" aria-label="Scroll left">‹</button>
-            <button type="button" onclick="window.v20ScrollCatStrip(1)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 font-bold transition shadow-sm" aria-label="Scroll right">›</button>
+            <button id="v21-pause-btn" type="button" onclick="window.v21ToggleMarqueePause()" class="px-3.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 text-xs font-bold transition shadow-sm border border-blue-200">${enabled ? '⏸ থামান' : '▶ চালু করুন'}</button>
           </div>
         </div>
-        <div id="v20-cat-strip" class="v20-scroll-strip">
-          ${CATS.map(c => `
-            <div onclick="window.v20GoRoute('${c.route}')" class="v20-cat-card ${c.glow ? 'active-glow' : ''} p-3 text-center">
-              <div class="w-full h-28 rounded-2xl flex flex-col items-center justify-center text-white font-extrabold shadow-inner mb-3" style="background:${c.grad}">
-                <span class="text-3xl mb-1">${c.icon}</span>
-                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur-sm">${c.sub}</span>
-              </div>
-              <div class="text-sm font-extrabold text-slate-900">${c.label}</div>
-              <div class="text-[11px] font-bold text-emerald-600 mt-1">${c.count}</div>
-            </div>`).join('')}
+        <div class="v21-marquee-viewport">
+          <div id="v21-cat-track" class="v21-marquee-track" style="--v21-marquee-dur:${speed}s; animation-name:${enabled ? 'v21MarqueeRTL' : 'none'};">
+            ${cardsHTML}
+            ${cardsHTML}
+          </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-3 pt-4 border-t border-slate-100">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-2 pt-4 border-t border-slate-100">
           ${[
             ['✅', '১০০% অরিজিনাল', 'সরাসরি একাডেমি থেকে'],
             ['🚚', 'সারাদেশে ডেলিভারি', 'হোম ডেলিভারি সুবিধা'],
@@ -6382,8 +6462,8 @@
     firstSec.parentElement.insertBefore(sec, firstSec.nextSibling);
   }
 
-  // Safely check route without touching any video/iframe!
-  setInterval(injectHomepageShowcase, 800);
+  // Safely check route & live marquee speed without touching any video/iframe!
+  setInterval(injectHomepageShowcase, 700);
 })();
 </script>
 <!-- EHA_V20_SHOWCASE_END -->
