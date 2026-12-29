@@ -9022,5 +9022,85 @@
 })();
 </script>
 <!-- EHA_V37_SITE_END -->
+<!-- EHA_V37_SITE_BADGES_START -->
+<style>
+  .v37-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    margin: 4px 0 6px;
+    box-shadow: 0 3px 10px rgba(15,23,42,.12);
+  }
+  .v37-st-coming_soon, .v37-st-new_coming { background: #1d4ed8; color: #fff; }
+  .v37-st-in_stock, .v37-st-live { background: #059669; color: #fff; }
+  .v37-st-limited { background: #d97706; color: #fff; }
+  .v37-st-out_of_stock { background: #dc2626; color: #fff; }
+</style>
+<script id="eha-v37-site-js">
+(function(){
+  const BADGE_KEY = 'eha_item_badges_v37';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const LABELS = {
+    coming_soon: '⏳ আসিতেছে',
+    new_coming: '🆕 নতুন আসিতেছে',
+    in_stock: '✅ স্টকে আছে',
+    limited: '⚡ সীমিত স্টক',
+    out_of_stock: '❌ স্টক আউট',
+    live: '🟢 চলমান'
+  };
+  function getBadges() {
+    try {
+      const p = JSON.parse(localStorage.getItem(BADGE_KEY) || '[]');
+      return Array.isArray(p) ? p : [];
+    } catch (e) { return []; }
+  }
+  function applyBadges() {
+    const list = getBadges();
+    if (!list.length) return;
+    document.querySelectorAll('main article, #view-root article').forEach(card => {
+      if (card.dataset.v37Badged) return;
+      const txt = (card.innerText || '').toLowerCase();
+      const hit = list.find(b => b.title && txt.includes(b.title.toLowerCase()));
+      if (!hit) return;
+      card.dataset.v37Badged = hit.id;
+      const pill = document.createElement('div');
+      pill.className = 'v37-status-pill v37-st-' + esc(hit.status || 'coming_soon');
+      pill.textContent = hit.customText || LABELS[hit.status] || '⏳ আসিতেছে';
+      const titleEl = card.querySelector('h2, h3, h4');
+      if (titleEl && titleEl.parentElement) titleEl.parentElement.insertBefore(pill, titleEl);
+      else card.prepend(pill);
+
+      if (hit.status === 'coming_soon' || hit.status === 'new_coming' || hit.status === 'out_of_stock') {
+        const btns = card.querySelectorAll('button');
+        btns.forEach(btn => {
+          const bt = (btn.innerText || '').trim();
+          if (bt.includes('কিনুন') || bt.includes('ভর্তি') || bt.includes('অর্ডার') || bt.includes('কার্ট')) {
+            btn.type = 'button';
+            btn.onclick = (ev) => {
+              ev.preventDefault(); ev.stopPropagation();
+              if (typeof window.v34OpenNotifyModal === 'function') window.v34OpenNotifyModal(hit.title);
+            };
+            btn.textContent = hit.status === 'out_of_stock' ? '🔔 স্টকে এলে জানান' : '🔔 Notify me';
+            btn.style.background = '#1e3a8a';
+            btn.style.color = '#fff';
+          }
+        });
+      }
+    });
+  }
+  setInterval(applyBadges, 900);
+  try {
+    fetch('/api/cms?key=' + encodeURIComponent(BADGE_KEY))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && Array.isArray(d.value)) { localStorage.setItem(BADGE_KEY, JSON.stringify(d.value)); applyBadges(); } })
+      .catch(() => {});
+  } catch (e) {}
+})();
+</script>
+<!-- EHA_V37_SITE_BADGES_END -->
 </body>
 </html>

@@ -7932,7 +7932,7 @@
           <div style="padding:14px 18px;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1;">
             <div style="font-size:11px;font-weight:800;color:#1d4ed8;text-transform:uppercase;margin-bottom:4px;">পেমেন্ট ও রুটিন</div>
             <div style="font-size:13px;color:#0f172a;">পদ্ধতি: <strong>${esc(d.method)}</strong> ${d.trxRef ? '• ' + esc(d.trxRef) : ''}</div>
-            ${d.routineDay && d.routineTime ? `<div style="font-size:12.5px;color:#1e3a8a;font-weight:700;margin-top:3px;">ক্লাস: ${esc(d.routineDay)} (${TIME_LABELS[d.routineTime] || d.routineTime})</div>` : ''}
+            ${((Array.isArray(d.routineDays) && d.routineDays.length) || d.routineDay) ? `<div style="font-size:12px;color:#1e3a8a;font-weight:700;margin-top:4px;line-height:1.45;">📅 ক্লাসের দিন: ${esc(Array.isArray(d.routineDays) && d.routineDays.length ? d.routineDays.join(', ') : d.routineDay)}${d.routineTime ? `<br>⏰ সময় (BD): ${esc(TIME_LABELS[d.routineTime] || d.routineTime)}` : ''}${d.routineTeacher ? ` • শিক্ষক: ${esc(d.routineTeacher)}` : ''}${d.totalClasses ? ` • মোট ক্লাস: ${esc(d.totalClasses)}টি` : ''}</div>` : ''}
             <div style="margin-top:6px;"><span style="padding:3px 12px;border-radius:9999px;font-size:12px;font-weight:800;background:${statusBg};color:${statusClr};">${status}</span></div>
           </div>
         </div>
@@ -7994,17 +7994,43 @@
                 ${PROGRAMS.map(p => `<option value="${esc(p.label)}" data-fee="${p.fee}" data-cat="${p.cat}" ${d.program===p.label?'selected':''}>${esc(p.label)}</option>`).join('')}
               </select>
             </div>
-            <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2">
-              <div class="text-[11px] font-extrabold text-blue-900">ক্লাস রুটিন সেট করুন (কনফ্লিক্ট চেকসহ)</div>
-              <div class="grid grid-cols-2 gap-2">
-                <select id="v24-inv-day" onchange="window.v23InvField('routineDay',this.value);window.v24CheckRoutineConflictLive('v24-inv-day','v24-inv-time','v24-inv-tch','v24-inv-conflict');" class="px-2 py-1.5 rounded-lg border text-xs bg-white">
-                  <option value="">দিন নির্বাচন</option>${DAYS.map(dy=>`<option value="${dy}" ${d.routineDay===dy?'selected':''}>${dy}</option>`).join('')}
-                </select>
-                <select id="v24-inv-time" onchange="window.v23InvField('routineTime',this.value);window.v24CheckRoutineConflictLive('v24-inv-day','v24-inv-time','v24-inv-tch','v24-inv-conflict');" class="px-2 py-1.5 rounded-lg border text-xs bg-white">
-                  <option value="">সময় নির্বাচন</option>${TIME_SLOTS.map(t=>`<option value="${t}" ${d.routineTime===t?'selected':''}>${TIME_LABELS[t]}</option>`).join('')}
-                </select>
+            <div class="p-3 rounded-2xl bg-blue-50/80 border-2 border-blue-200 space-y-2.5" id="v37-adm-routine-box">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[11px] font-extrabold text-blue-900">📅 ক্লাস রুটিন সেট করুন (দিন টিক মার্ক দিন ও সময় বাছুন)</div>
+                <span class="text-[10px] font-bold text-blue-700 bg-white px-2 py-0.5 rounded-full border border-blue-200">BD Time</span>
               </div>
-              <input id="v24-inv-tch" value="${esc(d.routineTeacher||'কাওসার স্যার')}" oninput="window.v23InvField('routineTeacher',this.value);window.v24CheckRoutineConflictLive('v24-inv-day','v24-inv-time','v24-inv-tch','v24-inv-conflict');" placeholder="শিক্ষকের নাম" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+              <div class="flex flex-wrap gap-1.5">
+                ${DAYS.map(dy => {
+                  const arr = Array.isArray(d.routineDays) ? d.routineDays : (d.routineDay ? d.routineDay.split(',').map(s=>s.trim()).filter(Boolean) : []);
+                  const chk = arr.includes(dy);
+                  const shortLbl = dy.replace('বার','');
+                  return `<label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer transition ${chk ? 'bg-blue-700 text-white border-blue-700 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400'}">
+                    <input type="checkbox" value="${dy}" ${chk ? 'checked' : ''} onchange="window.v37ToggleInvDay('${dy}', this.checked)" class="w-3 h-3 accent-white" />
+                    <span>${shortLbl}</span>
+                  </label>`;
+                }).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] font-bold text-slate-600 block mb-0.5">সময় নির্বাচন (BD Time)</label>
+                  <select id="v24-inv-time" onchange="window.v23InvField('routineTime',this.value);window.v37CheckInvConflict();" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-white font-semibold">
+                    <option value="">সময় নির্বাচন</option>
+                    ${['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00','23:30'].map(t => {
+                      const h = parseInt(t.split(':')[0],10);
+                      const m = t.split(':')[1];
+                      const nextH = (h + (m==='30'?0:1)) % 24;
+                      const fmt = (hr, mn) => ((hr%12)||12)+':'+mn+' '+(hr>=12?'PM':'AM');
+                      const lbl = m==='30' ? '11:30 PM – 12:00 AM' : (fmt(h,'00')+' – '+fmt(nextH,'00'));
+                      return `<option value="${t}" ${d.routineTime===t?'selected':''}>${lbl}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-slate-600 block mb-0.5">মোট ক্লাস (ঐচ্ছিক)</label>
+                  <input id="v37-inv-totalcls" type="number" min="1" value="${esc(d.totalClasses||'')}" oninput="window.v23InvField('totalClasses',this.value);" placeholder="যেমন: 24 (ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+                </div>
+              </div>
+              <input id="v24-inv-tch" value="${esc(d.routineTeacher||'কাওসার স্যার')}" oninput="window.v23InvField('routineTeacher',this.value);window.v37CheckInvConflict();" placeholder="শিক্ষকের নাম (যেমন: Kawsar / Aziz)" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
               <div id="v24-inv-conflict" class="hidden"></div>
             </div>
             <div class="grid grid-cols-3 gap-2">
@@ -10879,209 +10905,168 @@
 })();
 </script>
 <!-- EHA_V35_ADMIN_PAYMENT_END -->
+
 <!-- EHA_V37_ADMIN_START -->
-<style id="eha-v37-no-old-routine-css">
-  /* Guarantee old V23 routine form grid never flashes for even 1 frame */
-  #v23-admin-hub-overlay form[onsubmit*="v23AddStudent"],
-  #v23-admin-hub-overlay form[onsubmit*="v23AddSchedule"],
-  #v23-admin-hub-overlay .v23-old-routine-hidden {
-    display: none !important;
-  }
-</style>
 <script id="eha-v37-admin-js">
 (function(){
-  const EXTRA_KEY = 'eha_course_extras';
-  const STATUS_KEY = 'eha_item_status_v37';
+  const BADGE_KEY = 'eha_item_badges_v37';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
-  function getExtras() {
-    try { return JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}') || {}; } catch (_) { return {}; }
-  }
-  function saveExtras(obj) {
-    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(EXTRA_KEY, obj);
-    else {
-      localStorage.setItem(EXTRA_KEY, JSON.stringify(obj));
-      try { fetch('/api/cms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: EXTRA_KEY, value: obj }) }).catch(() => {}); } catch (_) {}
-    }
-  }
-  function getStatusMap() {
-    try { return JSON.parse(localStorage.getItem(STATUS_KEY) || '{}') || {}; } catch (_) { return {}; }
-  }
-  function saveStatusMap(obj) {
-    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(STATUS_KEY, obj);
-    else {
-      localStorage.setItem(STATUS_KEY, JSON.stringify(obj));
-      try { fetch('/api/cms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: STATUS_KEY, value: obj }) }).catch(() => {}); } catch (_) {}
-    }
-  }
-
-  function defaultDemoModules() {
-    return [
-      {
-        title: 'মডিউল ১: মূল ভিত্তি ও শুরু করার সহজ পদ্ধতি (১ম ধাপ)',
-        sub: 'প্রাথমিক ধারণা ও উচ্চারণ',
-        lessons: [
-          { title: 'কোর্স পরিচিতি ও শেখার সঠিক রোডম্যাপ', free: true },
-          { title: 'সহজ বাংলায় বাস্তবভিত্তিক স্পোকেন প্র্যাকটিস', free: false },
-          { title: 'দৈনন্দিন বাক্য গঠন ও প্রশ্ন করার অনুশীলন', free: false },
-          { title: 'সঠিক উচ্চারণ ও আত্মবিশ্বাসের সাথে কথা বলা', free: false }
-        ]
-      },
-      {
-        title: 'মডিউল ২: বাস্তব কথোপকথন ও প্র্যাকটিক্যাল চর্চা (২য় ধাপ)',
-        sub: 'নিয়মিত প্র্যাকটিস ও হোমওয়ার্ক',
-        lessons: [
-          { title: 'অফিস ও দৈনন্দিন কথোপকথন', free: false },
-          { title: 'লাইভ স্পিকিং ও ফিডব্যাক সেশন', free: false }
-        ]
+  // Multi-day toggle for Admission Form routine
+  window.v37ToggleInvDay = function(day, checked) {
+    try {
+      const d = (window.v23InvDraft || (window.v23GetInvDraft && window.v23GetInvDraft()) || {});
+      let arr = Array.isArray(d.routineDays) ? [...d.routineDays]
+              : (d.routineDay ? d.routineDay.split(',').map(s=>s.trim()).filter(Boolean) : []);
+      if (checked) { if (!arr.includes(day)) arr.push(day); }
+      else { arr = arr.filter(x => x !== day); }
+      if (typeof window.v23InvField === 'function') {
+        window.v23InvField('routineDays', arr);
+        window.v23InvField('routineDay', arr.join(', '));
+      } else {
+        d.routineDays = arr;
+        d.routineDay = arr.join(', ');
       }
-    ];
+      window.v37CheckInvConflict();
+    } catch (e) {}
+  };
+
+  window.v37CheckInvConflict = function() {
+    const box = document.getElementById('v24-inv-conflict');
+    if (!box) return;
+    try {
+      const time = document.getElementById('v24-inv-time')?.value || '';
+      const tch = (document.getElementById('v24-inv-tch')?.value || '').trim().toLowerCase();
+      const days = Array.from(document.querySelectorAll('#v37-adm-routine-box input[type="checkbox"]:checked')).map(c => c.value);
+      if (!time || !days.length) { box.classList.add('hidden'); return; }
+      const raw = JSON.parse(localStorage.getItem('eha_class_hub_v2') || '{}');
+      const routine = Array.isArray(raw.routine) ? raw.routine : [];
+      const hits = routine.filter(r => r && r.time === time && days.includes(r.day) && (!tch || !r.teacher || String(r.teacher).toLowerCase() === tch));
+      if (hits.length) {
+        box.className = 'p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-800';
+        box.innerHTML = '⚠️ সতর্কতা: ' + hits.slice(0,3).map(h => esc(h.day + ' — ' + (h.studentName || 'ক্লাস'))).join(' | ');
+      } else {
+        box.className = 'p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700';
+        box.innerHTML = '✅ নির্বাচিত ' + days.length + 'টি দিনে সময়টি ফাঁকা আছে।';
+      }
+    } catch (e) { box.classList.add('hidden'); }
+  };
+
+  // Course / PDF / Book Status & Stock Badge Manager ("আসিতেছে", "স্টক আউট", "স্টকে আছে", "সীমিত স্টক")
+  function getBadges() {
+    try {
+      const p = JSON.parse(localStorage.getItem(BADGE_KEY) || '[]');
+      return Array.isArray(p) ? p : [];
+    } catch (e) { return []; }
+  }
+  function saveBadges(list) {
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(BADGE_KEY, list);
+    else localStorage.setItem(BADGE_KEY, JSON.stringify(list));
   }
 
-  function getActiveCourseKey() {
-    const titleEl = document.querySelector('input[id*="course-title"], input[name*="title"], input[placeholder*="কোর্সের নাম"]');
-    const val = (titleEl && titleEl.value || '').trim();
-    return val || '__default__';
-  }
-
-  function renderCurrModulesUI(key) {
-    const wrap = document.getElementById('v37-curr-modules');
-    if (!wrap) return;
-    const extras = getExtras();
-    const entry = extras[key] || {};
-    const mods = Array.isArray(entry.modules) ? entry.modules : [];
-    const chk = document.getElementById('v37-curr-show');
-    if (chk) chk.checked = entry.showCurriculum !== false;
-
-    if (!mods.length) {
-      wrap.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border text-xs text-slate-600">এখনো কোনো কাস্টম মডিউল যোগ করা হয়নি। <b>"↺ ডেমো মডিউল লোড"</b> বা <b>"+ নতুন মডিউল"</b> ক্লিক করে কাস্টমাইজ করুন।</div>`;
-      return;
-    }
-
-    wrap.innerHTML = mods.map((m, mi) => `
-      <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-3 space-y-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <input value="${esc(m.title)}" onchange="window.v37ModField(${mi},'title',this.value)" placeholder="মডিউল শিরোনাম" class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border bg-white text-xs font-bold" />
-          <input value="${esc(m.sub||'')}" onchange="window.v37ModField(${mi},'sub',this.value)" placeholder="সাবটাইটেল (ঐচ্ছিক)" class="w-44 px-2.5 py-1.5 rounded-lg border bg-white text-xs" />
-          <button type="button" onclick="window.v37DelMod(${mi})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold">🗑️ মডিউল</button>
-        </div>
-        <div class="space-y-1.5 pl-3 border-l-2 border-blue-200">
-          ${(m.lessons || []).map((ls, li) => `
-            <div class="flex flex-wrap items-center gap-2">
-              <input value="${esc(ls.title)}" onchange="window.v37LesField(${mi},${li},'title',this.value)" placeholder="ক্লাসের নাম" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border bg-white text-xs" />
-              <label class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 cursor-pointer"><input type="checkbox" ${ls.free?'checked':''} onchange="window.v37LesField(${mi},${li},'free',this.checked)" /> ফ্রি</label>
-              <button type="button" onclick="window.v37DelLes(${mi},${li})" class="px-2 py-1 rounded bg-red-50 text-red-600 text-[11px] font-bold">✕</button>
-            </div>`).join('')}
-          <button type="button" onclick="window.v37AddLes(${mi})" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 text-[11px] font-bold">+ ক্লাস যোগ করুন</button>
-        </div>
-      </div>`).join('');
-  }
-
-  function mutateActive(fn) {
-    const key = getActiveCourseKey();
-    const extras = getExtras();
-    if (!extras[key]) extras[key] = { showCurriculum: true, modules: [] };
-    if (!Array.isArray(extras[key].modules)) extras[key].modules = [];
-    fn(extras[key]);
-    saveExtras(extras);
-    renderCurrModulesUI(key);
-  }
-
-  window.v37ToggleShowCurr = function(checked) {
-    mutateActive(e => { e.showCurriculum = !!checked; });
+  window.v37SaveBadge = function(e) {
+    e.preventDefault();
+    const title = document.getElementById('v37-b-title').value.trim();
+    const itemType = document.getElementById('v37-b-type').value;
+    const status = document.getElementById('v37-b-status').value;
+    const customText = document.getElementById('v37-b-custom').value.trim();
+    if (!title) return;
+    const list = getBadges().filter(x => x.title.toLowerCase() !== title.toLowerCase());
+    list.unshift({ id: 'bdg-' + Date.now(), title, itemType, status, customText });
+    saveBadges(list);
+    document.getElementById('v37-b-title').value = '';
+    document.getElementById('v37-b-custom').value = '';
+    window.v37RenderBadgeBox();
   };
-  window.v37LoadDemoMods = function() {
-    mutateActive(e => { e.modules = defaultDemoModules(); });
-  };
-  window.v37AddMod = function() {
-    mutateActive(e => {
-      e.modules.push({ title: 'নতুন মডিউল ' + (e.modules.length + 1), sub: '', lessons: [{ title: 'নতুন ক্লাস ১', free: false }] });
-    });
-  };
-  window.v37DelMod = function(mi) {
-    mutateActive(e => { e.modules.splice(mi, 1); });
-  };
-  window.v37ModField = function(mi, f, v) {
-    mutateActive(e => { if (e.modules[mi]) e.modules[mi][f] = v; });
-  };
-  window.v37AddLes = function(mi) {
-    mutateActive(e => {
-      if (!e.modules[mi]) return;
-      if (!Array.isArray(e.modules[mi].lessons)) e.modules[mi].lessons = [];
-      e.modules[mi].lessons.push({ title: 'নতুন ক্লাস ' + (e.modules[mi].lessons.length + 1), free: false });
-    });
-  };
-  window.v37DelLes = function(mi, li) {
-    mutateActive(e => { if (e.modules[mi]?.lessons) e.modules[mi].lessons.splice(li, 1); });
-  };
-  window.v37LesField = function(mi, li, f, v) {
-    mutateActive(e => { if (e.modules[mi]?.lessons?.[li]) e.modules[mi].lessons[li][f] = v; });
+  window.v37DelBadge = function(id) {
+    saveBadges(getBadges().filter(x => x.id !== id));
+    window.v37RenderBadgeBox();
   };
 
-  function injectCurriculumPanel() {
-    const extrasBox = document.getElementById('v29-course-extras-box') || document.getElementById('v27-course-extras-box');
-    if (!extrasBox || document.getElementById('v37-curr-panel')) return;
-    const panel = document.createElement('div');
-    panel.id = 'v37-curr-panel';
-    panel.className = 'mt-4 rounded-2xl border-2 border-indigo-200 bg-white p-4 space-y-3 shadow-sm';
-    panel.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+  window.v37RenderBadgeBox = function() {
+    const holder = document.getElementById('v37-badge-manager');
+    if (!holder) return;
+    const list = getBadges();
+    const statusMeta = {
+      coming_soon: '⏳ আসিতেছে',
+      new_coming: '🆕 নতুন কোর্স/বই আসিতেছে',
+      in_stock: '✅ স্টকে আছে',
+      limited: '⚡ সীমিত স্টক',
+      out_of_stock: '❌ স্টক আউট',
+      live: '🟢 চলমান'
+    };
+    holder.innerHTML = `
+      <div class="glass-card rounded-2xl border-2 border-indigo-200 bg-white p-5 space-y-4">
         <div>
-          <h3 class="text-sm font-extrabold text-slate-900">📚 কোর্স কারিকুলাম ও মডিউল কন্ট্রোল (প্রতি কোর্সের আলাদা)</h3>
-          <p class="text-[11px] text-slate-600">চাইলে কারিকুলাম সম্পূর্ণ হাইড/আনহাইড করুন অথবা এই কোর্সের জন্য আলাদা মডিউল ও ক্লাস সাজান।</p>
+          <h2 class="text-lg font-extrabold text-slate-900">৩) প্রতিটি কোর্স, PDF ও বইয়ে "আসিতেছে" / "স্টক আউট" / "স্টকে আছে" ব্যাজ</h2>
+          <p class="text-xs text-slate-600">যেকোনো কোর্স, PDF বা বইয়ের নাম লিখে স্ট্যাটাস সেট করুন — ওয়েবসাইটে স্বয়ংক্রিয়ভাবে ব্যাজ দেখাবে। (আপনার মূল বই/কোর্স ডাটা সম্পূর্ণ নিরাপদ থাকবে।)</p>
         </div>
-        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900 cursor-pointer">
-          <input type="checkbox" id="v37-curr-show" checked onchange="window.v37ToggleShowCurr(this.checked)" class="w-4 h-4 accent-indigo-600" />
-          <span>ওয়েবসাইটে দেখাও (Unhide)</span>
-        </label>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" onclick="window.v37AddMod()" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white text-xs font-bold">+ নতুন মডিউল</button>
-        <button type="button" onclick="window.v37LoadDemoMods()" class="px-3 py-1.5 rounded-lg bg-slate-100 border text-slate-800 text-xs font-bold">↺ ডেমো মডিউল লোড</button>
-      </div>
-      <div id="v37-curr-modules" class="space-y-2.5"></div>`;
-    extrasBox.appendChild(panel);
-    renderCurrModulesUI(getActiveCourseKey());
-  }
+        <form onsubmit="window.v37SaveBadge(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-indigo-50/70 p-4 rounded-xl border border-indigo-100">
+          <div class="lg:col-span-2">
+            <label class="text-xs font-bold">কোর্স / PDF / বইয়ের নাম *</label>
+            <input id="v37-b-title" required placeholder="যেমন: Spoken English বা বইয়ের নাম" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold">ধরন</label>
+            <select id="v37-b-type" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm bg-white">
+              <option value="course">কোর্স</option>
+              <option value="pdf">PDF / ই-বুক</option>
+              <option value="book">বই</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">স্ট্যাটাস / স্টক</label>
+            <select id="v37-b-status" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm bg-white">
+              <option value="coming_soon">আসিতেছে</option>
+              <option value="new_coming">নতুন কোর্স / বই আসিতেছে</option>
+              <option value="in_stock">স্টকে আছে</option>
+              <option value="limited">সীমিত স্টক</option>
+              <option value="out_of_stock">স্টক আউট</option>
+              <option value="live">চলমান</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">কাস্টম লেখা (ঐচ্ছিক)</label>
+            <input id="v37-b-custom" placeholder="যেমন: সামনের সপ্তাহে আসিতেছে" class="w-full mt-1 px-3 py-2 rounded-xl border text-sm bg-white" />
+          </div>
+          <div class="lg:col-span-5 flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold">+ স্ট্যাটাস ব্যাজ সেভ করুন</button>
+          </div>
+        </form>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${list.map(b => `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border bg-slate-50">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${esc(b.title)}</div>
+                <div class="text-[11px] font-bold text-indigo-700">${esc(b.customText || statusMeta[b.status] || b.status)} • ${esc(b.itemType)}</div>
+              </div>
+              <button onclick="window.v37DelBadge('${b.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold shrink-0">মুছুন</button>
+            </div>`).join('') || '<p class="text-xs text-slate-500">এখনো কোনো কোর্স/PDF/বইয়ে কাস্টম ব্যাজ সেট করা হয়নি।</p>'}
+        </div>
+      </div>`;
+  };
 
-  // Inject Stock / Coming Soon selector into Book / PDF modals
-  function injectStockSelector() {
-    document.querySelectorAll('form[onsubmit*="saveBookForm"], form[onsubmit*="savePdfForm"], form[onsubmit*="saveCourse"]').forEach(form => {
-      if (form.dataset.v37StockBound) return;
-      form.dataset.v37StockBound = '1';
-      const isBook = (form.getAttribute('onsubmit') || '').includes('Book');
-      const isPdf = (form.getAttribute('onsubmit') || '').includes('Pdf');
-      const upcomingLbl = isBook ? 'বই আসিতেছে' : isPdf ? 'পিডিএফ আসিতেছে' : 'কোর্স আসিতেছে';
-      const wrap = document.createElement('div');
-      wrap.className = 'p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center gap-3 text-xs';
-      wrap.innerHTML = `
-        <span class="font-extrabold text-amber-900">📦 স্টক / আসিতেছে স্ট্যাটাস:</span>
-        <select class="v37-stock-sel px-3 py-1.5 rounded-lg border bg-white font-bold text-slate-800">
-          <option value="">সাধারণ (In Stock / চালু)</option>
-          <option value="In Stock">In Stock (স্টকে আছে)</option>
-          <option value="Out of Stock">Out of Stock (স্টক আউট)</option>
-          <option value="${upcomingLbl}">${upcomingLbl} (আপকামিং)</option>
-          <option value="শীঘ্রই আসছে">শীঘ্রই আসছে</option>
-        </select>
-        <span class="text-[11px] text-slate-600">ওয়েবসাইটের কার্ড ও বিস্তারিত পপআপে ব্যাজ দেখাবে।</span>`;
-      const submitRow = form.querySelector('button[type="submit"]')?.closest('div') || form;
-      submitRow.parentNode.insertBefore(wrap, submitRow);
-
-      form.addEventListener('submit', function() {
-        const titleEl = form.querySelector('#bk-title, input[id*="title"], input[name*="title"]');
-        const title = (titleEl && titleEl.value || '').trim().toLowerCase();
-        const val = wrap.querySelector('.v37-stock-sel')?.value || '';
-        if (title) {
-          const map = getStatusMap();
-          if (val) map[title] = val;
-          else delete map[title];
-          saveStatusMap(map);
+  // Automatically mount inside renderV34Manager
+  function hookMgr() {
+    if (typeof window.renderV34Manager === 'function' && !window.renderV34Manager.__v37) {
+      const orig = window.renderV34Manager;
+      const wrapped = function() {
+        orig.apply(this, arguments);
+        const main = document.getElementById('admin-main');
+        if (main && !document.getElementById('v37-badge-manager')) {
+          const wrap = document.createElement('div');
+          wrap.id = 'v37-badge-manager';
+          wrap.className = 'mt-6';
+          main.appendChild(wrap);
+          window.v37RenderBadgeBox();
         }
-      }, { capture: true });
-    });
+      };
+      wrapped.__v37 = true;
+      window.renderV34Manager = wrapped;
+    }
   }
-
-  setInterval(() => { injectCurriculumPanel(); injectStockSelector(); }, 600);
+  setInterval(hookMgr, 400);
+  hookMgr();
 })();
 </script>
 <!-- EHA_V37_ADMIN_END -->
