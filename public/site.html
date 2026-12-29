@@ -8835,5 +8835,192 @@
 })();
 </script>
 <!-- EHA_V35_MANUAL_PAYMENT_END -->
+<!-- EHA_V37_SITE_START -->
+<style id="eha-v37-site-css">
+  .v37-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .1px;
+  }
+  .v37-st-instock { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .v37-st-out { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .v37-st-coming { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .v37-detail-btn {
+    padding: 7px 13px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .v37-detail-btn:hover { background: #1d4ed8; color: #fff; }
+</style>
+<script id="eha-v37-site-js">
+(function(){
+  const EXTRA_KEY = 'eha_course_extras';
+  const STATUS_KEY = 'eha_item_status_v37';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  function getExtras() {
+    try { return JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function getStatusMap() {
+    try { return JSON.parse(localStorage.getItem(STATUS_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+
+  function applyCourseCurriculum() {
+    const headings = document.querySelectorAll('h2, h3');
+    let currCard = null;
+    for (const h of headings) {
+      if ((h.innerText || '').trim() === 'কোর্স কারিকুলাম') {
+        currCard = h.closest('section, div.rounded-3xl, div.rounded-2xl, div.bg-white');
+        break;
+      }
+    }
+    if (!currCard) return;
+
+    const titleEl = document.querySelector('main h1, #view-root h1');
+    const cTitle = (titleEl && titleEl.innerText || '').trim();
+    const extras = getExtras();
+    const matchKey = Object.keys(extras).find(k => k && cTitle && (cTitle.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes(cTitle.toLowerCase())));
+    const entry = matchKey ? extras[matchKey] : null;
+    if (!entry) return;
+
+    if (entry.showCurriculum === false) {
+      currCard.style.display = 'none';
+      return;
+    }
+    currCard.style.display = '';
+
+    if (Array.isArray(entry.modules) && entry.modules.length && currCard.dataset.v37Sig !== JSON.stringify(entry.modules)) {
+      currCard.dataset.v37Sig = JSON.stringify(entry.modules);
+      const totalLessons = entry.modules.reduce((s, m) => s + ((m.lessons || []).length), 0);
+      const freeLessons = entry.modules.reduce((s, m) => s + ((m.lessons || []).filter(l => l.free).length), 0);
+      currCard.innerHTML = `
+        <div class="space-y-4 p-1">
+          <div class="space-y-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">কোর্স কারিকুলাম</h2>
+            <div class="flex flex-wrap gap-2 text-xs sm:text-sm font-semibold">
+              <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200">${entry.modules.length}টি মডিউল</span>
+              <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200">${totalLessons}টি ক্লাস</span>
+              ${freeLessons ? `<span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${freeLessons}টি ফ্রি ক্লাস</span>` : ''}
+            </div>
+          </div>
+          <div class="space-y-3">
+            ${entry.modules.map((m, mi) => `
+              <details class="rounded-2xl border border-slate-200 bg-white overflow-hidden" ${mi === 0 ? 'open' : ''}>
+                <summary class="px-4 py-3.5 cursor-pointer flex items-center justify-between gap-3 font-bold text-slate-900 hover:bg-blue-50/40">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-full bg-blue-600 text-white font-extrabold flex items-center justify-center shrink-0">${mi + 1}</span>
+                    <div>
+                      <div class="text-sm sm:text-base">${esc(m.title)}</div>
+                      ${m.sub ? `<div class="text-xs text-slate-500 font-normal">${esc(m.sub)}</div>` : ''}
+                    </div>
+                  </div>
+                  <span class="text-xs text-blue-700 font-bold">▾</span>
+                </summary>
+                <div class="divide-y divide-slate-100 border-t bg-slate-50/50">
+                  ${(m.lessons || []).map((ls, li) => `
+                    <div class="px-4 py-3 flex items-center justify-between gap-3 text-sm">
+                      <span class="font-medium text-slate-800">${mi+1}.${li+1} ${esc(ls.title)}</span>
+                      ${ls.free ? `<span class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">ফ্রি</span>` : `<span class="text-slate-400 text-xs">🔒</span>`}
+                    </div>`).join('')}
+                </div>
+              </details>`).join('')}
+          </div>
+        </div>`;
+    }
+  }
+
+  window.v37OpenItemDetail = function(title, desc, price, img, status) {
+    let ov = document.getElementById('v37-detail-modal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'v37-detail-modal';
+    ov.className = 'fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+    ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+    const stCls = status.includes('Out') ? 'v37-st-out' : (status.includes('আসিতেছে') || status.includes('শীঘ্রই')) ? 'v37-st-coming' : 'v37-st-instock';
+    const isUnavailable = status.includes('Out') || status.includes('আসিতেছে') || status.includes('শীঘ্রই');
+    ov.innerHTML = `
+      <div class="bg-white rounded-3xl border-2 border-blue-200 shadow-2xl max-w-lg w-full overflow-hidden max-h-[90vh] flex flex-col">
+        ${img ? `<div class="w-full h-52 bg-slate-100 overflow-hidden"><img src="${esc(img)}" class="w-full h-full object-cover" /></div>` : ''}
+        <div class="p-6 space-y-3 overflow-y-auto">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-xl font-extrabold text-slate-900 leading-snug">${esc(title)}</h3>
+            <button type="button" onclick="document.getElementById('v37-detail-modal').remove()" class="w-8 h-8 rounded-full bg-slate-100 font-bold shrink-0">✕</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${status ? `<span class="v37-status-pill ${stCls}">${esc(status)}</span>` : `<span class="v37-status-pill v37-st-instock">In Stock</span>`}
+            ${price ? `<span class="text-lg font-extrabold text-blue-800">${esc(price)}</span>` : ''}
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${esc(desc || 'বিস্তারিত তথ্য জানতে নিচে ক্লিক করুন অথবা আমাদের সাথে যোগাযোগ করুন।')}</p>
+          <div class="pt-3 border-t flex gap-2 justify-end">
+            ${isUnavailable && typeof window.v34OpenNotifyModal === 'function'
+              ? `<button type="button" onclick="document.getElementById('v37-detail-modal').remove();window.v34OpenNotifyModal('${esc(title)}')" class="px-5 py-2.5 rounded-full bg-blue-700 text-white text-xs font-extrabold">🔔 Notify me</button>`
+              : `<button type="button" onclick="document.getElementById('v37-detail-modal').remove()" class="px-5 py-2.5 rounded-full bg-blue-700 text-white text-xs font-extrabold">ঠিক আছে</button>`}
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+  };
+
+  function enhanceStoreCards() {
+    const route = window.state && window.state.route;
+    if (route !== 'books' && route !== 'pdf' && route !== 'courses') return;
+    const map = getStatusMap();
+    document.querySelectorAll('main article, #view-root article').forEach(art => {
+      if (art.dataset.v37Enhanced) return;
+      art.dataset.v37Enhanced = '1';
+      const titleEl = art.querySelector('h2, h3, h4');
+      const title = (titleEl && titleEl.innerText || '').trim();
+      if (!title) return;
+      const stKey = Object.keys(map).find(k => title.toLowerCase().includes(k) || k.includes(title.toLowerCase()));
+      const status = stKey ? map[stKey] : '';
+
+      if (status) {
+        const badge = document.createElement('span');
+        badge.className = 'v37-status-pill ' + (status.includes('Out') ? 'v37-st-out' : (status.includes('আসিতেছে') || status.includes('শীঘ্রই')) ? 'v37-st-coming' : 'v37-st-instock');
+        badge.textContent = status;
+        badge.style.margin = '4px 0 6px';
+        if (titleEl && titleEl.parentNode) titleEl.parentNode.insertBefore(badge, titleEl);
+      }
+
+      if (route === 'books' || route === 'pdf') {
+        const img = art.querySelector('img')?.src || '';
+        const desc = art.querySelector('p')?.innerText || '';
+        const priceMatch = (art.innerText || '').match(/৳\s*[\d,]+/);
+        const price = priceMatch ? priceMatch[0] : '';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'v37-detail-btn';
+        btn.textContent = 'বিস্তারিত';
+        btn.onclick = (e) => { e.stopPropagation(); window.v37OpenItemDetail(title, desc, price, img, status || 'In Stock'); };
+        const foot = art.querySelector('button')?.parentNode || art;
+        foot.appendChild(btn);
+      }
+    });
+  }
+
+  // Hydrate server keys
+  [EXTRA_KEY, STATUS_KEY].forEach(k => {
+    try {
+      fetch('/api/cms?key=' + encodeURIComponent(k)).then(r => r.ok ? r.json() : null).then(d => {
+        if (d && d.value) localStorage.setItem(k, JSON.stringify(d.value));
+      }).catch(() => {});
+    } catch (_) {}
+  });
+
+  setInterval(() => { applyCourseCurriculum(); enhanceStoreCards(); }, 700);
+})();
+</script>
+<!-- EHA_V37_SITE_END -->
 </body>
 </html>
