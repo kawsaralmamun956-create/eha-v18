@@ -11070,5 +11070,701 @@
 })();
 </script>
 <!-- EHA_V37_ADMIN_END -->
+<!-- EHA_V37_INV_COUNTRY_DAYS_START -->
+<style id="v37-inv-css">
+  .v37-country-wrap { position: relative; }
+  .v37-country-dd {
+    position: absolute;
+    left: 0; right: 0; top: 100%;
+    margin-top: 3px;
+    background: #ffffff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 12px;
+    box-shadow: 0 14px 30px rgba(15,23,42,0.16);
+    max-height: 210px;
+    overflow-y: auto;
+    z-index: 99999;
+    display: none;
+  }
+  .v37-country-dd.open { display: block; }
+  .v37-country-opt {
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .v37-country-opt:last-child { border-bottom: 0; }
+  .v37-country-opt:hover { background: #eff6ff; color: #1d4ed8; }
+</style>
+<script id="v37-inv-js">
+(function() {
+  const EN_COUNTRIES = [
+    'Bangladesh', 'United Kingdom (UK)', 'United States (USA)', 'Malaysia', 'Saudi Arabia',
+    'United Arab Emirates (UAE)', 'Canada', 'Australia', 'New Zealand', 'Ireland',
+    'Portugal', 'Italy', 'Germany', 'France', 'Spain', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
+    'Singapore', 'Japan', 'South Korea', 'India', 'Pakistan', 'Nepal', 'Sri Lanka', 'Maldives',
+    'Bhutan', 'Indonesia', 'Thailand', 'Vietnam', 'Philippines', 'Brunei', 'China', 'Hong Kong',
+    'Taiwan', 'Turkey', 'Egypt', 'Jordan', 'Lebanon', 'Iraq', 'Iran', 'Morocco', 'Tunisia',
+    'Algeria', 'Libya', 'South Africa', 'Nigeria', 'Kenya', 'Ethiopia', 'Ghana',
+    'Sweden', 'Norway', 'Denmark', 'Finland', 'Netherlands', 'Belgium', 'Switzerland', 'Austria',
+    'Poland', 'Czech Republic', 'Hungary', 'Romania', 'Bulgaria', 'Greece', 'Croatia', 'Ukraine',
+    'Russia', 'Brazil', 'Argentina', 'Chile', 'Mexico', 'Colombia', 'Peru', 'Cyprus', 'Malta',
+    'Luxembourg', 'Iceland', 'Estonia', 'Latvia', 'Lithuania', 'Slovakia', 'Slovenia'
+  ];
+
+  const SHORT_TO_FULL = {
+    'uk': 'United Kingdom (UK)',
+    'gb': 'United Kingdom (UK)',
+    'eng': 'United Kingdom (UK)',
+    'england': 'United Kingdom (UK)',
+    'britain': 'United Kingdom (UK)',
+    'us': 'United States (USA)',
+    'usa': 'United States (USA)',
+    'america': 'United States (USA)',
+    'uae': 'United Arab Emirates (UAE)',
+    'dubai': 'United Arab Emirates (UAE)',
+    'ksa': 'Saudi Arabia',
+    'bd': 'Bangladesh',
+    'my': 'Malaysia',
+    'aus': 'Australia',
+    'nz': 'New Zealand',
+    'ca': 'Canada',
+    'pt': 'Portugal',
+    'ie': 'Ireland',
+    'it': 'Italy',
+    'de': 'Germany',
+    'fr': 'France',
+    'qa': 'Qatar',
+    'kw': 'Kuwait',
+    'om': 'Oman',
+    'bh': 'Bahrain',
+    'sg': 'Singapore',
+    'jp': 'Japan',
+    'kr': 'South Korea',
+    'in': 'India',
+    'pk': 'Pakistan'
+  };
+
+  function filterCountries(q) {
+    const raw = String(q || '').trim().toLowerCase();
+    if (!raw) return EN_COUNTRIES.slice(0, 12);
+    const matches = [];
+    const seen = new Set();
+    const add = (c) => { if (c && !seen.has(c)) { seen.add(c); matches.push(c); } };
+
+    if (SHORT_TO_FULL[raw]) add(SHORT_TO_FULL[raw]);
+    EN_COUNTRIES.forEach(c => { if (c.toLowerCase().startsWith(raw)) add(c); });
+    EN_COUNTRIES.forEach(c => { if (c.toLowerCase().includes(raw)) add(c); });
+    // Also match abbreviations inside parentheses e.g. "(UK)"
+    EN_COUNTRIES.forEach(c => {
+      const m = c.toLowerCase().match(/\(([^)]+)\)/);
+      if (m && m[1].startsWith(raw)) add(c);
+    });
+    return matches.slice(0, 10);
+  }
+
+  function setCountryValue(val) {
+    if (window.v23InvDraft) window.v23InvDraft.country = val;
+    if (typeof window.v23InvField === 'function') {
+      try {
+        // Update draft silently without destroying autocomplete focus
+        if (window.v23InvDraft) window.v23InvDraft.country = val;
+      } catch (_) {}
+    }
+    const inp = document.getElementById('v37-country-input');
+    if (inp) inp.value = val;
+    // Also update live country text on A4 invoice preview immediately
+    const sheet = document.querySelector('#v23-admin-hub-overlay #v23-invoice-sheet, #v23-invoice-sheet');
+    if (sheet) {
+      const phone = (window.v23InvDraft && window.v23InvDraft.phone) ? window.v23InvDraft.phone : '';
+      sheet.querySelectorAll('div').forEach(el => {
+        if (el.children.length === 0 && el.textContent && (el.textContent.includes('•') && (phone ? el.textContent.includes(phone) : /বাংলাদেশ|যুক্তরাষ্ট্র|Bangladesh|United|Malaysia|Saudi|Canada|Australia|UK|USA/i.test(el.textContent)))) {
+          el.textContent = val + (phone ? ' • ' + phone : '');
+        }
+      });
+    }
+  }
+
+  window.v37PickCountry = function(val) {
+    setCountryValue(val);
+    const dd = document.getElementById('v37-country-dd');
+    if (dd) dd.classList.remove('open');
+  };
+
+  function upgradeCountryField() {
+    const ov = document.getElementById('v23-admin-hub-overlay');
+    if (!ov) return;
+    if (document.getElementById('v37-country-input')) return;
+    const labels = Array.from(ov.querySelectorAll('label'));
+    const cLbl = labels.find(l => l.textContent && l.textContent.includes('দেশ'));
+    if (!cLbl) return;
+    const sel = cLbl.parentElement?.querySelector('select');
+    if (!sel) return;
+
+    cLbl.textContent = 'Country (টাইপ করুন: UK, US, Malaysia...)';
+    const curRaw = (window.v23InvDraft && window.v23InvDraft.country) || sel.value || 'Bangladesh';
+    // Convert old Bengali default to clean English
+    let curVal = curRaw;
+    if (curRaw.includes('যুক্তরাষ্ট্র')) curVal = 'United States (USA)';
+    else if (curRaw.includes('যুক্তরাজ্য')) curVal = 'United Kingdom (UK)';
+    else if (curRaw.includes('বাংলাদেশ')) curVal = 'Bangladesh';
+    else if (curRaw.includes('মালয়েশিয়া') || curRaw.includes('মালয়েশিয়া')) curVal = 'Malaysia';
+    else if (curRaw.includes('সৌদি')) curVal = 'Saudi Arabia';
+    else if (curRaw.includes('কানাডা')) curVal = 'Canada';
+    else if (curRaw.includes('অস্ট্রেলিয়া')) curVal = 'Australia';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'v37-country-wrap';
+    wrap.innerHTML = `
+      <input id="v37-country-input" type="text" autocomplete="off" value="${curVal.replace(/"/g,'&quot;')}" placeholder="Type UK, USA, Malaysia, Bangladesh..." class="w-full px-2.5 py-2 rounded-xl border text-xs bg-white font-semibold" />
+      <div id="v37-country-dd" class="v37-country-dd"></div>
+    `;
+    sel.replaceWith(wrap);
+    if (window.v23InvDraft) window.v23InvDraft.country = curVal;
+
+    const inp = document.getElementById('v37-country-input');
+    const dd = document.getElementById('v37-country-dd');
+
+    function renderDD(q) {
+      const list = filterCountries(q);
+      if (!list.length) {
+        dd.innerHTML = '<div class="v37-country-opt text-slate-400">No match — custom value will be saved</div>';
+      } else {
+        dd.innerHTML = list.map(c => `<div class="v37-country-opt" onmousedown="event.preventDefault();window.v37PickCountry('${c.replace(/'/g,"\\'")}');">${c}</div>`).join('');
+      }
+      dd.classList.add('open');
+    }
+
+    inp.addEventListener('focus', () => renderDD(inp.value));
+    inp.addEventListener('input', () => {
+      const v = inp.value;
+      setCountryValue(v);
+      renderDD(v);
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        const list = filterCountries(inp.value);
+        if (list.length && inp.value.trim().length >= 1) {
+          setCountryValue(list[0]);
+          dd.classList.remove('open');
+        }
+      } else if (e.key === 'Escape') {
+        dd.classList.remove('open');
+      }
+    });
+    inp.addEventListener('blur', () => {
+      setTimeout(() => dd.classList.remove('open'), 150);
+    });
+    setCountryValue(curVal);
+  }
+
+  // Always show ALL checked days, BD time, teacher & optional total classes inside the invoice "পেমেন্ট ও রুটিন" box
+  const FULL_DAY_MAP = {
+    'শনি': 'শনিবার', 'রবি': 'রবিবার', 'সোম': 'সোমবার', 'মঙ্গল': 'মঙ্গলবার',
+    'বুধ': 'বুধবার', 'বৃহস্পতি': 'বৃহস্পতিবার', 'বৃহ': 'বৃহস্পতিবার', 'শুক্র': 'শুক্রবার',
+    'শনিবার': 'শনিবার', 'রবিবার': 'রবিবার', 'সোমবার': 'সোমবার', 'মঙ্গলবার': 'মঙ্গলবার',
+    'বুধবার': 'বুধবার', 'শুক্রবার': 'শুক্রবার'
+  };
+
+  function syncAllDaysToInvoice() {
+    const box = document.getElementById('v33-inv-routine-box');
+    if (!box) return;
+    const daysRaw = Array.from(document.querySelectorAll('.v33-inv-day:checked')).map(c => c.value);
+    const daysFull = daysRaw.map(d => FULL_DAY_MAP[d] || d);
+    const timeEl = document.getElementById('v33-inv-time');
+    const timeVal = timeEl ? timeEl.value : '';
+    const timeText = timeEl && timeEl.selectedIndex >= 0 ? timeEl.options[timeEl.selectedIndex].text : timeVal;
+    const teacher = (document.getElementById('v33-inv-teacher')?.value || '').trim();
+    const tot = (document.getElementById('v33-inv-total-classes')?.value || '').trim();
+
+    // Update draft object so saving/printing persists ALL days!
+    if (window.v23InvDraft) {
+      window.v23InvDraft.routineDays = daysFull.slice();
+      window.v23InvDraft.routineDay = daysFull.join(', ');
+      window.v23InvDraft.routineTime = timeVal;
+      window.v23InvDraft.routineTeacher = teacher;
+      if (tot) window.v23InvDraft.totalClasses = Number(tot);
+    }
+
+    // Update invoice preview "পেমেন্ট ও রুটিন" card line directly
+    const sheet = document.querySelector('#v23-admin-hub-overlay #v23-invoice-sheet, #v23-invoice-sheet');
+    if (!sheet) return;
+    const routineLines = Array.from(sheet.querySelectorAll('div')).filter(el => el.textContent && el.textContent.includes('ক্লাসের দিন:') && el.children.length <= 3 && el.id !== 'v33-inv-routine-out');
+    routineLines.forEach(line => {
+      if (line.closest('#v33-inv-routine-out')) return;
+      const daysTxt = daysFull.length ? daysFull.join(', ') : 'নির্ধারিত নয়';
+      line.innerHTML =
+        '📅 <b>ক্লাসের দিন:</b> ' + daysTxt +
+        (timeText ? '<br>⏰ <b>সময় (BD):</b> ' + timeText : '') +
+        (teacher ? '<br>👨‍🏫 <b>শিক্ষক:</b> ' + teacher : '') +
+        (tot ? ' • <b>মোট ক্লাস:</b> ' + tot + 'টি' : '');
+    });
+
+    // Also update the separate #v33-inv-routine-out bar if visible
+    const out = document.getElementById('v33-inv-routine-out');
+    if (out) {
+      out.innerHTML =
+        '<div><strong>📅 ক্লাসের দিন:</strong> ' + (daysFull.length ? daysFull.join(', ') : 'নির্ধারিত নয়') + '</div>' +
+        '<div><strong>⏰ সময় (BD):</strong> ' + (timeText || 'নির্ধারিত নয়') + '</div>' +
+        (teacher ? '<div><strong>👨‍🏫 শিক্ষক:</strong> ' + teacher + '</div>' : '') +
+        (tot ? '<div><strong>📚 মোট ক্লাস:</strong> ' + tot + 'টি</div>' : '');
+    }
+  }
+
+  document.addEventListener('change', (e) => {
+    if (e.target && (e.target.classList?.contains('v33-inv-day') || ['v33-inv-time', 'v33-inv-teacher', 'v33-inv-total-classes'].includes(e.target.id))) {
+      setTimeout(syncAllDaysToInvoice, 20);
+    }
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target && ['v33-inv-teacher', 'v33-inv-total-classes'].includes(e.target.id)) {
+      setTimeout(syncAllDaysToInvoice, 20);
+    }
+  });
+
+  setInterval(() => {
+    try {
+      upgradeCountryField();
+      syncAllDaysToInvoice();
+    } catch (_) {}
+  }, 450);
+})();
+</script>
+<!-- EHA_V37_INV_COUNTRY_DAYS_END -->
+<!-- EHA_V37_ADMIN_CD_START -->
+<script id="eha-v37-admin-cd-js">
+(function(){
+  const KEY = 'eha_course_layouts_v37';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  function getCourses() {
+    try {
+      const c = JSON.parse(localStorage.getItem('eha_courses') || '[]');
+      if (Array.isArray(c) && c.length) return c;
+    } catch (_) {}
+    return [
+      { id: 'c-spoken-11', name: 'SPECIAL SPOKEN BATCH – 11' },
+      { id: 'c-vip-5star', name: 'VIP 5-STAR SPOKEN ENGLISH — BATCH 3' },
+      { id: 'c-spoken-09-rec', name: 'Special Spoken English – Batch-09 (Recorded)' }
+    ];
+  }
+  function getAll() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
+    catch (_) { return {}; }
+  }
+  function saveAll(obj) {
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(KEY, obj);
+    else {
+      localStorage.setItem(KEY, JSON.stringify(obj));
+      try { if (typeof broadcastSync === 'function') broadcastSync(); } catch (_) {}
+      try { fetch('/api/cms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: KEY, value: obj }) }).catch(() => {}); } catch (_) {}
+    }
+  }
+
+  window._v37SelectedCid = null;
+  window._v37DraftCurr = null;
+  window._v37DraftFaqs = null;
+  window._v37InstPhoto = '';
+
+  function linesToArr(id) {
+    return (document.getElementById(id)?.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+  }
+  function parseBonuses(text) {
+    return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+      const parts = line.split('|').map(x => x.trim());
+      return { icon: parts[0] || '📘', title: parts[1] || parts[0], sub: parts[2] || '' };
+    });
+  }
+
+  window.v37PickCourse = function(cid) {
+    window._v37SelectedCid = cid;
+    window._v37DraftCurr = null;
+    window._v37DraftFaqs = null;
+    window.renderV37CourseLayoutEditor();
+  };
+
+  window.v37UploadInstPhoto = function(input) {
+    const f = input?.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      window._v37InstPhoto = r.result;
+      const img = document.getElementById('v37-inst-prev');
+      if (img) { img.src = r.result; img.classList.remove('hidden'); }
+    };
+    r.readAsDataURL(f);
+  };
+
+  window.v37AddMod = function() {
+    if (!window._v37DraftCurr) window._v37DraftCurr = [];
+    window._v37DraftCurr.push({ title: 'নতুন মডিউল', sub: '', lessons: [{ title: 'নতুন ক্লাস', isFree: false, videoUrl: '' }] });
+    window.v37RenderCurrEditor();
+  };
+  window.v37DelMod = function(mi) {
+    window._v37DraftCurr.splice(mi, 1);
+    window.v37RenderCurrEditor();
+  };
+  window.v37AddLesson = function(mi) {
+    window._v37DraftCurr[mi].lessons.push({ title: 'নতুন ক্লাস', isFree: false, videoUrl: '' });
+    window.v37RenderCurrEditor();
+  };
+  window.v37DelLesson = function(mi, li) {
+    window._v37DraftCurr[mi].lessons.splice(li, 1);
+    window.v37RenderCurrEditor();
+  };
+  window.v37RenderCurrEditor = function() {
+    const box = document.getElementById('v37-curr-box'); if (!box) return;
+    box.innerHTML = (window._v37DraftCurr || []).map((m, mi) => `
+      <div class="rounded-xl border border-blue-200 bg-blue-50/50 p-3 space-y-2">
+        <div class="flex gap-2 items-center">
+          <input value="${esc(m.title)}" oninput="window._v37DraftCurr[${mi}].title=this.value" placeholder="মডিউল শিরোনাম" class="flex-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white" />
+          <input value="${esc(m.sub||'')}" oninput="window._v37DraftCurr[${mi}].sub=this.value" placeholder="সাবটাইটেল" class="w-40 px-2.5 py-1.5 rounded-lg border text-xs bg-white" />
+          <button type="button" onclick="window.v37DelMod(${mi})" class="px-2 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
+        </div>
+        <div class="space-y-1.5 pl-3">
+          ${(m.lessons || []).map((l, li) => `
+            <div class="flex flex-wrap gap-1.5 items-center bg-white p-2 rounded-lg border">
+              <input value="${esc(l.title)}" oninput="window._v37DraftCurr[${mi}].lessons[${li}].title=this.value" placeholder="ক্লাসের নাম" class="flex-1 min-w-[140px] px-2 py-1 rounded border text-xs" />
+              <input value="${esc(l.videoUrl||'')}" oninput="window._v37DraftCurr[${mi}].lessons[${li}].videoUrl=this.value" placeholder="YouTube/ভিডিও লিংক (ফ্রি প্রিভিউ)" class="flex-1 min-w-[140px] px-2 py-1 rounded border text-xs" />
+              <label class="inline-flex items-center gap-1 text-[11px] font-bold px-2"><input type="checkbox" ${l.isFree?'checked':''} onchange="window._v37DraftCurr[${mi}].lessons[${li}].isFree=this.checked" /> ফ্রি</label>
+              <button type="button" onclick="window.v37DelLesson(${mi},${li})" class="text-red-600 text-xs font-bold px-1">✕</button>
+            </div>`).join('')}
+          <button type="button" onclick="window.v37AddLesson(${mi})" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">+ ক্লাস যোগ করুন</button>
+        </div>
+      </div>`).join('');
+  };
+
+  window.v37AddFaq = function() {
+    if (!window._v37DraftFaqs) window._v37DraftFaqs = [];
+    window._v37DraftFaqs.push({ q: '', a: '' });
+    window.v37RenderFaqEditor();
+  };
+  window.v37DelFaq = function(i) {
+    window._v37DraftFaqs.splice(i, 1);
+    window.v37RenderFaqEditor();
+  };
+  window.v37RenderFaqEditor = function() {
+    const box = document.getElementById('v37-faq-box'); if (!box) return;
+    box.innerHTML = (window._v37DraftFaqs || []).map((f, i) => `
+      <div class="rounded-xl border bg-slate-50 p-2.5 space-y-1.5">
+        <div class="flex gap-2">
+          <input value="${esc(f.q)}" oninput="window._v37DraftFaqs[${i}].q=this.value" placeholder="প্রশ্ন লিখুন" class="flex-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-white" />
+          <button type="button" onclick="window.v37DelFaq(${i})" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-bold">✕</button>
+        </div>
+        <textarea rows="2" oninput="window._v37DraftFaqs[${i}].a=this.value" placeholder="উত্তর লিখুন" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-white">${esc(f.a)}</textarea>
+      </div>`).join('');
+  };
+
+  window.v37SaveCourseLayout = function(e) {
+    e.preventDefault();
+    const cid = window._v37SelectedCid; if (!cid) return;
+    const all = getAll();
+    all[cid] = {
+      videoUrl: document.getElementById('v37-vid').value.trim(),
+      badge: document.getElementById('v37-badge').value.trim(),
+      enrolledText: document.getElementById('v37-enrolled').value.trim(),
+      classesCount: document.getElementById('v37-classes').value.trim(),
+      price: document.getElementById('v37-price').value.trim(),
+      oldPrice: document.getElementById('v37-oldprice').value.trim(),
+      fullDesc: document.getElementById('v37-desc').value.trim(),
+      sidebarHighlights: linesToArr('v37-sidehl'),
+      whatLearn: linesToArr('v37-learn'),
+      whoFor: linesToArr('v37-whofor'),
+      requirements: linesToArr('v37-req'),
+      bonuses: parseBonuses(document.getElementById('v37-bonuses').value),
+      instructor: {
+        name: document.getElementById('v37-inst-name').value.trim(),
+        role: document.getElementById('v37-inst-role').value.trim(),
+        bio: document.getElementById('v37-inst-bio').value.trim(),
+        photo: window._v37InstPhoto || ''
+      },
+      curriculum: window._v37DraftCurr || [],
+      faqs: (window._v37DraftFaqs || []).filter(x => x.q && x.a)
+    };
+    saveAll(all);
+    const msg = document.getElementById('v37-saved-msg');
+    if (msg) { msg.classList.remove('hidden'); setTimeout(() => msg.classList.add('hidden'), 3000); }
+  };
+
+  window.renderV37CourseLayoutEditor = function() {
+    const main = document.getElementById('admin-main'); if (!main) return;
+    const courses = getCourses();
+    if (!window._v37SelectedCid || !courses.some(c => c.id === window._v37SelectedCid)) {
+      window._v37SelectedCid = courses[0]?.id;
+    }
+    const cid = window._v37SelectedCid;
+    const s = getAll()[cid] || {};
+    window._v37InstPhoto = s.instructor?.photo || '';
+    if (!window._v37DraftCurr) {
+      window._v37DraftCurr = Array.isArray(s.curriculum) && s.curriculum.length ? JSON.parse(JSON.stringify(s.curriculum)) : [
+        { title: 'মডিউল ১: মূল ভিত্তি ও শুরু করার সহজ পদ্ধতি', sub: '১টি ফ্রি ক্লাস', lessons: [{ title: 'কোর্স পরিচিতি ও শেখার রোডম্যাপ', isFree: true, videoUrl: '' }] }
+      ];
+    }
+    if (!window._v37DraftFaqs) {
+      window._v37DraftFaqs = Array.isArray(s.faqs) && s.faqs.length ? JSON.parse(JSON.stringify(s.faqs)) : [
+        { q: 'কোর্সে মোট কয়টি ক্লাস আছে?', a: '২৫টি ক্লাস এবং প্রতিটি ক্লাসের সাথে নোট।' }
+      ];
+    }
+    const bonusTxt = (s.bonuses || []).map(b => `${b.icon||'📘'} | ${b.title} | ${b.sub||''}`).join('\n');
+
+    main.innerHTML = `
+      <form onsubmit="window.v37SaveCourseLayout(event)" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">🧩 কোর্স পেজ লেআউট ও কারিকুলাম এডিটর (V37)</h1>
+            <p class="text-xs text-slate-600">ইন্ট্রো ভিডিও, আপনি যা শিখবেন, কাদের জন্য, বোনাস, ইন্সট্রাক্টর, কারিকুলাম ও FAQ প্রতিটি কোর্সের জন্য কাস্টমাইজ করুন।</p>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold shadow">💾 সব সেভ করুন</button>
+        </div>
+
+        <div id="v37-saved-msg" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">✅ কোর্স লেআউট সফলভাবে সেভ ও লাইভ সিঙ্ক হয়েছে!</div>
+
+        <div class="glass-card rounded-2xl border border-blue-200 bg-white p-4">
+          <label class="text-xs font-bold text-slate-700">কোন কোর্স এডিট করবেন?</label>
+          <select onchange="window.v37PickCourse(this.value)" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-blue-300 text-sm font-bold bg-blue-50/50">
+            ${courses.map(c => `<option value="${esc(c.id)}" ${c.id===cid?'selected':''}>${esc(c.name)}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="glass-card rounded-2xl border bg-white p-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="sm:col-span-2"><label class="font-bold">ইন্ট্রো ভিডিও লিংক (YouTube / MP4)</label><input id="v37-vid" value="${esc(s.videoUrl||'')}" placeholder="https://youtu.be/..." class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="font-bold">ব্যাচ/ক্যাটাগরি ব্যাজ</label><input id="v37-badge" value="${esc(s.badge||'')}" placeholder="যেমন: স্পোকেন ইংলিশ" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="font-bold">এনরোল সংখ্যা টেক্সট</label><input id="v37-enrolled" value="${esc(s.enrolledText||'')}" placeholder="৫০০+ জন এনরোল করেছে" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="font-bold">মোট ক্লাস লেখা</label><input id="v37-classes" value="${esc(s.classesCount||'')}" placeholder="২৫টি ক্লাস" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold">অফার ফি (৳)</label><input id="v37-price" type="number" value="${esc(s.price||'')}" class="w-full mt-1 px-2.5 py-2 rounded-xl border" /></div>
+            <div><label class="font-bold">রেগুলার ফি (৳)</label><input id="v37-oldprice" type="number" value="${esc(s.oldPrice||'')}" class="w-full mt-1 px-2.5 py-2 rounded-xl border" /></div>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3"><label class="font-bold">কোর্স সম্পর্কে বিস্তারিত</label><textarea id="v37-desc" rows="3" class="w-full mt-1 px-3 py-2 rounded-xl border">${esc(s.fullDesc||'')}</textarea></div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-4 text-xs">
+          <div class="glass-card rounded-2xl border bg-white p-4"><label class="font-bold text-slate-900">🎯 আপনি যা শিখবেন (প্রতি লাইনে ১টি)</label><textarea id="v37-learn" rows="5" class="w-full mt-1.5 px-3 py-2 rounded-xl border">${esc((s.whatLearn||[]).join('\n'))}</textarea></div>
+          <div class="glass-card rounded-2xl border bg-white p-4"><label class="font-bold text-slate-900">👥 এই কোর্সটি কাদের জন্য (প্রতি লাইনে ১টি)</label><textarea id="v37-whofor" rows="5" class="w-full mt-1.5 px-3 py-2 rounded-xl border">${esc((s.whoFor||[]).join('\n'))}</textarea></div>
+          <div class="glass-card rounded-2xl border bg-white p-4"><label class="font-bold text-slate-900">📋 কোর্সটি করতে যা লাগবে (প্রতি লাইনে ১টি)</label><textarea id="v37-req" rows="4" class="w-full mt-1.5 px-3 py-2 rounded-xl border">${esc((s.requirements||[]).join('\n'))}</textarea></div>
+          <div class="glass-card rounded-2xl border bg-white p-4"><label class="font-bold text-slate-900">✅ ডান পাশের হাইলাইটস (প্রতি লাইনে ১টি)</label><textarea id="v37-sidehl" rows="4" class="w-full mt-1.5 px-3 py-2 rounded-xl border">${esc((s.sidebarHighlights||[]).join('\n'))}</textarea></div>
+        </div>
+
+        <div class="glass-card rounded-2xl border bg-white p-4 text-xs space-y-2">
+          <label class="font-bold text-slate-900">🎁 এই কোর্সের সাথে যা পাচ্ছেন (ফরম্যাট: ইমোজি | শিরোনাম | ছোট বিবরণ)</label>
+          <textarea id="v37-bonuses" rows="4" placeholder="📘 | সম্পূর্ণ ক্লাস নোট PDF | প্রতিটি ক্লাসের সহজ বাংলা নোট" class="w-full px-3 py-2 rounded-xl border">${esc(bonusTxt)}</textarea>
+        </div>
+
+        <div class="glass-card rounded-2xl border bg-white p-4 text-xs grid sm:grid-cols-2 gap-3">
+          <div><label class="font-bold">👨‍🏫 ইন্সট্রাক্টরের নাম</label><input id="v37-inst-name" value="${esc(s.instructor?.name||'কাওসার আল মামুন')}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div><label class="font-bold">পদবি / পরিচিতি</label><input id="v37-inst-role" value="${esc(s.instructor?.role||'প্রতিষ্ঠাতা ও প্রধান প্রশিক্ষক, English Hujur Academy')}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          <div class="sm:col-span-2"><label class="font-bold">সংক্ষিপ্ত বায়ো</label><textarea id="v37-inst-bio" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl border">${esc(s.instructor?.bio||'')}</textarea></div>
+          <div class="sm:col-span-2 flex items-center gap-3">
+            <input type="file" accept="image/*" onchange="window.v37UploadInstPhoto(this)" class="text-xs border rounded-lg p-1" />
+            <img id="v37-inst-prev" src="${esc(window._v37InstPhoto)}" class="${window._v37InstPhoto?'':'hidden'} w-12 h-12 rounded-full object-cover border" />
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl border bg-white p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-900">📚 কোর্স কারিকুলাম (মডিউল ও ফ্রি প্রিভিউ ক্লাস)</h2>
+            <button type="button" onclick="window.v37AddMod()" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white text-xs font-bold">+ মডিউল যোগ করুন</button>
+          </div>
+          <div id="v37-curr-box" class="space-y-2.5"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl border bg-white p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-slate-900">❓ সাধারণ জিজ্ঞাসা (FAQ)</h2>
+            <button type="button" onclick="window.v37AddFaq()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">+ প্রশ্ন যোগ করুন</button>
+          </div>
+          <div id="v37-faq-box" class="space-y-2"></div>
+        </div>
+      </form>`;
+    window.v37RenderCurrEditor();
+    window.v37RenderFaqEditor();
+  };
+
+  function injectNav() {
+    const nav = document.getElementById('eha-permanent-adv-nav') || document.querySelector('aside nav');
+    if (!nav || document.getElementById('v37-adv-nav-btn')) return;
+    const b = document.createElement('button');
+    b.id = 'v37-adv-nav-btn';
+    b.type = 'button';
+    b.onclick = () => window.renderV37CourseLayoutEditor();
+    b.className = 'w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 transition';
+    b.innerHTML = '<span>🧩</span><span>কোর্স পেজ লেআউট এডিটর</span>';
+    nav.appendChild(b);
+  }
+  setInterval(injectNav, 800);
+  injectNav();
+})();
+</script>
+<!-- EHA_V37_ADMIN_CD_END -->
+<!-- EHA_V37_ADMIN_CTRL_START -->
+<script id="eha-v37-admin-js">
+(function() {
+  const CTRL_KEY = 'eha_course_controls_v37';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  function getCtrls() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CTRL_KEY) || '{}');
+      return (raw && typeof raw === 'object') ? raw : {};
+    } catch (_) { return {}; }
+  }
+  function saveCtrls(obj) {
+    localStorage.setItem(CTRL_KEY, JSON.stringify(obj));
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(CTRL_KEY, obj);
+    else {
+      try {
+        fetch('/api/cms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: CTRL_KEY, value: obj })
+        }).catch(() => {});
+      } catch (_) {}
+    }
+  }
+  function getCourses() {
+    try {
+      const c = JSON.parse(localStorage.getItem('eha_courses') || 'null');
+      if (Array.isArray(c) && c.length) return c;
+    } catch (_) {}
+    return Array.isArray(window.COURSES) ? window.COURSES : [];
+  }
+
+  window.v37SaveOneCourse = function(cid) {
+    const map = getCtrls();
+    map[cid] = {
+      hidden: !!document.getElementById('v37-hid-' + cid)?.checked,
+      comingSoon: !!document.getElementById('v37-cs-' + cid)?.checked,
+      showCountdown: !!document.getElementById('v37-cd-' + cid)?.checked,
+      hideCurriculum: !!document.getElementById('v37-cur-' + cid)?.checked,
+      hidePrice: !!document.getElementById('v37-pr-' + cid)?.checked,
+      hideFeedback: !!document.getElementById('v37-fb-' + cid)?.checked,
+      badgeLeft: (document.getElementById('v37-bl-' + cid)?.value || 'LIVE BATCH').trim(),
+      comingText: (document.getElementById('v37-ct-' + cid)?.value || 'Coming soon • আসিতেছে').trim(),
+      countdownLabel: (document.getElementById('v37-cl-' + cid)?.value || 'ক্লাস শুরু হবে').trim(),
+      startAt: document.getElementById('v37-st-' + cid)?.value || '',
+      waitingCount: Number(document.getElementById('v37-wc-' + cid)?.value || 0)
+    };
+    saveCtrls(map);
+    const msg = document.getElementById('v37-msg-' + cid);
+    if (msg) {
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2400);
+    }
+  };
+
+  window.renderV37CourseControls = function() {
+    const main = document.getElementById('admin-main');
+    if (!main) return;
+    const courses = getCourses();
+    const map = getCtrls();
+    main.innerHTML = `
+      <div class="space-y-5">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">⏱️ কোর্স কন্ট্রোল, কামিং সুন (আসিতেছে) ও কাউন্টডাউন (V37)</h1>
+          <p class="text-xs text-slate-600 mt-0.5">প্রতিটি কোর্স আলাদাভাবে হাইড করুন, কারিকুলাম/মডিউল/প্রাইস/রিভিউ লুকান, কামিং সুন টিক মার্ক দিন এবং ৪-বক্স গ্লাস কাউন্টডাউন টাইমার (DAYS • HOURS • MIN • SEC) সেট করুন।</p>
+        </div>
+
+        <div class="space-y-4">
+          ${courses.map(c => {
+            const cfg = map[c.id] || {};
+            return `
+              <div class="glass-card rounded-2xl border ${cfg.hidden ? 'border-rose-300 bg-rose-50/40' : 'border-blue-200 bg-white'} p-4 sm:p-5 space-y-3 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div>
+                    <div class="font-extrabold text-slate-900 text-base">${esc(c.name)}</div>
+                    <div class="text-[11px] font-bold text-slate-500">${esc(c.category || 'Course')} • ID: ${esc(c.id)}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${cfg.hidden ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">লুকানো</span>` : `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">দৃশ্যমান</span>`}
+                    <button type="button" onclick="window.v37SaveOneCourse('${esc(c.id)}')" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold">💾 সেভ করুন</button>
+                  </div>
+                </div>
+
+                <!-- Checkboxes -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs font-bold">
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer text-rose-800">
+                    <input type="checkbox" id="v37-hid-${esc(c.id)}" ${cfg.hidden ? 'checked' : ''} class="w-4 h-4 accent-rose-600" />
+                    <span>কোর্স হাইড করুন</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 cursor-pointer text-blue-900">
+                    <input type="checkbox" id="v37-cs-${esc(c.id)}" ${cfg.comingSoon ? 'checked' : ''} class="w-4 h-4 accent-blue-600" />
+                    <span>কামিং সুন / আসিতেছে</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 cursor-pointer text-indigo-900">
+                    <input type="checkbox" id="v37-cd-${esc(c.id)}" ${cfg.showCountdown ? 'checked' : ''} class="w-4 h-4 accent-indigo-600" />
+                    <span>কাউন্টডাউন চালু</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-amber-900">
+                    <input type="checkbox" id="v37-cur-${esc(c.id)}" ${cfg.hideCurriculum ? 'checked' : ''} class="w-4 h-4 accent-amber-600" />
+                    <span>কারিকুলাম/মডিউল হাইড</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-slate-800">
+                    <input type="checkbox" id="v37-pr-${esc(c.id)}" ${cfg.hidePrice ? 'checked' : ''} class="w-4 h-4 accent-slate-600" />
+                    <span>প্রাইস হাইড করুন</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-slate-800">
+                    <input type="checkbox" id="v37-fb-${esc(c.id)}" ${cfg.hideFeedback ? 'checked' : ''} class="w-4 h-4 accent-slate-600" />
+                    <span>ফিডব্যাক হাইড করুন</span>
+                  </label>
+                </div>
+
+                <!-- Countdown & Badge Fields -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+                  <div>
+                    <label class="font-bold text-slate-700">শুরুর তারিখ ও সময়</label>
+                    <input id="v37-st-${esc(c.id)}" type="datetime-local" value="${esc(cfg.startAt || '')}" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white" />
+                  </div>
+                  <div>
+                    <label class="font-bold text-slate-700">কাউন্টডাউন লেবেল</label>
+                    <input id="v37-cl-${esc(c.id)}" value="${esc(cfg.countdownLabel || 'ক্লাস শুরু হবে')}" placeholder="যেমন: Classes start on..." class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white" />
+                  </div>
+                  <div>
+                    <label class="font-bold text-slate-700">বাম ব্যাজ (ডটসহ)</label>
+                    <input id="v37-bl-${esc(c.id)}" value="${esc(cfg.badgeLeft || 'LIVE BATCH')}" placeholder="LIVE BATCH" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white" />
+                  </div>
+                  <div>
+                    <label class="font-bold text-slate-700">কামিং সুন লেখা</label>
+                    <input id="v37-ct-${esc(c.id)}" value="${esc(cfg.comingText || 'Coming soon • আসিতেছে')}" placeholder="আসিতেছে" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white" />
+                  </div>
+                  <div>
+                    <label class="font-bold text-slate-700">অপেক্ষারত সংখ্যা</label>
+                    <input id="v37-wc-${esc(c.id)}" type="number" min="0" value="${Number(cfg.waitingCount || 0)}" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white" />
+                  </div>
+                </div>
+                <div id="v37-msg-${esc(c.id)}" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">✅ "${esc(c.name)}"-এর সেটিংস সেভ ও লাইভ সিঙ্ক হয়েছে!</div>
+              </div>`;
+          }).join('') || '<p class="text-sm text-slate-500">কোনো কোর্স পাওয়া যায়নি।</p>'}
+        </div>
+      </div>`;
+  };
+
+  function injectNav() {
+    const nav = document.getElementById('eha-permanent-adv-nav') || document.querySelector('aside nav');
+    if (!nav || document.getElementById('v37-adv-nav-btn')) return;
+    const b = document.createElement('button');
+    b.id = 'v37-adv-nav-btn';
+    b.type = 'button';
+    b.onclick = () => window.renderV37CourseControls();
+    b.className = 'w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 transition';
+    b.innerHTML = '<span>⏱️</span><span>কোর্স কন্ট্রোল ও কাউন্টডাউন</span>';
+    nav.appendChild(b);
+  }
+
+  try {
+    fetch('/api/cms?key=' + encodeURIComponent(CTRL_KEY))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.value && typeof d.value === 'object') {
+          localStorage.setItem(CTRL_KEY, JSON.stringify(d.value));
+        }
+      }).catch(() => {});
+  } catch (_) {}
+
+  setInterval(injectNav, 800);
+  injectNav();
+})();
+</script>
+<!-- EHA_V37_ADMIN_CTRL_END -->
 </body>
 </html>

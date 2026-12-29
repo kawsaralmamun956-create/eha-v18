@@ -9102,5 +9102,889 @@
 })();
 </script>
 <!-- EHA_V37_SITE_BADGES_END -->
+<!-- EHA_V37_COURSE_DETAIL_START -->
+<style id="eha-v37-cd-css">
+  #eha-v37-cd-wrap {
+    font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 16px 96px;
+  }
+  .v37-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    border: 1.5px solid #dbeafe;
+    border-radius: 26px;
+    padding: 22px 24px;
+    box-shadow: 0 12px 32px -12px rgba(11, 37, 69, 0.12);
+    transition: box-shadow .22s ease, border-color .22s ease;
+  }
+  .v37-card:hover { border-color: #93c5fd; box-shadow: 0 18px 40px -14px rgba(29, 78, 216, 0.18); }
+  .v37-sec-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: #0b2545;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .v37-video-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 24px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b2545 0%, #1d4ed8 100%);
+    box-shadow: 0 22px 46px -14px rgba(11, 37, 69, 0.35);
+    border: 2px solid rgba(255,255,255,0.9);
+    cursor: pointer;
+  }
+  .v37-video-box img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .4s ease;
+  }
+  .v37-video-box:hover img { transform: scale(1.03); }
+  .v37-play-ring {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(11,37,69,0.12) 0%, rgba(11,37,69,0.52) 100%);
+  }
+  .v37-play-btn {
+    width: 72px; height: 72px; border-radius: 999px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: #fff; font-size: 26px; border: 4px solid rgba(255,255,255,0.92);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 14px 30px rgba(220, 38, 38, 0.5);
+    transition: transform .2s ease;
+  }
+  .v37-video-box:hover .v37-play-btn { transform: scale(1.1); }
+  .v37-video-label {
+    position: absolute; top: 14px; left: 14px;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.94); color: #0b2545;
+    font-size: 11px; font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .v37-check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13.5px; color: #1e293b; line-height: 1.5;
+  }
+  .v37-check-ic {
+    width: 24px; height: 24px; border-radius: 999px;
+    background: #dbeafe; color: #1d4ed8;
+    font-size: 12px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .v37-check-ic.emerald { background: #dcfce7; color: #047857; }
+  .v37-stat-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 13px; border-radius: 999px;
+    font-size: 12px; font-weight: 800;
+    border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af;
+  }
+  .v37-stat-pill.green { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+  .v37-mod {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #fff;
+    transition: border-color .2s;
+  }
+  .v37-mod.open { border-color: #2563eb; box-shadow: 0 10px 26px -12px rgba(37,99,235,0.28); }
+  .v37-mod-head {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 16px; border: 0; background: #f8fbff; cursor: pointer; text-align: left;
+  }
+  .v37-mod-num {
+    width: 40px; height: 40px; border-radius: 13px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #0b2545 100%);
+    color: #fff; font-size: 16px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .v37-mod-body { display: none; border-top: 1px solid #e2e8f0; padding: 8px 14px 12px; background: #fff; }
+  .v37-mod.open .v37-mod-body { display: block; }
+  .v37-lesson {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 8px; border-bottom: 1px solid #f1f5f9;
+  }
+  .v37-lesson:last-child { border-bottom: 0; }
+  .v37-faq {
+    border: 1.5px solid #e2e8f0; border-radius: 16px; background: #fff; overflow: hidden;
+  }
+  .v37-faq summary {
+    padding: 13px 16px; font-weight: 800; font-size: 14px; color: #0f172a;
+    cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
+  }
+  .v37-faq summary::-webkit-details-marker { display: none; }
+  .v37-faq-ans { padding: 0 16px 14px; font-size: 13px; color: #475569; line-height: 1.6; }
+  .v37-sticky-bar {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 28px); max-width: 980px; z-index: 9990;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+    border: 1.5px solid #93c5fd; border-radius: 999px;
+    padding: 10px 14px 10px 22px;
+    box-shadow: 0 18px 44px -10px rgba(11, 37, 69, 0.32);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .v37-card { padding: 16px; border-radius: 20px; }
+    .v37-sticky-bar { padding: 8px 10px 8px 14px; }
+  }
+</style>
+
+<script id="eha-v37-cd-js">
+(function(){
+  const KEY = 'eha_course_layouts_v37';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const toBnNum = (n) => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+  function getLayouts() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }
+    catch (_) { return {}; }
+  }
+
+  function ytId(url) {
+    if (!url) return '';
+    const m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+
+  function buildEmbedUrl(url) {
+    const id = ytId(url);
+    if (id) return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+    return '';
+  }
+
+  function defaultData(course) {
+    const saved = getLayouts()[course.id] || {};
+    const price = saved.price !== undefined && saved.price !== '' ? Number(saved.price) : Number(course.price || 1000);
+    const oldPrice = saved.oldPrice !== undefined && saved.oldPrice !== '' ? Number(saved.oldPrice) : Number(course.oldPrice || price * 2);
+    const saveAmt = Math.max(0, oldPrice - price);
+    const savePct = oldPrice > 0 ? Math.round((saveAmt / oldPrice) * 100) : 0;
+
+    return {
+      videoUrl: saved.videoUrl || course.introVideo || course.videoUrl || '',
+      thumb: saved.thumb || course.image || '',
+      badge: saved.badge || course.category || 'স্পোকেন ইংলিশ',
+      enrolledText: saved.enrolledText || (course.reviewsCount ? course.reviewsCount.replace('রিভিউ','জন শিক্ষার্থী') : '৫০০+ জন এনরোল করেছে'),
+      classesCount: saved.classesCount || course.classes || '২৫টি ক্লাস',
+      fullDesc: saved.fullDesc || course.shortDesc || 'একদম শুরু থেকে সহজ বাংলায় বাস্তবভিত্তিক ইংরেজি শেখার পূর্ণাঙ্গ কোর্স।',
+      price, oldPrice, saveAmt, savePct,
+      sidebarHighlights: Array.isArray(saved.sidebarHighlights) && saved.sidebarHighlights.length ? saved.sidebarHighlights : [
+        'লাইভ/ভিডিও ক্লাস ও রেকর্ডিং অ্যাক্সেস',
+        'PDF ক্লাস নোট ও প্র্যাকটিস শিট',
+        'শিক্ষার্থীদের সাপোর্ট WhatsApp গ্রুপ',
+        'নিয়মিত হোমওয়ার্ক ও ফিডব্যাক'
+      ],
+      whatLearn: Array.isArray(saved.whatLearn) && saved.whatLearn.length ? saved.whatLearn : (Array.isArray(course.outcomes) && course.outcomes.length ? course.outcomes : [
+        'একদম Basic থেকে আত্মবিশ্বাসের সাথে ইংরেজিতে কথা বলা',
+        'দৈনন্দিন বাক্য গঠন ও সঠিক প্রশ্ন করার কৌশল',
+        'সঠিক উচ্চারণ, Listening ও Speaking চর্চা',
+        'বাস্তবভিত্তিক ভোকাবুলারি ও কথোপকথন অনুশীলন'
+      ]),
+      whoFor: Array.isArray(saved.whoFor) && saved.whoFor.length ? saved.whoFor : [
+        'যারা একদম শুরু থেকে সহজ বাংলায় ইংরেজি শিখতে চান',
+        'যারা চাকরি, ব্যবসা বা পড়াশোনার পাশাপাশি স্পোকেন ঠিক করতে চান',
+        'যারা গ্রামারের ঝামেলায় না গিয়ে সরাসরি বলতে শিখতে চান',
+        'প্রবাসী ভাই-বোন ও গৃহিণী যারা ঘরে বসে শিখতে চান'
+      ],
+      requirements: Array.isArray(saved.requirements) && saved.requirements.length ? saved.requirements : [
+        'একটি স্মার্টফোন অথবা কম্পিউটার',
+        'সাধারণ ইন্টারনেট সংযোগ',
+        'নোট ও অনুশীলনের জন্য একটি খাতা ও কলম'
+      ],
+      bonuses: Array.isArray(saved.bonuses) && saved.bonuses.length ? saved.bonuses : [
+        { icon: '📘', title: 'সম্পূর্ণ ক্লাস নোট PDF', sub: 'প্রতিটি ক্লাসের সহজ বাংলা নোট ও উদাহরণ' },
+        { icon: '🗣️', title: 'প্র্যাকটিস সেন্টেন্স ব্যাংক', sub: 'দৈনন্দিন ব্যবহৃত ৫০০+ দরকারি ইংরেজি বাক্য' },
+        { icon: '💬', title: 'VIP WhatsApp সাপোর্ট গ্রুপ', sub: 'ভর্তি হলেই সরাসরি গ্রুপে যুক্ত হওয়ার সুযোগ' },
+        { icon: '🏆', title: 'কোর্স কমপ্লিশন সার্টিফিকেট', sub: 'কোর্স শেষে যাচাইযোগ্য ডিজিটাল সার্টিফিকেট' }
+      ],
+      instructor: {
+        name: saved.instructor?.name || 'কাওসার আল মামুন',
+        role: saved.instructor?.role || 'প্রতিষ্ঠাতা ও প্রধান প্রশিক্ষক, English Hujur Academy',
+        bio: saved.instructor?.bio || 'দীর্ঘদিন ধরে বাংলাভাষী শিক্ষার্থীদের সহজ, বাস্তবভিত্তিক ও আত্মবিশ্বাসী পদ্ধতিতে Spoken English ও Reading শিখিয়ে আসছেন। তাঁর তৈরি সহজ ফর্মুলা অনুসরণ করে দেশ-বিদেশের অসংখ্য শিক্ষার্থী ইংরেজিতে জড়তা কাটিয়ে কথা বলতে পারছেন।',
+        photo: saved.instructor?.photo || ''
+      },
+      curriculum: Array.isArray(saved.curriculum) && saved.curriculum.length ? saved.curriculum : [
+        {
+          title: 'মডিউল ১: মূল ভিত্তি ও শুরু করার সহজ পদ্ধতি (১ম ধাপ)',
+          sub: 'প্রাথমিক ধারণা • ১টি ফ্রি ক্লাস',
+          lessons: [
+            { title: 'কোর্স পরিচিতি ও শেখার সঠিক রোডম্যাপ', isFree: true, videoUrl: saved.videoUrl || '' },
+            { title: 'সহজ বাংলায় বাস্তবভিত্তিক স্পোকেন প্র্যাকটিস', isFree: false, videoUrl: '' },
+            { title: 'দৈনন্দিন বাক্য গঠন ও প্রশ্ন করার অনুশীলন', isFree: false, videoUrl: '' },
+            { title: 'সঠিক উচ্চারণ ও আত্মবিশ্বাসের সাথে কথা বলা', isFree: false, videoUrl: '' }
+          ]
+        },
+        {
+          title: 'মডিউল ২: বাস্তব কথোপকথন ও প্র্যাকটিক্যাল চর্চা (২য় ধাপ)',
+          sub: 'নিয়মিত প্র্যাকটিস ও হোমওয়ার্ক',
+          lessons: [
+            { title: 'অফিস, বাজার ও দৈনন্দিন সংলাপ চর্চা', isFree: false, videoUrl: '' },
+            { title: 'লিসেনিং ও দ্রুত উত্তর দেওয়ার কৌশল', isFree: false, videoUrl: '' }
+          ]
+        },
+        {
+          title: 'মডিউল ৩: সাবলীলতা, রিভিশন ও চূড়ান্ত প্রস্তুতি (৩য় ধাপ)',
+          sub: 'রিভিশন ও প্রেজেন্টেশন প্র্যাকটিস',
+          lessons: [
+            { title: 'ফ্রি-হ্যান্ড স্পিকিং ও প্রেজেন্টেশন', isFree: false, videoUrl: '' },
+            { title: 'চূড়ান্ত মূল্যায়ন ও পরবর্তী গাইডলাইন', isFree: false, videoUrl: '' }
+          ]
+        }
+      ],
+      faqs: Array.isArray(saved.faqs) && saved.faqs.length ? saved.faqs : [
+        { q: 'কোর্সে মোট কয়টি ক্লাস আছে?', a: `এই কোর্সে মোট ${course.classes || '২৫টি ক্লাস'} রয়েছে এবং প্রতিটি ক্লাসের সাথে প্র্যাকটিস শিট দেওয়া হবে।` },
+        { q: 'ভর্তির আগে কি কোনো ফ্রি ক্লাস দেখা যাবে?', a: 'হ্যাঁ! কোর্স কারিকুলাম থেকে ফ্রি মার্ক করা ক্লাসগুলোতে ক্লিক করে এখনই দেখে নিতে পারবেন।' },
+        { q: 'আমি খুব ব্যস্ত থাকি—এই কোর্স কি আমার কাজে আসবে?', a: 'অবশ্যই। ক্লাসগুলো সহজ ও সংক্ষিপ্তভাবে সাজানো, তাই দিনে মাত্র ২০–৩০ মিনিট সময় দিলেই অনুসরণ করতে পারবেন।' },
+        { q: 'কোর্সের সাথে কি নোট ও সাপোর্ট গ্রুপ পাব?', a: 'হ্যাঁ, ভর্তি হওয়ার সাথে সাথেই আপনার ড্যাশবোর্ডে ক্লাস নোট ও সাপোর্ট গ্রুপের লিংক পেয়ে যাবেন।' }
+      ]
+    };
+  }
+
+  window.ehaV37PlayInline = function(boxId, url) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    const emb = buildEmbedUrl(url);
+    if (emb) {
+      box.innerHTML = `<iframe src="${emb}" style="width:100%;height:100%;border:0;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    } else if (url && /^https?:|^data:video/i.test(url)) {
+      box.innerHTML = `<video src="${esc(url)}" controls autoplay style="width:100%;height:100%;background:#000;"></video>`;
+    } else {
+      alert('এই ক্লাসের প্রিভিউ ভিডিও এখনো যোগ করা হয়নি।');
+    }
+  };
+
+  window.ehaV37OpenPreviewModal = function(title, url) {
+    let ov = document.getElementById('eha-v37-prev-modal');
+    if (ov) ov.remove();
+    const emb = buildEmbedUrl(url);
+    const body = emb
+      ? `<iframe src="${emb}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:14px;" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : (url && /^https?:|^data:video/i.test(url)
+          ? `<video src="${esc(url)}" controls autoplay style="width:100%;border-radius:14px;background:#000;"></video>`
+          : `<div class="p-8 text-center bg-slate-100 rounded-xl text-sm font-bold text-slate-600">এই ফ্রি ক্লাসের ভিডিও লিংক অ্যাডমিন প্যানেল থেকে যুক্ত করলে এখানে চলবে।</div>`);
+    ov = document.createElement('div');
+    ov.id = 'eha-v37-prev-modal';
+    ov.className = 'fixed inset-0 z-[99999] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4';
+    ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `
+      <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-2xl w-full shadow-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-extrabold text-slate-900 text-sm sm:text-base">▶️ ${esc(title)}</div>
+          <button onclick="document.getElementById('eha-v37-prev-modal').remove()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-xs">✕</button>
+        </div>
+        ${body}
+      </div>`;
+    document.body.appendChild(ov);
+  };
+
+  window.ehaV37Enroll = function(courseId) {
+    if (typeof window.addToCart === 'function') window.addToCart('course', courseId);
+    if (typeof window.navigate === 'function') window.navigate('checkout');
+    else if (window.state) { window.state.route = 'checkout'; if (typeof window.render === 'function') window.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  };
+
+  window.ehaV37RenderCourseDetail = function() {
+    if (!window.state || window.state.route !== 'course-detail') {
+      document.getElementById('eha-v37-cd-wrap')?.remove();
+      document.getElementById('eha-v37-sticky')?.remove();
+      return;
+    }
+    const root = document.getElementById('view-root') || document.querySelector('main');
+    if (!root) return;
+    const cid = window.state.selectedCourseId;
+    if (!cid || typeof window.COURSES === 'undefined') return;
+    const course = window.COURSES.find(c => c.id === cid);
+    if (!course) return;
+
+    const sig = cid + ':' + (localStorage.getItem(KEY) || '').length;
+    const existing = document.getElementById('eha-v37-cd-wrap');
+    if (existing && existing.dataset.sig === sig) return;
+
+    const d = defaultData(course);
+    const totalMods = d.curriculum.length;
+    const totalLessons = d.curriculum.reduce((s, m) => s + (Array.isArray(m.lessons) ? m.lessons.length : 0), 0);
+    const totalFree = d.curriculum.reduce((s, m) => s + (Array.isArray(m.lessons) ? m.lessons.filter(l => l.isFree).length : 0), 0);
+
+    const html = `
+      <div id="eha-v37-cd-wrap" data-sig="${esc(sig)}">
+        <button type="button" onclick="if(window.navigate)window.navigate('courses');else{window.state.route='courses';window.render();}" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-700 hover:text-blue-900 mb-4 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200">← সব কোর্সে ফিরে যান</button>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Main Content -->
+          <div class="lg:col-span-8 space-y-6">
+            <!-- Intro Video + Title -->
+            <div class="space-y-4">
+              <div id="eha-v37-hero-vid" class="v37-video-box" onclick="window.ehaV37PlayInline('eha-v37-hero-vid','${esc(d.videoUrl)}')">
+                ${d.thumb ? `<img src="${esc(d.thumb)}" alt="${esc(course.name)}" />` : ''}
+                <span class="v37-video-label">🎬 কোর্স পরিচিতি ভিডিও</span>
+                <div class="v37-play-ring">
+                  <div class="v37-play-btn">▶</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-600">
+                <span>👥 ${esc(d.enrolledText)}</span>
+                <span>•</span>
+                <span>▶ ${esc(d.classesCount)}</span>
+                ${course.duration ? `<span>•</span><span>⏱️ ${esc(course.duration)}</span>` : ''}
+              </div>
+              <div>
+                <span class="inline-flex px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold mb-2">${esc(d.badge)}</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">${esc(course.name)}</h1>
+                <p class="text-sm sm:text-base text-slate-700 mt-3 leading-relaxed whitespace-pre-line">${esc(d.fullDesc)}</p>
+              </div>
+            </div>
+
+            <!-- What You Will Learn -->
+            <section class="v37-card">
+              <h2 class="v37-sec-title">🎯 আপনি যা শিখবেন</h2>
+              <p class="text-xs text-slate-600 mb-4 -mt-2">এই কোর্স শেষে আপনি যা পারবেন:</p>
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                ${d.whatLearn.map(item => `<div class="v37-check-item"><span class="v37-check-ic emerald">✓</span><span>${esc(item)}</span></div>`).join('')}
+              </div>
+            </section>
+
+            <!-- Who This Course Is For -->
+            <section class="v37-card">
+              <h2 class="v37-sec-title">👥 এই কোর্সটি কাদের জন্য</h2>
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                ${d.whoFor.map(item => `<div class="v37-check-item"><span class="v37-check-ic">✓</span><span>${esc(item)}</span></div>`).join('')}
+              </div>
+            </section>
+
+            <!-- Requirements -->
+            <section class="v37-card">
+              <h2 class="v37-sec-title">📋 কোর্সটি করতে যা লাগবে</h2>
+              <ul class="space-y-2.5">
+                ${d.requirements.map(item => `<li class="flex items-center gap-2.5 text-sm text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span><span>${esc(item)}</span></li>`).join('')}
+              </ul>
+            </section>
+
+            <!-- Bonuses / Included -->
+            <section class="v37-card">
+              <h2 class="v37-sec-title">🎁 এই কোর্সের সাথে পাচ্ছেন</h2>
+              <div class="divide-y divide-slate-100">
+                ${d.bonuses.map(b => `
+                  <div class="py-3 flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-2xl shrink-0">${esc(b.icon || '📘')}</div>
+                    <div>
+                      <div class="font-extrabold text-sm text-slate-900">${esc(b.title)}</div>
+                      <div class="text-xs text-slate-600">${esc(b.sub || '')}</div>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </section>
+
+            <!-- Instructor -->
+            <section class="v37-card">
+              <h2 class="v37-sec-title">👨‍🏫 আপনার ইন্সট্রাক্টর</h2>
+              <div class="flex flex-col sm:flex-row items-start gap-4">
+                ${d.instructor.photo
+                  ? `<img src="${esc(d.instructor.photo)}" alt="${esc(d.instructor.name)}" class="w-20 h-20 rounded-full object-cover border-4 border-blue-100 shadow shrink-0" />`
+                  : `<div class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-900 to-blue-600 text-white text-2xl font-extrabold flex items-center justify-center border-4 border-blue-100 shadow shrink-0">${esc((d.instructor.name||'K')[0])}</div>`}
+                <div>
+                  <div class="text-lg font-extrabold text-slate-900">${esc(d.instructor.name)}</div>
+                  <div class="text-xs font-bold text-blue-700 mb-2">${esc(d.instructor.role)}</div>
+                  <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${esc(d.instructor.bio)}</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Curriculum -->
+            <section class="v37-card">
+              <h2 class="v37-sec-title">📚 কোর্স কারিকুলাম</h2>
+              <div class="flex flex-wrap gap-2 mb-5">
+                <span class="v37-stat-pill">🗂️ ${toBnNum(totalMods)}টি মডিউল</span>
+                <span class="v37-stat-pill">▶ ${toBnNum(totalLessons)}টি ক্লাস</span>
+                <span class="v37-stat-pill green">🎁 ${toBnNum(totalFree)}টি ফ্রি ক্লাস</span>
+              </div>
+              <div class="space-y-3">
+                ${d.curriculum.map((m, mi) => `
+                  <div class="v37-mod ${mi === 0 ? 'open' : ''}">
+                    <button type="button" class="v37-mod-head" onclick="this.parentElement.classList.toggle('open')">
+                      <div class="flex items-center gap-3">
+                        <span class="v37-mod-num">${toBnNum(mi + 1)}</span>
+                        <div>
+                          <div class="text-[11px] font-bold text-amber-600">মডিউল ${toBnNum(mi + 1)}</div>
+                          <div class="font-extrabold text-sm sm:text-base text-slate-900">${esc(m.title)}</div>
+                          ${m.sub ? `<div class="text-[11px] text-slate-500">${esc(m.sub)}</div>` : ''}
+                        </div>
+                      </div>
+                      <span class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 font-bold shrink-0">▾</span>
+                    </button>
+                    <div class="v37-mod-body">
+                      ${(m.lessons || []).map((l, li) => `
+                        <div class="v37-lesson">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0 ${l.isFree ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-500'}">${l.isFree ? '▶' : '🔒'}</span>
+                            <div class="min-w-0">
+                              <div class="text-[10.5px] font-bold text-slate-500">ক্লাস ${toBnNum(mi + 1)}.${toBnNum(li + 1)}</div>
+                              <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">${esc(l.title)}</div>
+                            </div>
+                          </div>
+                          ${l.isFree ? `<button type="button" onclick="window.ehaV37OpenPreviewModal('${esc(l.title)}','${esc(l.videoUrl || d.videoUrl)}')" class="px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold shrink-0 shadow">ফ্রি দেখুন</button>` : ''}
+                        </div>`).join('')}
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </section>
+
+            <!-- Course FAQ -->
+            <section class="v37-card">
+              <h2 class="v37-sec-title">❓ সাধারণ জিজ্ঞাসা (FAQ)</h2>
+              <div class="space-y-2.5">
+                ${d.faqs.map(f => `
+                  <details class="v37-faq">
+                    <summary><span>${esc(f.q)}</span><span class="w-7 h-7 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-xs shrink-0">▾</span></summary>
+                    <div class="v37-faq-ans">${esc(f.a)}</div>
+                  </details>`).join('')}
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Sticky Enroll Card -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-24">
+            <div class="v37-card space-y-4">
+              <div>
+                <div class="text-xs font-bold text-slate-500">কোর্স ফি</div>
+                <div class="flex items-baseline gap-2.5 mt-0.5">
+                  <span class="text-3xl font-extrabold text-blue-900" style="font-family:'Tinos',serif;">৳${d.price.toLocaleString('en-US')}</span>
+                  ${d.oldPrice > d.price ? `<span class="text-base line-through text-slate-400" style="font-family:'Tinos',serif;">৳${d.oldPrice.toLocaleString('en-US')}</span>` : ''}
+                </div>
+                ${d.saveAmt > 0 ? `<div class="inline-flex mt-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">🔥 আপনি বাঁচাচ্ছেন ৳${d.saveAmt.toLocaleString('en-US')} (${d.savePct}% ছাড়)</div>` : ''}
+              </div>
+              <button type="button" onclick="window.ehaV37Enroll('${esc(course.id)}')" class="w-full py-3.5 rounded-full bg-gradient-to-r from-blue-800 to-blue-600 hover:from-blue-900 hover:to-blue-700 text-white font-extrabold text-sm shadow-lg transition">এনরোল করুন →</button>
+              <p class="text-[11.5px] text-center text-slate-600">বিকাশ, নগদ ও রকেট দিয়ে নিরাপদে পেমেন্ট করুন।</p>
+              <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <div class="text-xs font-extrabold text-slate-900">এই কোর্সের সাথে যা পাচ্ছেন</div>
+                ${d.sidebarHighlights.map(h => `<div class="flex items-center gap-2 text-xs text-slate-700"><span class="text-emerald-600 font-black">✓</span><span>${esc(h)}</span></div>`).join('')}
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>`;
+
+    root.innerHTML = html;
+
+    let bar = document.getElementById('eha-v37-sticky');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'eha-v37-sticky';
+      bar.className = 'eha-v37-sticky-bar v37-sticky-bar';
+      document.body.appendChild(bar);
+    }
+    bar.innerHTML = `
+      <div class="min-w-0 flex flex-wrap items-center gap-2">
+        <span class="font-extrabold text-xs sm:text-sm text-slate-900 truncate max-w-[180px] sm:max-w-xs">${esc(course.name)}</span>
+        <span class="font-extrabold text-sm text-blue-800" style="font-family:'Tinos',serif;">৳${d.price.toLocaleString('en-US')}</span>
+        ${d.savePct > 0 ? `<span class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">${d.savePct}% ছাড়</span>` : ''}
+      </div>
+      <button type="button" onclick="window.ehaV37Enroll('${esc(course.id)}')" class="px-5 py-2.5 rounded-full bg-blue-800 hover:bg-blue-900 text-white text-xs font-extrabold shrink-0 shadow">এনরোল করুন</button>`;
+  };
+
+  setInterval(() => { window.ehaV37RenderCourseDetail(); }, 350);
+  try {
+    fetch('/api/cms?key=' + encodeURIComponent(KEY)).then(r => r.ok ? r.json() : null).then(d => {
+      if (d && d.value && typeof d.value === 'object') {
+        localStorage.setItem(KEY, JSON.stringify(d.value));
+        window.ehaV37RenderCourseDetail();
+      }
+    }).catch(() => {});
+  } catch (_) {}
+})();
+</script>
+<!-- EHA_V37_COURSE_DETAIL_END -->
+<!-- EHA_V37_COURSE_CTRL_START -->
+<style id="eha-v37-css">
+  /* Exact frosted glass pill countdown bar matching user screenshot */
+  .v37-hero-strip {
+    background: linear-gradient(135deg, #0b2545 0%, #163d8f 55%, #1d4ed8 100%);
+    border-radius: 24px;
+    padding: 20px 22px;
+    color: #fff;
+    margin-bottom: 18px;
+    box-shadow: 0 20px 44px -18px rgba(11, 37, 69, 0.45);
+    border: 1px solid rgba(255,255,255,0.2);
+    font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+  }
+  .v37-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .v37-pill-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: #e11d48;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  }
+  .v37-pill-live .v37-dot {
+    width: 7px; height: 7px; border-radius: 999px; background: #ef4444;
+    animation: v37Pulse 1.4s infinite;
+  }
+  @keyframes v37Pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .45; transform: scale(1.25); }
+  }
+  .v37-pill-coming {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 14px;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: #1d4ed8;
+    font-size: 11.5px;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  }
+  .v37-cd-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.28);
+    backdrop-filter: blur(10px);
+    max-width: 100%;
+  }
+  .v37-cd-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    padding-right: 4px;
+  }
+  .v37-cd-grid {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .v37-cd-tile {
+    min-width: 52px;
+    padding: 7px 6px;
+    border-radius: 11px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    text-align: center;
+    line-height: 1;
+  }
+  .v37-cd-num {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    font-family: 'Tinos', 'Times New Roman', serif;
+  }
+  .v37-cd-unit {
+    margin-top: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: rgba(255,255,255,0.85);
+    font-family: 'Tinos', 'Times New Roman', serif;
+  }
+  /* Compact card countdown for courses grid */
+  .v37-mini-cd {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0b2545 0%, #1d4ed8 100%);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .v37-mini-tile {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.26);
+    border-radius: 7px;
+    padding: 3px 6px;
+    font-family: 'Tinos', serif;
+    font-size: 11px;
+    min-width: 32px;
+    text-align: center;
+  }
+  /* Get notified first box */
+  .v37-notify-card {
+    background: #ffffff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 18px 40px -16px rgba(15,23,42,0.18);
+    margin-bottom: 16px;
+    font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+  }
+  .v37-notify-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 640px) {
+    .v37-cd-tile { min-width: 44px; padding: 6px 4px; }
+    .v37-cd-num { font-size: 17px; }
+    .v37-hero-strip { padding: 15px 14px; }
+  }
+</style>
+
+<script id="eha-v37-site-js">
+(function() {
+  const CTRL_KEY = 'eha_course_controls_v37';
+  const UP_KEY = 'eha_upcoming_cfg';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  function getCtrls() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CTRL_KEY) || '{}');
+      return (raw && typeof raw === 'object') ? raw : {};
+    } catch (_) { return {}; }
+  }
+
+  function partsFromIso(iso) {
+    if (!iso) return null;
+    const t = new Date(iso).getTime();
+    if (isNaN(t)) return null;
+    let diff = Math.max(0, t - Date.now());
+    const d = Math.floor(diff / 86400000); diff -= d * 86400000;
+    const h = Math.floor(diff / 3600000); diff -= h * 3600000;
+    const m = Math.floor(diff / 60000); diff -= m * 60000;
+    const s = Math.floor(diff / 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return { d: pad(d), h: pad(h), m: pad(m), s: pad(s) };
+  }
+
+  window.v37SubmitNotify = function(e, title) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const name = String(f.get('name') || '').trim();
+    const contact = String(f.get('contact') || '').trim();
+    if (!name || !contact) return;
+    try {
+      const up = JSON.parse(localStorage.getItem(UP_KEY) || '{"items":[],"leads":[]}');
+      if (!Array.isArray(up.leads)) up.leads = [];
+      up.leads.unshift({ id: 'lead-' + Date.now(), itemTitle: title, name, contact, date: new Date().toISOString().slice(0,10) });
+      if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(UP_KEY, up);
+      else localStorage.setItem(UP_KEY, JSON.stringify(up));
+    } catch (_) {}
+    e.target.reset();
+    const msg = e.target.querySelector('.v37-n-ok');
+    if (msg) { msg.style.display = 'block'; setTimeout(() => { msg.style.display = 'none'; }, 3500); }
+  };
+
+  function getCourseList() {
+    try {
+      const stored = JSON.parse(localStorage.getItem('eha_courses') || 'null');
+      if (Array.isArray(stored) && stored.length) return stored;
+    } catch (_) {}
+    return Array.isArray(window.COURSES) ? window.COURSES : [];
+  }
+
+  function applyCourseListControls() {
+    const ctrls = getCtrls();
+    const courses = getCourseList();
+    // Hide any course marked hidden on cards/grids
+    document.querySelectorAll('[data-course-id], article, .course-card').forEach(card => {
+      let cid = card.getAttribute('data-course-id') || '';
+      if (!cid) {
+        const oc = card.getAttribute('onclick') || '';
+        const m = oc.match(/viewCourseDetail\(['"]([^'"]+)['"]\)/);
+        if (m) cid = m[1];
+      }
+      if (!cid) {
+        const txt = (card.innerText || '').trim();
+        const found = courses.find(c => c && c.name && txt.includes(c.name) && card.closest('#view-root') && !card.closest('.v37-hero-strip'));
+        if (found) cid = found.id;
+      }
+      if (!cid || !ctrls[cid]) return;
+      const cfg = ctrls[cid];
+      if (cfg.hidden) {
+        card.style.display = 'none';
+      } else {
+        // Restore only if we hid it
+        if (card.dataset.v37Hid === '1') card.style.display = '';
+      }
+      card.dataset.v37Hid = cfg.hidden ? '1' : '0';
+
+      // Mini badge + countdown on course list cards (not on detail page)
+      if (window.state && window.state.route !== 'course-detail' && !cfg.hidden) {
+        const showCd = cfg.showCountdown && cfg.startAt;
+        const showCs = !!cfg.comingSoon;
+        if ((showCd || showCs) && !card.querySelector('.v37-card-extra')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'v37-card-extra';
+          wrap.style.marginTop = '8px';
+          const badgeHtml = showCs
+            ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                 <span class="v37-pill-live"><span class="v37-dot"></span>${esc(cfg.badgeLeft || 'LIVE BATCH')}</span>
+                 <span class="v37-pill-coming" style="border:1px solid #bfdbfe;">${esc(cfg.comingText || 'আসিতেছে • Coming soon')}</span>
+               </div>` : '';
+          const cdHtml = showCd
+            ? `<div class="v37-mini-cd" data-v37-mini="${esc(cfg.startAt)}">
+                 <span style="margin-right:4px;">⏳</span>
+                 <span class="v37-mini-tile"><b data-u="d">00</b>d</span>
+                 <span class="v37-mini-tile"><b data-u="h">00</b>h</span>
+                 <span class="v37-mini-tile"><b data-u="m">00</b>m</span>
+                 <span class="v37-mini-tile"><b data-u="s">00</b>s</span>
+               </div>` : '';
+          wrap.innerHTML = badgeHtml + cdHtml;
+          card.appendChild(wrap);
+        }
+      }
+    });
+  }
+
+  function applyCourseDetailControls() {
+    if (!window.state || window.state.route !== 'course-detail') return;
+    const cid = window.state.selectedCourseId;
+    if (!cid) return;
+    const ctrls = getCtrls();
+    const cfg = ctrls[cid];
+    const course = getCourseList().find(c => c.id === cid) || { name: 'কোর্স' };
+    if (!cfg) return;
+
+    // 1. Hide curriculum / modules section if checked
+    document.querySelectorAll('h2, h3').forEach(h => {
+      const t = (h.innerText || '').trim();
+      if (t.includes('কোর্স কারিকুলাম') || t.includes('ক্লাস মডিউল')) {
+        const box = h.closest('section, .bg-white, .rounded-3xl, .glass-card') || h.parentElement;
+        if (box) box.style.display = cfg.hideCurriculum ? 'none' : '';
+      }
+      if (t.includes('শিক্ষার্থীর ফিডব্যাক') || t.includes('রিভিউ')) {
+        const box = h.closest('section, .bg-white, .rounded-3xl, .glass-card');
+        if (box && cfg.hideFeedback) box.style.display = 'none';
+      }
+    });
+
+    // 2. Hide price block if checked
+    if (cfg.hidePrice) {
+      document.querySelectorAll('#view-root span, #view-root div').forEach(el => {
+        if (el.children.length === 0 && /^৳\s*[\d,]+/.test((el.innerText || '').trim())) {
+          el.style.visibility = 'hidden';
+        }
+      });
+    }
+
+    // 3. Inject exact frosted glass pill countdown header strip
+    const root = document.getElementById('view-root') || document.querySelector('main');
+    if (!root) return;
+    const showStrip = cfg.comingSoon || (cfg.showCountdown && cfg.startAt);
+    const existingStrip = document.getElementById('v37-detail-hero-strip');
+    const sig = JSON.stringify([cid, cfg.comingSoon, cfg.showCountdown, cfg.startAt, cfg.countdownLabel, cfg.badgeLeft, cfg.comingText, cfg.waitingCount]);
+    if (showStrip && (!existingStrip || existingStrip.dataset.sig !== sig)) {
+      if (existingStrip) existingStrip.remove();
+      const strip = document.createElement('div');
+      strip.id = 'v37-detail-hero-strip';
+      strip.dataset.sig = sig;
+      strip.className = 'v37-hero-strip';
+      const cdHtml = (cfg.showCountdown && cfg.startAt) ? `
+        <div class="v37-cd-bar" data-v37-full="${esc(cfg.startAt)}">
+          <div class="v37-cd-label">${esc(cfg.countdownLabel || 'ক্লাস শুরু হবে')}</div>
+          <div class="v37-cd-grid">
+            <div class="v37-cd-tile"><div class="v37-cd-num" data-u="d">00</div><div class="v37-cd-unit">DAYS</div></div>
+            <div class="v37-cd-tile"><div class="v37-cd-num" data-u="h">00</div><div class="v37-cd-unit">HOURS</div></div>
+            <div class="v37-cd-tile"><div class="v37-cd-num" data-u="m">00</div><div class="v37-cd-unit">MIN</div></div>
+            <div class="v37-cd-tile"><div class="v37-cd-num" data-u="s">00</div><div class="v37-cd-unit">SEC</div></div>
+          </div>
+        </div>` : '';
+
+      strip.innerHTML = `
+        <div class="v37-badges-row">
+          <span class="v37-pill-live"><span class="v37-dot"></span>${esc(cfg.badgeLeft || 'LIVE BATCH')}</span>
+          ${cfg.comingSoon ? `<span class="v37-pill-coming">${esc(cfg.comingText || 'Coming soon • আসিতেছে')}</span>` : ''}
+        </div>
+        <div style="font-size:22px;font-weight:800;line-height:1.25;margin-bottom:${cdHtml ? '12px' : '0'};">${esc(course.name)}</div>
+        ${cdHtml}
+      `;
+      const container = root.querySelector('.max-w-7xl, section > div') || root;
+      container.insertBefore(strip, container.firstChild);
+    }
+
+    // 4. Inject "Get notified first" card when Coming soon is checked
+    const existingNotify = document.getElementById('v37-detail-notify');
+    if (cfg.comingSoon && !existingNotify) {
+      const aside = root.querySelector('aside');
+      if (aside) {
+        const card = document.createElement('div');
+        card.id = 'v37-detail-notify';
+        card.className = 'v37-notify-card';
+        const waitN = Number(cfg.waitingCount || 0);
+        card.innerHTML = `
+          <div class="v37-notify-pill">● ${esc(cfg.comingText || 'Coming soon • আসিতেছে')}</div>
+          <div style="font-size:18px;font-weight:800;color:#0f172a;margin-bottom:4px;">Get notified first</div>
+          <div style="font-size:12px;color:#475569;margin-bottom:12px;">আপনার নাম ও ইমেইল/মোবাইল দিন — চালু হওয়ার সাথে সাথেই জানিয়ে দেব।</div>
+          <form onsubmit="window.v37SubmitNotify(event, '${esc(course.name)}')" style="display:flex;flex-direction:column;gap:8px;">
+            <input name="name" required placeholder="আপনার নাম" style="width:100%;padding:10px 12px;border-radius:11px;border:1.5px solid #cbd5e1;font-size:13px;box-sizing:border-box;" />
+            <input name="contact" required placeholder="ইমেইল বা মোবাইল / WhatsApp" style="width:100%;padding:10px 12px;border-radius:11px;border:1.5px solid #cbd5e1;font-size:13px;box-sizing:border-box;" />
+            <button type="submit" style="width:100%;padding:11px;border:0;border-radius:9999px;background:linear-gradient(135deg,#0b2545,#1d4ed8);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px -6px rgba(29,78,216,0.5);">🔔 Notify me</button>
+            <div class="v37-n-ok" style="display:none;color:#047857;font-size:12px;font-weight:700;text-align:center;">✓ ধন্যবাদ! চালু হলেই জানিয়ে দেব।</div>
+          </form>
+          ${waitN > 0 ? `<div style="margin-top:10px;font-size:11.5px;font-weight:700;color:#ea580c;">🔥 ${waitN} জন শিক্ষার্থী অপেক্ষা করছেন</div>` : ''}
+        `;
+        aside.insertBefore(card, aside.firstChild);
+      }
+    }
+  }
+
+  function tickV37() {
+    document.querySelectorAll('[data-v37-full]').forEach(bar => {
+      const p = partsFromIso(bar.getAttribute('data-v37-full'));
+      if (!p) return;
+      ['d','h','m','s'].forEach(u => {
+        const el = bar.querySelector('[data-u="' + u + '"]');
+        if (el) el.textContent = p[u];
+      });
+    });
+    document.querySelectorAll('[data-v37-mini]').forEach(bar => {
+      const p = partsFromIso(bar.getAttribute('data-v37-mini'));
+      if (!p) return;
+      ['d','h','m','s'].forEach(u => {
+        const el = bar.querySelector('[data-u="' + u + '"]');
+        if (el) el.textContent = p[u];
+      });
+    });
+  }
+
+  // Hydrate latest controls from /api/cms
+  try {
+    fetch('/api/cms?key=' + encodeURIComponent(CTRL_KEY))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.value && typeof d.value === 'object') {
+          localStorage.setItem(CTRL_KEY, JSON.stringify(d.value));
+        }
+      }).catch(() => {});
+  } catch (_) {}
+
+  setInterval(() => {
+    applyCourseListControls();
+    applyCourseDetailControls();
+  }, 650);
+  setInterval(tickV37, 1000);
+})();
+</script>
+<!-- EHA_V37_COURSE_CTRL_END -->
 </body>
 </html>
