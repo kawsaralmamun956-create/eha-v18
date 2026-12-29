@@ -6326,62 +6326,47 @@
 
 <!-- EHA_V20_SHOWCASE_START -->
 <style>
-  /* === V21: Seamless Right-to-Left Animated Category Marquee (Admin Speed Control) === */
-  @keyframes v21MarqueeRTL {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-  .v21-marquee-viewport {
-    overflow: hidden;
-    position: relative;
-    width: 100%;
-    padding: 10px 0 18px;
-    mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
-  }
-  .v21-marquee-track {
+  .v27-cat-scroller {
     display: flex;
     gap: 16px;
-    width: max-content;
-    animation: v21MarqueeRTL var(--v21-marquee-dur, 28s) linear infinite;
-    will-change: transform;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 10px 4px 18px;
+    cursor: grab;
+    -webkit-overflow-scrolling: touch;
   }
-  .v21-marquee-viewport:hover .v21-marquee-track,
-  .v21-marquee-track.paused {
-    animation-play-state: paused;
-  }
+  .v27-cat-scroller::-webkit-scrollbar { display: none; }
+  .v27-cat-scroller:active { cursor: grabbing; }
   .v20-cat-card {
-    border-radius: 26px;
-    border: 2px solid rgba(37, 99, 235, 0.14);
+    border-radius: 24px;
+    border: 1.5px solid rgba(11, 37, 69, 0.14);
     background: #ffffff;
-    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
-    transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease, border-color 0.28s ease;
+    box-shadow: 0 10px 24px rgba(11, 37, 69, 0.06);
+    transition: transform 0.26s cubic-bezier(.22,1,.36,1), box-shadow 0.26s ease, border-color 0.26s ease;
     cursor: pointer;
-    flex: 0 0 192px;
+    flex: 0 0 196px;
     overflow: hidden;
+    user-select: none;
   }
   .v20-cat-card:hover {
-    transform: translateY(-7px) scale(1.02);
-    border-color: #2563eb;
-    box-shadow: 0 18px 38px rgba(37, 99, 235, 0.2);
+    transform: translateY(-6px);
+    border-color: #1d4ed8;
+    box-shadow: 0 18px 36px rgba(29, 78, 216, 0.18);
   }
   .v20-cat-card.active-glow {
-    border-color: #f59e0b;
-    box-shadow: 0 12px 28px rgba(245, 158, 11, 0.22);
+    border-color: #d97706;
+    box-shadow: 0 12px 26px rgba(217, 119, 6, 0.16);
   }
   .v20-trust-pill {
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(37, 99, 235, 0.14);
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(11, 37, 69, 0.12);
+    box-shadow: 0 4px 14px rgba(11, 37, 69, 0.04);
     transition: transform 0.2s ease, border-color 0.2s ease;
   }
-  .v20-trust-pill:hover {
-    transform: translateY(-2px);
-    border-color: rgba(37, 99, 235, 0.35);
-  }
-
-  /* === V21: Rounded Sequential Animated Book Cards === */
+  .v20-trust-pill:hover { transform: translateY(-2px); border-color: rgba(29, 78, 216, 0.35); }
   @keyframes v21BookPopIn {
     0% { opacity: 0; transform: translateY(22px) scale(0.95); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -6396,21 +6381,12 @@
     border: 1.5px solid rgba(37, 99, 235, 0.14) !important;
     box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07) !important;
   }
-  .v21-books-grid > article:nth-child(1) { animation-delay: 0.04s !important; }
-  .v21-books-grid > article:nth-child(2) { animation-delay: 0.12s !important; }
-  .v21-books-grid > article:nth-child(3) { animation-delay: 0.20s !important; }
-  .v21-books-grid > article:nth-child(4) { animation-delay: 0.28s !important; }
-  .v21-books-grid > article:nth-child(5) { animation-delay: 0.36s !important; }
-  .v21-books-grid > article:nth-child(6) { animation-delay: 0.44s !important; }
-  .v21-books-grid > article:nth-child(7) { animation-delay: 0.52s !important; }
-  .v21-books-grid > article:nth-child(8) { animation-delay: 0.60s !important; }
   .v21-books-grid > article:hover,
   .eha-v11-store article:hover {
     transform: translateY(-7px) scale(1.015) !important;
     border-color: #2563eb !important;
     box-shadow: 0 20px 42px rgba(37, 99, 235, 0.18) !important;
   }
-  /* Round cover frame (16:9 YouTube style) cleanly inside the rounded book card */
   .v21-books-grid > article > div:first-child,
   .eha-v11-store article > div:first-child {
     aspect-ratio: 16 / 9 !important;
@@ -6421,34 +6397,19 @@
 <script>
 (function() {
   const CATS = [
-    { label: 'স্পোকেন ইংলিশ', sub: 'লাইভ ব্যাচ', count: '৩টি কোর্স →', route: 'courses', grad: 'linear-gradient(135deg,#ef4444,#f97316)', glow: true, icon: '🗣️' },
-    { label: 'বাচ্চাদের ইংরেজি', sub: 'কিডস ফনিক্স', count: 'সহজ গাইড →', route: 'books', grad: 'linear-gradient(135deg,#f59e0b,#eab308)', glow: true, icon: '🧒' },
-    { label: 'ইংলিশ রিডিং', sub: 'ফনিক্স ও বানান', count: 'কোর্স ও বই →', route: 'courses', grad: 'linear-gradient(135deg,#2563eb,#06b6d4)', glow: false, icon: '📖' },
-    { label: 'ওয়ান-টু-ওয়ান VIP', sub: 'পার্সোনাল কোচিং', count: 'প্রাইভেট ক্লাস →', route: 'coaching', grad: 'linear-gradient(135deg,#059669,#10b981)', glow: false, icon: '🎓' },
-    { label: 'বই ও স্টাডি গাইড', sub: 'সারা দেশে ডেলিভারি', count: 'বই দেখুন →', route: 'books', grad: 'linear-gradient(135deg,#7c3aed,#a855f7)', glow: false, icon: '📚' },
-    { label: 'পেইড পিডিএফ', sub: 'তাৎক্ষণিক ডাউনলোড', count: 'সব PDF →', route: 'pdf', grad: 'linear-gradient(135deg,#ec4899,#f43f5e)', glow: false, icon: '📄' }
+    { label: 'স্পোকেন ইংলিশ', sub: 'লাইভ ব্যাচ', count: 'কোর্স দেখুন →', route: 'courses', grad: 'linear-gradient(145deg,#0b2545 0%,#1d4ed8 100%)', glow: true, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>' },
+    { label: 'বাচ্চাদের ইংরেজি', sub: 'কিডস ফনিক্স', count: 'সহজ গাইড →', route: 'books', grad: 'linear-gradient(145deg,#1e3a8a 0%,#0284c7 100%)', glow: true, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+    { label: 'ইংলিশ রিডিং', sub: 'ফনিক্স ও বানান', count: 'কোর্স ও বই →', route: 'courses', grad: 'linear-gradient(145deg,#0f3460 0%,#2563eb 100%)', glow: false, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>' },
+    { label: 'ওয়ান-টু-ওয়ান VIP', sub: 'পার্সোনাল কোচিং', count: 'প্রাইভেট ক্লাস →', route: 'coaching', grad: 'linear-gradient(145deg,#0b2545 0%,#0f766e 100%)', glow: false, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' },
+    { label: 'বই ও স্টাডি গাইড', sub: 'সারা দেশে ডেলিভারি', count: 'বই দেখুন →', route: 'books', grad: 'linear-gradient(145deg,#172554 0%,#1e40af 100%)', glow: false, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+    { label: 'পেইড পিডিএফ', sub: 'তাৎক্ষণিক ডাউনলোড', count: 'সব PDF →', route: 'pdf', grad: 'linear-gradient(145deg,#0c4a6e 0%,#0369a1 100%)', glow: false, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>' }
   ];
 
-  function getMarqueeConfig() {
-    try {
-      const cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
-      const enabled = cfg.categoryMarqueeEnabled !== false;
-      const spd = Math.min(80, Math.max(6, Number(cfg.categoryMarqueeSpeed || 28)));
-      return { enabled, speed: spd };
-    } catch (_) {
-      return { enabled: true, speed: 28 };
-    }
-  }
-
-  window.v21ToggleMarqueePause = function() {
-    const track = document.getElementById('v21-cat-track');
-    const btn = document.getElementById('v21-pause-btn');
-    if (!track) return;
-    const isPaused = track.classList.toggle('paused');
-    if (btn) btn.textContent = isPaused ? '▶ চালু করুন' : '⏸ থামান';
-  };
+  let autoPaused = false;
+  let dragging = false;
 
   window.v20GoRoute = function(r) {
+    if (dragging) return;
     if (typeof window.navigate === 'function') { window.navigate(r); return; }
     if (window.state) {
       window.state.route = r;
@@ -6457,23 +6418,27 @@
     }
   };
 
-  function applyMarqueeSpeedLive() {
-    const track = document.getElementById('v21-cat-track');
-    if (!track) return;
-    const { enabled, speed } = getMarqueeConfig();
-    track.style.setProperty('--v21-marquee-dur', speed + 's');
-    track.style.animationName = enabled ? 'v21MarqueeRTL' : 'none';
-  }
+  window.v27ScrollCats = function(dir) {
+    const el = document.getElementById('v27-cat-scroller');
+    if (!el) return;
+    el.scrollBy({ left: dir * 240, behavior: 'smooth' });
+  };
+
+  window.v21ToggleMarqueePause = function() {
+    autoPaused = !autoPaused;
+    const btn = document.getElementById('v21-pause-btn');
+    if (btn) btn.textContent = autoPaused ? '▶ অটো চালু' : '⏸ থামান';
+  };
 
   function renderCardHTML(c) {
     return `
       <div onclick="window.v20GoRoute('${c.route}')" class="v20-cat-card ${c.glow ? 'active-glow' : ''} p-3 text-center">
         <div class="w-full h-28 rounded-2xl flex flex-col items-center justify-center text-white font-extrabold shadow-inner mb-3" style="background:${c.grad}">
-          <span class="text-3xl mb-1">${c.icon}</span>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur-sm">${c.sub}</span>
+          <div class="mb-2">${c.svg}</div>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full" style="background:rgba(255,255,255,0.18);color:#f8fafc;">${c.sub}</span>
         </div>
-        <div class="text-sm font-extrabold text-slate-900">${c.label}</div>
-        <div class="text-[11px] font-bold text-emerald-600 mt-1">${c.count}</div>
+        <div class="text-sm font-extrabold" style="color:#0b2545;">${c.label}</div>
+        <div class="text-[11px] font-bold mt-1" style="color:#1d4ed8;">${c.count}</div>
       </div>`;
   }
 
@@ -6483,60 +6448,83 @@
       if (old) old.remove();
       return;
     }
-    const existing = document.getElementById('v20-home-showcase');
-    if (existing) {
-      applyMarqueeSpeedLive();
-      return;
-    }
+    if (document.getElementById('v20-home-showcase')) return;
     const root = document.getElementById('view-root') || document.querySelector('main');
     if (!root) return;
     const firstSec = root.querySelector('section');
     if (!firstSec || !firstSec.parentElement) return;
 
-    const { enabled, speed } = getMarqueeConfig();
     const cardsHTML = CATS.map(renderCardHTML).join('');
-
     const sec = document.createElement('section');
     sec.id = 'v20-home-showcase';
     sec.className = 'max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-8 space-y-6';
     sec.innerHTML = `
-      <div class="relative rounded-3xl bg-white/88 backdrop-blur border border-blue-100 shadow-lg p-5 sm:p-6">
+      <div class="relative rounded-3xl bg-white/92 backdrop-blur border border-blue-100 shadow-lg p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <span class="text-xs font-bold text-blue-600 uppercase tracking-wide">ক্যাটাগরি</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">আপনি যা শিখতে চান তা বেছে নিন</h2>
+            <span class="text-xs font-extrabold uppercase tracking-wide" style="color:#1d4ed8;">একাডেমিক ক্যাটাগরি</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold" style="color:#0b2545;">আপনি যা শিখতে চান তা বেছে নিন</h2>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button id="v21-pause-btn" type="button" onclick="window.v21ToggleMarqueePause()" class="px-3.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 text-xs font-bold transition shadow-sm border border-blue-200">${enabled ? '⏸ থামান' : '▶ চালু করুন'}</button>
+            <button type="button" onclick="window.v27ScrollCats(-1)" class="w-9 h-9 rounded-full bg-blue-50 hover:bg-blue-700 hover:text-white text-blue-900 font-extrabold text-lg border border-blue-200 transition" aria-label="Left">‹</button>
+            <button type="button" onclick="window.v27ScrollCats(1)" class="w-9 h-9 rounded-full bg-blue-50 hover:bg-blue-700 hover:text-white text-blue-900 font-extrabold text-lg border border-blue-200 transition" aria-label="Right">›</button>
+            <button id="v21-pause-btn" type="button" onclick="window.v21ToggleMarqueePause()" class="px-3.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-700 hover:text-white text-blue-900 text-xs font-bold transition shadow-sm border border-blue-200">⏸ থামান</button>
           </div>
         </div>
-        <div class="v21-marquee-viewport">
-          <div id="v21-cat-track" class="v21-marquee-track" style="--v21-marquee-dur:${speed}s; animation-name:${enabled ? 'v21MarqueeRTL' : 'none'};">
-            ${cardsHTML}
-            ${cardsHTML}
-          </div>
+        <div id="v27-cat-scroller" class="v27-cat-scroller">
+          ${cardsHTML}
+          ${cardsHTML}
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-2 pt-4 border-t border-slate-100">
           ${[
-            ['✅', '১০০% অরিজিনাল', 'সরাসরি একাডেমি থেকে'],
-            ['🚚', 'সারাদেশে ডেলিভারি', 'হোম ডেলিভারি সুবিধা'],
-            ['💵', 'ক্যাশ অন ডেলিভারি', 'হাতে পেয়ে মূল্য দিন'],
-            ['🎧', '২৪/৭ সহায়তা', 'WhatsApp-এ সাহায্য'],
-            ['🎁', 'কম্বো অফার', 'একসাথে বিশেষ ছাড়']
+            ['✓', '১০০% অরিজিনাল', 'সরাসরি একাডেমি থেকে'],
+            ['▣', 'সারাদেশে ডেলিভারি', 'হোম ডেলিভারি সুবিধা'],
+            ['৳', 'ক্যাশ অন ডেলিভারি', 'হাতে পেয়ে মূল্য দিন'],
+            ['☎', '২৪/৭ সহায়তা', 'WhatsApp-এ সাহায্য'],
+            ['★', 'কম্বো অফার', 'একসাথে বিশেষ ছাড়']
           ].map(t => `
             <div class="v20-trust-pill px-3 py-2.5 flex items-center gap-2.5">
-              <span class="text-lg shrink-0">${t[0]}</span>
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0" style="background:#eff6ff;color:#0b2545;">${t[0]}</span>
               <div>
-                <div class="text-xs font-bold text-slate-900">${t[1]}</div>
+                <div class="text-xs font-bold" style="color:#0b2545;">${t[1]}</div>
                 <div class="text-[10px] text-slate-500">${t[2]}</div>
               </div>
             </div>`).join('')}
         </div>
       </div>`;
     firstSec.parentElement.insertBefore(sec, firstSec.nextSibling);
+
+    // Enable smooth mouse drag + wheel + touch swipe
+    const scroller = document.getElementById('v27-cat-scroller');
+    if (scroller) {
+      let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+      scroller.addEventListener('mousedown', (e) => {
+        isDown = true; moved = false;
+        startX = e.pageX - scroller.offsetLeft;
+        scrollLeft = scroller.scrollLeft;
+      });
+      window.addEventListener('mouseup', () => {
+        if (isDown) { isDown = false; setTimeout(() => { dragging = false; }, 60); }
+      });
+      scroller.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        const x = e.pageX - scroller.offsetLeft;
+        const walk = x - startX;
+        if (Math.abs(walk) > 6) { moved = true; dragging = true; }
+        if (moved) { e.preventDefault(); scroller.scrollLeft = scrollLeft - walk * 1.3; }
+      });
+      scroller.addEventListener('mouseenter', () => { scroller.dataset.hover = '1'; });
+      scroller.addEventListener('mouseleave', () => { scroller.dataset.hover = '0'; });
+
+      // Gentle auto-scroll that yields immediately to user hover/drag
+      setInterval(() => {
+        if (autoPaused || scroller.dataset.hover === '1' || isDown) return;
+        scroller.scrollLeft += 1.2;
+        if (scroller.scrollLeft >= scroller.scrollWidth / 2) scroller.scrollLeft = 0;
+      }, 28);
+    }
   }
 
-  // Safely check route & live marquee speed without touching any video/iframe!
   setInterval(injectHomepageShowcase, 700);
 })();
 </script>
@@ -7192,54 +7180,87 @@
 <!-- EHA_V23_STUDENT_HUB_END -->
 <!-- EHA_V26_VID_REVIEWS_START -->
 <style>
-  .v26-vr-card {
-    border-radius: 24px;
-    overflow: hidden;
+  .v27-vr-stage {
     position: relative;
-    transition: all 0.48s cubic-bezier(.22,1,.36,1);
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px 0 24px;
+    user-select: none;
+  }
+  .v27-vr-cards-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    min-height: 410px;
+    perspective: 1100px;
+  }
+  .v27-vr-card {
+    position: relative;
+    border-radius: 26px;
+    overflow: hidden;
     cursor: pointer;
-    background: #0f172a;
-    border: 2px solid rgba(37, 99, 235, 0.16);
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+    flex-shrink: 0;
+    background: linear-gradient(160deg, #0b2545 0%, #1d4ed8 100%);
+    border: 2px solid rgba(37, 99, 235, 0.28);
+    box-shadow: 0 16px 36px rgba(11, 37, 69, 0.22);
+    transition: transform 0.55s cubic-bezier(.22,1,.36,1), opacity 0.45s ease, box-shadow 0.45s ease, border-color 0.45s ease;
+    aspect-ratio: 9 / 16;
   }
-  .v26-vr-card.side {
-    transform: scale(0.88);
+  .v27-vr-card.side {
+    width: 205px;
     opacity: 0.78;
-    filter: saturate(0.92);
+    transform: scale(0.88) rotateY(8deg);
   }
-  .v26-vr-card.side:hover {
+  .v27-vr-card.side-right {
+    transform: scale(0.88) rotateY(-8deg);
+  }
+  .v27-vr-card.side:hover {
     opacity: 0.96;
-    transform: scale(0.93);
+    transform: scale(0.93) rotateY(0deg);
   }
-  .v26-vr-card.center {
-    transform: scale(1.03);
+  .v27-vr-card.center {
+    width: 252px;
     opacity: 1;
+    transform: scale(1.04) translateY(-4px);
     border-color: #2563eb;
-    box-shadow: 0 22px 50px rgba(37, 99, 235, 0.32), 0 0 0 3px rgba(59, 130, 246, 0.2);
-    z-index: 5;
+    box-shadow: 0 26px 56px rgba(37, 99, 235, 0.34), 0 0 0 3px rgba(59, 130, 246, 0.24);
+    z-index: 10;
   }
-  @keyframes v26PlayPulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
-    50% { transform: scale(1.08); box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
+  @media (max-width: 640px) {
+    .v27-vr-card.side { display: none; }
+    .v27-vr-card.center { width: 250px; }
+    .v27-vr-cards-row { min-height: 440px; }
   }
-  .v26-play-btn {
-    animation: v26PlayPulse 2s ease-in-out infinite;
+  @keyframes v27PlayPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.65); }
+    50% { transform: scale(1.09); box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); }
   }
-  .v26-arrow {
-    width: 44px; height: 44px;
+  .v27-play-btn {
+    animation: v27PlayPulse 2s ease-in-out infinite;
+  }
+  .v27-arrow {
+    width: 46px; height: 46px;
     border-radius: 9999px;
     background: #ffffff;
-    border: 1.5px solid rgba(37, 99, 235, 0.24);
-    color: #1d4ed8;
-    font-size: 24px;
+    border: 1.5px solid rgba(37, 99, 235, 0.28);
+    color: #0b2545;
+    font-size: 26px;
     font-weight: 800;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 10px 24px rgba(11, 37, 69, 0.14);
     transition: all 0.2s ease;
     cursor: pointer;
     flex-shrink: 0;
+    z-index: 20;
   }
-  .v26-arrow:hover {
+  .v27-arrow:hover {
     background: #2563eb;
     color: #ffffff;
     transform: scale(1.08);
@@ -7253,32 +7274,25 @@
   function toEmbedUrl(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
-    // Raw iframe src extract
     const srcM = s.match(/src=["']([^"']+)["']/i);
     const u = srcM ? srcM[1] : s;
-    // YouTube
     const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
     if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
-    // Vidlify
     const vl = u.match(/vidlify\.to\/(?:v|e|embed)\/([A-Za-z0-9_-]{6,})/i);
     if (vl) return 'https://vidlify.to/e/' + vl[1];
     if (/^[A-Za-z0-9_-]{8,14}$/.test(u)) return 'https://vidlify.to/e/' + u;
-    // Vimeo
     const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
     if (vm) return 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1';
-    // Wistia
     const ws = u.match(/wistia\.(?:com|net)\/(?:medias|embed\/iframe)\/([A-Za-z0-9]+)/i);
     if (ws) return 'https://fast.wistia.net/embed/iframe/' + ws[1] + '?autoPlay=true';
-    // Loom
     const lm = u.match(/loom\.com\/(?:share|embed)\/([A-Za-z0-9]+)/i);
     if (lm) return 'https://www.loom.com/embed/' + lm[1] + '?autoplay=1';
-    // Google Drive
     const gd = u.match(/drive\.google\.com\/file\/d\/([^\/]+)/i);
     if (gd) return 'https://drive.google.com/file/d/' + gd[1] + '/preview';
     return u;
   }
 
-  function getVRData() {
+  function getVR() {
     try {
       const p = JSON.parse(localStorage.getItem(VR_KEY) || 'null');
       if (p && Array.isArray(p.items) && p.items.length) return p;
@@ -7294,145 +7308,226 @@
     };
   }
 
-  window._v26Idx = 1;
-  window._v26Playing = false;
-  window._v26Hover = false;
+  let curIdx = 0;
+  let hovered = false;
+  let lastSig = '';
+  let timerId = null;
 
-  window.v26PlayVideo = function(idx) {
-    const data = getVRData();
-    const item = data.items[idx];
-    if (!item || !item.videoUrl) return;
-    window._v26Playing = true;
-    const emb = toEmbedUrl(item.videoUrl);
-    const isMp4 = /\.(mp4|webm|ogg)(\?|$)/i.test(emb);
-    let ov = document.getElementById('v26-video-modal');
-    if (!ov) {
-      ov = document.createElement('div');
-      ov.id = 'v26-video-modal';
-      ov.className = 'fixed inset-0 z-[999999] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4';
-      document.body.appendChild(ov);
-    }
-    ov.innerHTML = `
-      <div class="relative w-full max-w-3xl bg-slate-900 rounded-3xl overflow-hidden border border-blue-500/40 shadow-2xl">
-        <div class="flex items-center justify-between px-5 py-3 bg-slate-900 border-b border-white/10">
-          <div class="text-white font-bold text-sm sm:text-base">${esc(item.name || 'শিক্ষার্থীর ভিডিও অভিজ্ঞতা')}</div>
-          <button type="button" onclick="window.v26CloseVideo()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-600 text-white font-bold text-lg transition">×</button>
+  window.v27VRStep = function(delta) {
+    const d = getVR();
+    if (!d.items.length) return;
+    curIdx = (curIdx + delta + d.items.length) % d.items.length;
+    renderVRCarousel(true);
+  };
+
+  window.v27VRGo = function(idx) {
+    curIdx = idx;
+    renderVRCarousel(true);
+  };
+
+  window.v27VRPlay = function(rawUrl, title) {
+    const embed = toEmbedUrl(rawUrl);
+    if (!embed) return;
+    let modal = document.getElementById('v27-vr-modal');
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'v27-vr-modal';
+    modal.className = 'fixed inset-0 z-[99999] flex items-center justify-center p-4';
+    modal.style.background = 'rgba(11,37,69,0.88)';
+    modal.style.backdropFilter = 'blur(8px)';
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    modal.innerHTML = `
+      <div class="relative w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border-2 border-blue-400 bg-black">
+        <div class="flex items-center justify-between px-4 py-2.5" style="background:#0b2545;">
+          <div class="text-sm font-extrabold" style="color:#ffffff;">${esc(title || 'শিক্ষার্থীর ভিডিও অভিজ্ঞতা')}</div>
+          <button type="button" onclick="document.getElementById('v27-vr-modal').remove()" class="w-8 h-8 rounded-full font-bold text-sm" style="background:rgba(255,255,255,0.18);color:#ffffff;">✕</button>
         </div>
-        <div class="aspect-video w-full bg-black">
-          ${isMp4
-            ? `<video src="${esc(emb)}" controls autoplay class="w-full h-full object-contain"></video>`
-            : `<iframe src="${esc(emb)}" class="w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`}
+        <div class="w-full bg-black" style="aspect-ratio:9/16;">
+          ${embed.endsWith('.mp4')
+            ? `<video src="${esc(embed)}" controls autoplay playsinline class="w-full h-full object-contain"></video>`
+            : `<iframe src="${esc(embed)}" class="w-full h-full border-0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}
         </div>
       </div>`;
+    document.body.appendChild(modal);
   };
 
-  window.v26CloseVideo = function() {
-    window._v26Playing = false;
-    const ov = document.getElementById('v26-video-modal');
-    if (ov) ov.remove();
-  };
-
-  window.v26Step = function(dir) {
-    const data = getVRData();
-    const n = data.items.length;
-    if (n <= 1) return;
-    window._v26Idx = (window._v26Idx + dir + n) % n;
-    window.v26RenderCarousel();
-  };
-
-  function cardHTML(item, realIdx, isCenter) {
-    const bg = item.thumb
-      ? `<img src="${esc(item.thumb)}" alt="${esc(item.name)}" class="w-full h-full object-cover" />`
-      : `<div class="w-full h-full flex flex-col justify-between p-5 text-white" style="background:linear-gradient(155deg,#0f172a 0%,#1e3a8a 52%,#0284c7 100%);">
-           <div class="flex items-center justify-between">
-             <span class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold">English Hujur</span>
-             <span class="px-2.5 py-1 rounded-full bg-black/50 text-[11px] font-bold">⏱ ${esc(item.duration || '2:00')}</span>
-           </div>
-           <div class="my-auto text-center py-6">
-             <div class="text-xs font-bold text-amber-300 mb-2">${esc(item.subtitle || 'শিক্ষার্থীর অভিজ্ঞতা')}</div>
-             <div class="text-xl sm:text-2xl font-extrabold leading-snug drop-shadow">${esc(item.name || 'স্টুডেন্ট রিভিউ')}</div>
-           </div>
-           <div class="text-center text-[11px] text-blue-100 font-semibold">ক্লিক করে ভিডিওটি দেখুন</div>
-         </div>`;
+  function cardMarkup(it, role, idx) {
+    const isCenter = role === 'center';
+    const cls = role === 'right' ? 'side side-right' : role === 'left' ? 'side' : 'center';
+    const clickAttr = isCenter
+      ? `onclick="window.v27VRPlay('${esc(it.videoUrl)}','${esc(it.name)}')"`
+      : `onclick="window.v27VRGo(${idx})"`;
     return `
-      <div onclick="${isCenter ? `window.v26PlayVideo(${realIdx})` : `window._v26Idx=${realIdx};window.v26RenderCarousel();`}"
-           class="v26-vr-card ${isCenter ? 'center' : 'side'} w-[250px] sm:w-[295px] h-[390px] sm:h-[430px] shrink-0">
-        ${bg}
-        ${item.thumb ? `<div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur text-white text-[11px] font-bold">⏱ ${esc(item.duration || '2:00')}</div>` : ''}
-        <div class="absolute inset-0 flex items-center justify-center bg-black/15 hover:bg-black/25 transition">
-          <div class="w-16 h-16 rounded-full bg-blue-600/95 text-white flex items-center justify-center text-2xl shadow-2xl ${isCenter ? 'v26-play-btn' : ''}">▶</div>
+      <div ${clickAttr} class="v27-vr-card ${cls}">
+        ${it.thumb ? `<img src="${esc(it.thumb)}" alt="${esc(it.name)}" class="w-full h-full object-cover" />` : ''}
+        <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(11,37,69,0.28) 0%, rgba(11,37,69,0.10) 40%, rgba(11,37,69,0.92) 100%);"></div>
+        <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold" style="background:rgba(11,37,69,0.78);color:#ffffff;backdrop-filter:blur(6px);">English Hujur</div>
+        <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold" style="background:rgba(11,37,69,0.78);color:#fbbf24;backdrop-filter:blur(6px);">⏱ ${esc(it.duration||'2:00')}</div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="w-16 h-16 rounded-full flex items-center justify-center shadow-2xl ${isCenter?'v27-play-btn':''}" style="background:rgba(37,99,235,0.95);border:3px solid rgba(255,255,255,0.85);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><path d="M8 5v14l11-7z"/></svg>
+          </div>
         </div>
-        ${item.thumb ? `
-          <div class="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent text-white">
-            <div class="text-sm font-extrabold">${esc(item.name || '')}</div>
-            <div class="text-[11px] text-blue-200">${esc(item.subtitle || '')}</div>
-          </div>` : ''}
+        <div class="absolute bottom-0 left-0 right-0 p-4 text-left">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:#fbbf24;">শিক্ষার্থীর অভিজ্ঞতা</div>
+          <div class="text-base font-extrabold leading-snug mt-0.5" style="color:#ffffff !important;text-shadow:0 2px 8px rgba(0,0,0,0.65);">${esc(it.name)}</div>
+          ${it.subtitle ? `<div class="text-xs mt-1" style="color:#e2e8f0 !important;text-shadow:0 1px 4px rgba(0,0,0,0.6);">${esc(it.subtitle)}</div>` : ''}
+          <div class="inline-flex items-center gap-1 mt-2 text-[11px] font-bold px-2.5 py-1 rounded-full" style="background:rgba(37,99,235,0.85);color:#ffffff !important;">▶ ক্লিক করে ভিডিওটি দেখুন</div>
+        </div>
       </div>`;
   }
 
-  window.v26RenderCarousel = function() {
-    const track = document.getElementById('v26-vr-track');
-    const dots = document.getElementById('v26-vr-dots');
-    if (!track) return;
-    const data = getVRData();
-    const items = data.items;
-    const n = items.length;
-    if (n === 0) return;
-    const c = ((window._v26Idx % n) + n) % n;
-    const l = (c - 1 + n) % n;
-    const r = (c + 1) % n;
-    if (n === 1) {
-      track.innerHTML = cardHTML(items[c], c, true);
-    } else if (n === 2) {
-      track.innerHTML = cardHTML(items[l], l, false) + cardHTML(items[c], c, true);
-    } else {
-      track.innerHTML = cardHTML(items[l], l, false) + cardHTML(items[c], c, true) + cardHTML(items[r], r, false);
-    }
-    if (dots) {
-      dots.innerHTML = items.map((_, i) =>
-        `<button type="button" onclick="window._v26Idx=${i};window.v26RenderCarousel();" class="h-2.5 rounded-full transition-all ${i===c?'w-7 bg-blue-600':'w-2.5 bg-blue-200 hover:bg-blue-400'}"></button>`
-      ).join('');
-    }
-  };
+  function findReviewSection() {
+    const h2s = Array.from(document.querySelectorAll('h2, h3'));
+    const h = h2s.find(el => (el.textContent || '').includes('শিক্ষার্থীদের অভিজ্ঞতা') || (el.textContent || '').includes('শিক্ষার্থীদের সাফল্য ও অভিজ্ঞতা'));
+    if (!h) return null;
+    return h.closest('section') || h.parentElement;
+  }
 
-  function replaceTestimonialsSection() {
+  function renderVRCarousel(force) {
     if (!window.state || window.state.route !== 'home') return;
-    if (document.getElementById('v26-vr-section')) return;
-    const h2s = Array.from(document.querySelectorAll('h2')).filter(h => (h.textContent || '').includes('শিক্ষার্থীদের অভিজ্ঞতা'));
-    if (!h2s.length) return;
-    const sec = h2s[0].closest('section');
+    const sec = findReviewSection();
     if (!sec) return;
+    const d = getVR();
+    const items = d.items || [];
+    if (!items.length) return;
+    if (curIdx >= items.length) curIdx = 0;
 
-    sec.id = 'v26-vr-section';
+    const sig = JSON.stringify(items.map(i => [i.id, i.name, i.subtitle, i.duration, i.videoUrl, !!i.thumb])) + '|' + curIdx;
+    if (!force && sec.dataset.v27VrSig === sig) return;
+    sec.dataset.v27VrSig = sig;
+
+    const n = items.length;
+    let cardsHtml = '';
+    if (n === 1) {
+      cardsHtml = cardMarkup(items[0], 'center', 0);
+    } else if (n === 2) {
+      const other = (curIdx + 1) % 2;
+      cardsHtml = cardMarkup(items[curIdx], 'center', curIdx) + cardMarkup(items[other], 'right', other);
+    } else {
+      const prev = (curIdx - 1 + n) % n;
+      const next = (curIdx + 1) % n;
+      cardsHtml = cardMarkup(items[prev], 'left', prev) + cardMarkup(items[curIdx], 'center', curIdx) + cardMarkup(items[next], 'right', next);
+    }
+
     sec.innerHTML = `
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-        <div class="text-center max-w-2xl mx-auto mb-8">
-          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-2">
-            🎬 ভিডিও রিভিউ
-          </span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">শিক্ষার্থীদের সাফল্য ও অভিজ্ঞতা</h2>
-          <p class="mt-2 text-sm sm:text-base text-slate-600">আমাদের শিক্ষার্থীদের মুখ থেকেই শুনুন ইংরেজি শেখার অভিজ্ঞতা, আত্মবিশ্বাসের পরিবর্তন এবং শেখার যাত্রার গল্প।</p>
+      <div class="max-w-6xl mx-auto px-4 py-8 text-center">
+        <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold">🎬 ভিডিও রিভিউ (Reels / Shorts)</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-3" style="color:#0b2545;">শিক্ষার্থীদের সাফল্য ও অভিজ্ঞতা</h2>
+        <p class="text-sm text-slate-600 mt-1.5 max-w-2xl mx-auto">আমাদের শিক্ষার্থীদের মুখ থেকেই শুনুন ইংরেজি শেখার অভিজ্ঞতা, আত্মবিশ্বাসের পরিবর্তন এবং শেখার যাত্রার গল্প।</p>
+        <div class="v27-vr-stage" id="v27-vr-stage-wrap">
+          <button type="button" class="v27-arrow" onclick="window.v27VRStep(-1)" aria-label="Previous">‹</button>
+          <div class="v27-vr-cards-row">${cardsHtml}</div>
+          <button type="button" class="v27-arrow" onclick="window.v27VRStep(1)" aria-label="Next">›</button>
         </div>
-        <div class="relative flex items-center justify-center gap-3 sm:gap-5"
-             onmouseenter="window._v26Hover=true" onmouseleave="window._v26Hover=false">
-          <button type="button" onclick="window.v26Step(-1)" class="v26-arrow" aria-label="Previous">‹</button>
-          <div id="v26-vr-track" class="flex items-center justify-center gap-3 sm:gap-5 overflow-hidden py-6 px-2"></div>
-          <button type="button" onclick="window.v26Step(1)" class="v26-arrow" aria-label="Next">›</button>
+        <div class="flex items-center justify-center gap-2 mt-1">
+          ${items.map((_, i) => `<button type="button" onclick="window.v27VRGo(${i})" class="h-2.5 rounded-full transition-all" style="width:${i===curIdx?'28px':'10px'};background:${i===curIdx?'#2563eb':'#bfdbfe'};border:none;cursor:pointer;"></button>`).join('')}
         </div>
-        <div id="v26-vr-dots" class="flex items-center justify-center gap-2 mt-2"></div>
       </div>`;
-    window.v26RenderCarousel();
+
+    const st = document.getElementById('v27-vr-stage-wrap');
+    if (st) {
+      st.onmouseenter = () => { hovered = true; };
+      st.onmouseleave = () => { hovered = false; };
+      let startX = null;
+      st.ontouchstart = (e) => { startX = e.touches[0].clientX; hovered = true; };
+      st.ontouchend = (e) => {
+        if (startX !== null) {
+          const dx = e.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) > 40) window.v27VRStep(dx < 0 ? 1 : -1);
+        }
+        startX = null;
+        hovered = false;
+      };
+    }
+
+    // Reset auto-rotate timer
+    if (timerId) clearInterval(timerId);
+    if (d.autoRotate && n > 1) {
+      const ms = Math.max(2500, Math.min(15000, Number(d.intervalSec || 4.5) * 1000));
+      timerId = setInterval(() => {
+        if (!hovered && !document.getElementById('v27-vr-modal') && window.state?.route === 'home') {
+          window.v27VRStep(1);
+        }
+      }, ms);
+    }
   }
 
-  setInterval(replaceTestimonialsSection, 600);
-  setInterval(() => {
-    const data = getVRData();
-    if (!data.autoRotate || window._v26Playing || window._v26Hover) return;
-    if (!document.getElementById('v26-vr-track')) return;
-    window.v26Step(1);
-  }, 4500);
+  setInterval(() => renderVRCarousel(false), 750);
 })();
 </script>
 <!-- EHA_V26_VID_REVIEWS_END -->
+
+<!-- EHA_V27_SITE_COURSE_EXTRAS_START -->
+<script>
+(function() {
+  const EXTRA_KEY = 'eha_course_extras';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  function getExtras() {
+    try { return JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+
+  window.v27ShowLiveEnrollModal = function(title, waUrl, platform) {
+    let ov = document.getElementById('v27-wa-enroll-modal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'v27-wa-enroll-modal';
+    ov.className = 'fixed inset-0 z-[99999] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4';
+    ov.innerHTML = `
+      <div class="bg-white rounded-3xl border-2 border-emerald-400 shadow-2xl max-w-md w-full p-6 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 flex items-center justify-center text-3xl">🎉</div>
+        <h3 class="text-xl font-extrabold text-slate-900">ভর্তি সফল হয়েছে!</h3>
+        <p class="text-sm text-slate-600"><strong>${esc(title)}</strong> কোর্সে স্বাগতম! ক্লাস হবে <strong>${esc(platform||'Zoom Live')}</strong>-এ।</p>
+        ${waUrl ? `<a href="${esc(waUrl)}" target="_blank" rel="noopener" class="block w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">🔒 সিক্রেট হোয়াটসঅ্যাপ গ্রুপে জয়েন করুন →</a>` : ''}
+        <button type="button" onclick="document.getElementById('v27-wa-enroll-modal').remove()" class="px-5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">বন্ধ করুন</button>
+      </div>`;
+    document.body.appendChild(ov);
+  };
+
+  function injectCourseDetailExtras() {
+    if (!window.state || !String(window.state.route || '').includes('course')) return;
+    if (document.getElementById('v27-cd-extras')) return;
+    const allEx = getExtras();
+    const slug = String(window.state.selectedSlug || window.state.slug || '').toLowerCase();
+    let matchKey = Object.keys(allEx).find(k => k && slug && (slug.includes(k) || k.includes(slug)));
+    if (!matchKey && Object.keys(allEx).length === 1) matchKey = Object.keys(allEx)[0];
+    if (!matchKey) return;
+    const ex = allEx[matchKey];
+    if (!ex || (!ex.includedExtra && !ex.notIncluded && !(ex.feedbacks && ex.feedbacks.length) && !ex.secretWhatsappUrl)) return;
+
+    const host = document.querySelector('#view-root main, #view-root section, main') || document.getElementById('view-root');
+    if (!host) return;
+    const fbs = Array.isArray(ex.feedbacks) ? ex.feedbacks : [];
+    const inc = String(ex.includedExtra||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const notInc = String(ex.notIncluded||'').split('\n').map(s=>s.trim()).filter(Boolean);
+
+    const card = document.createElement('div');
+    card.id = 'v27-cd-extras';
+    card.className = 'max-w-5xl mx-auto px-4 my-6 space-y-4';
+    card.innerHTML = `
+      ${(inc.length || notInc.length) ? `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${inc.length ? `<div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm"><h4 class="text-sm font-extrabold text-emerald-800 mb-2">✅ এই কোর্স থেকে যা যা শিখবেন</h4><ul class="space-y-1.5 text-sm text-slate-700">${inc.map(i=>`<li>• ${esc(i)}</li>`).join('')}</ul></div>` : ''}
+          ${notInc.length ? `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><h4 class="text-sm font-extrabold text-slate-800 mb-2">ℹ️ যা যা শেখানো হবে না / প্রয়োজন নেই</h4><ul class="space-y-1.5 text-sm text-slate-600">${notInc.map(i=>`<li>• ${esc(i)}</li>`).join('')}</ul></div>` : ''}
+        </div>` : ''}
+      ${fbs.length ? `
+        <div class="bg-white rounded-2xl border border-blue-200 p-5 shadow-sm space-y-3">
+          <h4 class="text-base font-extrabold text-slate-900">💬 এই কোর্সের শিক্ষার্থীদের ফিডব্যাক</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${fbs.map(fb => `
+              <div class="rounded-xl border border-blue-100 bg-slate-50 p-3 text-xs space-y-1.5">
+                <div class="font-extrabold text-blue-900">${esc(fb.name)}</div>
+                ${fb.type==='image' ? `<img src="${esc(fb.content)}" class="w-full rounded-lg border object-cover" />` : fb.type==='video' ? `<a href="${esc(fb.content)}" target="_blank" class="inline-block px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold">▶ ভিডিও ফিডব্যাক দেখুন</a>` : `<p class="text-slate-700">${esc(fb.content)}</p>`}
+              </div>`).join('')}
+          </div>
+        </div>` : ''}
+    `;
+    host.appendChild(card);
+  }
+
+  setInterval(injectCourseDetailExtras, 800);
+})();
+</script>
+<!-- EHA_V27_SITE_COURSE_EXTRAS_END -->
 </body>
 </html>

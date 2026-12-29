@@ -8317,19 +8317,57 @@
     else localStorage.setItem(VR_KEY, JSON.stringify(d));
   }
 
-  window._v26TmpThumb = '';
-  window.v26HandleVRThumb = async function(input) {
+  function compressReelsImage(file) {
+    return new Promise((resolve) => {
+      if (typeof window.v12CompressImageFile === 'function') {
+        Promise.resolve(window.v12CompressImageFile(file, 720, 1280, 0.82)).then(resolve).catch(() => resolve(''));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 720, maxH = 1280;
+          let w = img.width, h = img.height;
+          const ratio = Math.min(maxW / w, maxH / h, 1);
+          w = Math.round(w * ratio); h = Math.round(h * ratio);
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(reader.result);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window._v27VRThumbAdd = '';
+  window._v27VRThumbEdit = '';
+  window._v27VREditId = null;
+
+  window.v27HandleVRThumbAdd = async function(input) {
     const file = input?.files?.[0];
     if (!file) return;
-    const url = typeof window.v12CompressImageFile === 'function'
-      ? await window.v12CompressImageFile(file, 640, 960, 0.8)
-      : await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
-    window._v26TmpThumb = url;
-    const p = document.getElementById('v26-vr-thumb-prev');
-    if (p) p.innerHTML = `<img src="${url}" class="h-24 w-16 object-cover rounded-xl border" />`;
+    const url = await compressReelsImage(file);
+    if (!url) return;
+    window._v27VRThumbAdd = url;
+    const p = document.getElementById('v27-vr-thumb-prev');
+    if (p) p.innerHTML = `<div class="flex items-center gap-3"><img src="${url}" class="w-16 rounded-xl border border-blue-200 shadow object-cover" style="aspect-ratio:9/16;" /><div class="text-xs font-bold text-emerald-700">✓ রিলস/শর্টস থাম্বনেইল প্রস্তুত (9:16)</div></div>`;
   };
 
-  window.v26AddVR = function(e) {
+  window.v27HandleVRThumbEdit = async function(input) {
+    const file = input?.files?.[0];
+    if (!file) return;
+    const url = await compressReelsImage(file);
+    if (!url) return;
+    window._v27VRThumbEdit = url;
+    const p = document.getElementById('v27-edit-thumb-prev');
+    if (p) p.innerHTML = `<img src="${url}" class="w-20 rounded-xl border border-blue-200 shadow object-cover" style="aspect-ratio:9/16;" />`;
+  };
+
+  window.v27AddVR = function(e) {
     e.preventDefault();
     const f = new FormData(e.target);
     const d = getVR();
@@ -8339,18 +8377,54 @@
       subtitle: String(f.get('subtitle') || '').trim(),
       duration: String(f.get('duration') || '2:00').trim(),
       videoUrl: String(f.get('videoUrl') || '').trim(),
-      thumb: window._v26TmpThumb || String(f.get('thumbUrl') || '').trim()
+      thumb: window._v27VRThumbAdd || String(f.get('thumbUrl') || '').trim()
     });
-    window._v26TmpThumb = '';
+    window._v27VRThumbAdd = '';
     saveVR(d);
-    if (typeof window.showToast === 'function') window.showToast('✓ নতুন ভিডিও রিভিউ হোমপেজে যোগ হয়েছে!', 'success');
+    if (typeof window.showToast === 'function') window.showToast('✓ নতুন রিলস ভিডিও রিভিউ যোগ হয়েছে!', 'success');
     window.v26OpenVRManager();
   };
 
-  window.v26DelVR = function(id) {
+  window.v27OpenEditVR = function(id) {
+    const d = getVR();
+    const it = d.items.find(x => x.id === id);
+    if (!it) return;
+    window._v27VREditId = id;
+    window._v27VRThumbEdit = '';
+    window.v26OpenVRManager();
+  };
+
+  window.v27SaveEditVR = function(e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const id = window._v27VREditId;
+    const d = getVR();
+    const idx = d.items.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const old = d.items[idx];
+    const clearThumb = !!f.get('clearThumb');
+    d.items[idx] = {
+      ...old,
+      name: String(f.get('name') || '').trim(),
+      subtitle: String(f.get('subtitle') || '').trim(),
+      duration: String(f.get('duration') || old.duration || '2:00').trim(),
+      videoUrl: String(f.get('videoUrl') || '').trim(),
+      thumb: clearThumb ? '' : (window._v27VRThumbEdit || String(f.get('thumbUrl') || '').trim() || old.thumb || '')
+    };
+    window._v27VREditId = null;
+    window._v27VRThumbEdit = '';
+    saveVR(d);
+    if (typeof window.showToast === 'function') window.showToast('✓ ভিডিও রিভিউ আপডেট হয়েছে!', 'success');
+    window.v26OpenVRManager();
+  };
+
+  window.v27DelVR = function(id) {
+    if (!confirm('এই ভিডিও রিভিউটি স্থায়ীভাবে মুছে ফেলতে চান?')) return;
     const d = getVR();
     d.items = d.items.filter(x => x.id !== id);
+    if (window._v27VREditId === id) window._v27VREditId = null;
     saveVR(d);
+    if (typeof window.showToast === 'function') window.showToast('ভিডিও রিভিউ মুছে ফেলা হয়েছে।', 'info');
     window.v26OpenVRManager();
   };
 
@@ -8361,8 +8435,15 @@
     window.v26OpenVRManager();
   };
 
+  window.v27UpdateVRInterval = function(val) {
+    const d = getVR();
+    d.intervalSec = Math.max(2, Math.min(15, Number(val) || 4.5));
+    saveVR(d);
+  };
+
   window.v26OpenVRManager = function() {
     const d = getVR();
+    const editingItem = window._v27VREditId ? d.items.find(x => x.id === window._v27VREditId) : null;
     let ov = document.getElementById('v26-vr-mgr-ov');
     if (!ov) {
       ov = document.createElement('div');
@@ -8371,45 +8452,89 @@
       document.body.appendChild(ov);
     }
     ov.innerHTML = `
-      <div class="max-w-5xl mx-auto space-y-5">
+      <div class="max-w-6xl mx-auto space-y-5">
         <div class="bg-white rounded-3xl border border-blue-200 shadow p-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-bold text-blue-600">হোমপেজ ভিডিও রিভিউ ক্যারোসেল</div>
+            <div class="text-xs font-bold text-blue-700">হোমপেজ রিলস / শর্টস ভিডিও রিভিউ ক্যারোসেল (9:16)</div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">শিক্ষার্থীদের সাফল্য ও অভিজ্ঞতা (ভিডিও)</h2>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border">
+              স্লাইড সময় (সেকেন্ড):
+              <input type="number" min="2" max="15" step="0.5" value="${esc(d.intervalSec || 4.5)}" onchange="window.v27UpdateVRInterval(this.value)" class="w-14 px-2 py-0.5 border rounded-lg text-xs text-center font-bold" />
+            </label>
             <button type="button" onclick="window.v26ToggleVRAuto(${!d.autoRotate})" class="px-4 py-2 rounded-xl text-xs font-bold ${d.autoRotate?'bg-emerald-600 text-white':'bg-rose-600 text-white'}">অটো-স্লাইড: ${d.autoRotate?'চালু (ON)':'বন্ধ (OFF)'}</button>
             <button type="button" onclick="document.getElementById('v26-vr-mgr-ov').remove()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">← ফিরে যান</button>
           </div>
         </div>
 
-        <form onsubmit="window.v26AddVR(event)" class="bg-white rounded-3xl border border-blue-100 shadow p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-900">+ নতুন স্টুডেন্ট ভিডিও ফিডব্যাক যোগ করুন</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input name="name" required placeholder="শিরোনাম / শিক্ষার্থীর নাম *" class="px-3 py-2 rounded-xl border text-sm" />
-            <input name="subtitle" placeholder="সাবটাইটেল (যেমন: ৩ মাস পর পরিবর্তন)" class="px-3 py-2 rounded-xl border text-sm" />
-            <input name="duration" value="2:00" placeholder="সময়কাল (যেমন: 2:31)" class="px-3 py-2 rounded-xl border text-sm" />
-          </div>
-          <input name="videoUrl" required placeholder="ভিডিও লিংক দিন (YouTube / Vidlify / Wistia / Vimeo / Loom / Drive / MP4) *" class="w-full px-3 py-2 rounded-xl border text-sm" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">কভার থাম্বনেইল আপলোড করুন (ঐচ্ছিক)</label>
-              <input type="file" accept="image/*" onchange="window.v26HandleVRThumb(this)" class="text-xs w-full" />
+        ${editingItem ? `
+          <form onsubmit="window.v27SaveEditVR(event)" class="bg-amber-50/90 rounded-3xl border-2 border-amber-400 shadow-lg p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-slate-900">✏️ ভিডিও রিভিউ এডিট করুন: ${esc(editingItem.name)}</h3>
+              <button type="button" onclick="window._v27VREditId=null;window.v26OpenVRManager()" class="px-3 py-1 rounded-lg bg-white border text-xs font-bold text-slate-700">বাতিল</button>
             </div>
-            <div id="v26-vr-thumb-prev" class="text-xs text-slate-400">থাম্বনেইল না দিলে সুন্দর নীল কার্ড দেখাবে।</div>
-          </div>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow">ভিডিও রিভিউ যোগ করুন</button>
-        </form>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${d.items.map(it => `
-            <div class="bg-white rounded-2xl border border-blue-100 shadow p-4 space-y-2">
-              <div class="h-36 rounded-xl overflow-hidden bg-gradient-to-br from-blue-900 to-sky-600 flex items-center justify-center text-white font-bold">
-                ${it.thumb ? `<img src="${esc(it.thumb)}" class="w-full h-full object-cover" />` : `<span class="text-3xl">▶</span>`}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">শিরোনাম / শিক্ষার্থীর নাম *</label><input name="name" required value="${esc(editingItem.name)}" class="w-full px-3 py-2 rounded-xl border text-sm bg-white" /></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">সাবটাইটেল</label><input name="subtitle" value="${esc(editingItem.subtitle||'')}" class="w-full px-3 py-2 rounded-xl border text-sm bg-white" /></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">সময়কাল</label><input name="duration" value="${esc(editingItem.duration||'2:00')}" class="w-full px-3 py-2 rounded-xl border text-sm bg-white" /></div>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">ভিডিও লিংক (YouTube / Vidlify / Wistia / Vimeo / Loom / Drive / MP4) *</label><input name="videoUrl" required value="${esc(editingItem.videoUrl||'')}" class="w-full px-3 py-2 rounded-xl border text-sm bg-white" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">নতুন রিলস/শর্টস থাম্বনেইল আপলোড করুন <span class="text-blue-700">(9:16 • 1080×1920px)</span></label>
+                <input type="file" accept="image/*" onchange="window.v27HandleVRThumbEdit(this)" class="text-xs w-full bg-white p-1.5 rounded-xl border" />
+                <input name="thumbUrl" placeholder="অথবা থাম্বনেইল ইমেজ URL দিন (ঐচ্ছিক)" class="w-full px-3 py-1.5 rounded-xl border text-xs bg-white" />
+                <label class="inline-flex items-center gap-1.5 text-xs text-rose-700 font-semibold"><input type="checkbox" name="clearThumb" value="1" /> বর্তমান থাম্বনেইল মুছে ফেলুন</label>
               </div>
-              <div class="font-bold text-slate-900 text-sm">${esc(it.name)}</div>
-              <div class="text-xs text-slate-500">${esc(it.subtitle||'')} • ⏱ ${esc(it.duration||'')}</div>
-              <button type="button" onclick="window.v26DelVR('${esc(it.id)}')" class="w-full py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-xs font-bold transition">মুছে ফেলুন</button>
+              <div id="v27-edit-thumb-prev" class="flex items-center gap-3">
+                ${editingItem.thumb ? `<img src="${esc(editingItem.thumb)}" class="w-20 rounded-xl border border-blue-200 shadow object-cover" style="aspect-ratio:9/16;" />` : `<div class="w-20 rounded-xl bg-gradient-to-br from-slate-900 to-blue-700 flex items-center justify-center text-white text-xl" style="aspect-ratio:9/16;">▶</div>`}
+                <span class="text-xs text-slate-600">বর্তমান 9:16 রিলস প্রিভিউ</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow">✓ পরিবর্তন সেভ করুন</button>
+              <button type="button" onclick="window.v27DelVR('${esc(editingItem.id)}')" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs transition">ভিডিওটি মুছে ফেলুন</button>
+            </div>
+          </form>
+        ` : `
+          <form onsubmit="window.v27AddVR(event)" class="bg-white rounded-3xl border border-blue-100 shadow p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">+ নতুন স্টুডেন্ট ভিডিও ফিডব্যাক যোগ করুন (Reels / Shorts 9:16)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input name="name" required placeholder="শিরোনাম / শিক্ষার্থীর নাম *" class="px-3 py-2 rounded-xl border text-sm" />
+              <input name="subtitle" placeholder="সাবটাইটেল (যেমন: ৩ মাস পর পরিবর্তন)" class="px-3 py-2 rounded-xl border text-sm" />
+              <input name="duration" value="2:00" placeholder="সময়কাল (যেমন: 2:31)" class="px-3 py-2 rounded-xl border text-sm" />
+            </div>
+            <input name="videoUrl" required placeholder="ভিডিও লিংক দিন (YouTube / Shorts / Vidlify / Wistia / Vimeo / Loom / Drive / MP4) *" class="w-full px-3 py-2 rounded-xl border text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700">কভার থাম্বনেইল আপলোড করুন <span class="text-blue-700">(Reels/Shorts • 9:16 • 1080×1920px)</span></label>
+                <input type="file" accept="image/*" onchange="window.v27HandleVRThumbAdd(this)" class="text-xs w-full" />
+                <input name="thumbUrl" placeholder="অথবা থাম্বনেইল ইমেজ URL দিন (ঐচ্ছিক)" class="w-full px-3 py-1.5 rounded-xl border text-xs" />
+              </div>
+              <div id="v27-vr-thumb-prev" class="text-xs text-slate-500">থাম্বনেইল না দিলে সুন্দর একাডেমিক নেভি-ব্লু রিলস কার্ড দেখাবে।</div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow">+ ভিডিও রিভিউ যোগ করুন</button>
+          </form>
+        `}
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          ${d.items.map(it => `
+            <div class="bg-white rounded-2xl border border-blue-100 shadow-sm hover:shadow-md transition p-3 space-y-2.5 flex flex-col">
+              <div class="relative w-full rounded-2xl overflow-hidden flex items-center justify-center" style="aspect-ratio:9/16; background:linear-gradient(160deg,#0b2545 0%,#1d4ed8 100%);">
+                ${it.thumb ? `<img src="${esc(it.thumb)}" class="w-full h-full object-cover" />` : ''}
+                <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(11,37,69,0.2) 0%, rgba(11,37,69,0.12) 45%, rgba(11,37,69,0.88) 100%);"></div>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:rgba(15,23,42,0.75);color:#ffffff;">⏱ ${esc(it.duration||'2:00')}</span>
+                <span class="absolute w-11 h-11 rounded-full flex items-center justify-center text-white text-base shadow-lg" style="background:#2563eb;border:2px solid rgba(255,255,255,0.6);">▶</span>
+                <div class="absolute bottom-2.5 left-2.5 right-2.5 text-left">
+                  <div class="text-xs font-extrabold leading-snug" style="color:#ffffff;">${esc(it.name)}</div>
+                  ${it.subtitle ? `<div class="text-[10px] mt-0.5 line-clamp-1" style="color:#e2e8f0;">${esc(it.subtitle)}</div>` : ''}
+                </div>
+              </div>
+              <div class="flex gap-1.5 mt-auto">
+                <button type="button" onclick="window.v27OpenEditVR('${esc(it.id)}')" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">✏️ এডিট করুন</button>
+                <button type="button" onclick="window.v27DelVR('${esc(it.id)}')" title="মুছে ফেলুন" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold transition">🗑</button>
+              </div>
             </div>`).join('')}
         </div>
       </div>`;
@@ -8430,5 +8555,1124 @@
 </script>
 <!-- EHA_V26_ADMIN_VR_END -->
 
+
+<!-- EHA_V27_ADMIN_UPGRADE_START -->
+<style>
+  @page { size: A4 portrait; margin: 8mm; }
+  @media print {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body.v23-printing * { visibility: hidden !important; }
+    body.v23-printing #v23-invoice-sheet,
+    body.v23-printing #v23-invoice-sheet * {
+      visibility: visible !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body.v23-printing #v23-invoice-sheet {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 10px !important;
+      background: #ffffff !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      z-index: 999999 !important;
+    }
+  }
+  .v27-rt-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .v27-rt-table th {
+    background: #0b2545; color: #ffffff; font-weight: 800; padding: 10px 8px;
+    border-right: 1px solid rgba(255,255,255,0.16); text-align: center; font-size: 13px;
+  }
+  .v27-rt-table td {
+    border-right: 1px solid #dbeafe; border-bottom: 1px solid #dbeafe;
+    vertical-align: top; padding: 6px; background: #ffffff; min-width: 120px;
+  }
+  .v27-rt-time {
+    background: #f0f6ff !important; color: #0b2545 !important; font-weight: 800;
+    font-size: 12.5px; white-space: nowrap; text-align: center; min-width: 112px !important;
+    vertical-align: middle !important;
+  }
+  .v27-stu-chip {
+    background: #f8fbff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb;
+    border-radius: 10px; padding: 7px 8px; margin-bottom: 5px; cursor: pointer;
+    transition: all 0.18s ease; text-align: left;
+  }
+  .v27-stu-chip:hover { background: #eff6ff; border-color: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(37,99,235,0.12); }
+</style>
+<script>
+(function() {
+  const HUB_KEY = 'eha_class_hub_v2';
+  const EXTRA_KEY = 'eha_course_extras';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  const toBn = (v) => String(v ?? '').replace(/\d/g, d => BN[+d]);
+  const DAYS_BN = ['শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'];
+  const DAY_MAP_JS = { 0:'রবিবার', 1:'সোমবার', 2:'মঙ্গলবার', 3:'বুধবার', 4:'বৃহস্পতিবার', 5:'শুক্রবার', 6:'শনিবার' };
+  const EN_DAY = { 'শনিবার':'Saturday','রবিবার':'Sunday','সোমবার':'Monday','মঙ্গলবার':'Tuesday','বুধবার':'Wednesday','বৃহস্পতিবার':'Thursday','শুক্রবার':'Friday' };
+  const SLOTS = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00'];
+  const SLOT_LABEL = {
+    '09:00':'9:00 AM – 10:00 AM','10:00':'10:00 AM – 11:00 AM','11:00':'11:00 AM – 12:00 PM','12:00':'12:00 PM – 1:00 PM',
+    '14:00':'2:00 PM – 3:00 PM','15:00':'3:00 PM – 4:00 PM','16:00':'4:00 PM – 5:00 PM','17:00':'5:00 PM – 6:00 PM',
+    '18:00':'6:00 PM – 7:00 PM','19:00':'7:00 PM – 8:00 PM','20:00':'8:00 PM – 9:00 PM','21:00':'9:00 PM – 10:00 PM',
+    '22:00':'10:00 PM – 11:00 PM','23:00':'11:00 PM – 12:00 AM'
+  };
+  const BORDER_COLORS = ['#2563eb','#0d9488','#7c3aed','#d97706','#0284c7','#059669','#4f46e5'];
+
+  function getHub() {
+    try {
+      const h = JSON.parse(localStorage.getItem(HUB_KEY) || 'null');
+      if (h && typeof h === 'object') {
+        h.students = Array.isArray(h.students) ? h.students : [];
+        h.classLogs = Array.isArray(h.classLogs) ? h.classLogs : [];
+        h.submissions = Array.isArray(h.submissions) ? h.submissions : [];
+        h.voiceNotes = Array.isArray(h.voiceNotes) ? h.voiceNotes : [];
+        h.quizResults = Array.isArray(h.quizResults) ? h.quizResults : [];
+        h.quizzes = Array.isArray(h.quizzes) ? h.quizzes : [];
+        return h;
+      }
+    } catch (_) {}
+    return { students: [], classLogs: [], submissions: [], voiceNotes: [], quizResults: [], quizzes: [] };
+  }
+  function saveHub(h) {
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(HUB_KEY, h);
+    else localStorage.setItem(HUB_KEY, JSON.stringify(h));
+  }
+  function getExtras() {
+    try { return JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function saveExtras(ex) {
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(EXTRA_KEY, ex);
+    else localStorage.setItem(EXTRA_KEY, JSON.stringify(ex));
+  }
+  function getBrandLogo() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('eha_site_config') || '{}') || {};
+      if (cfg.siteLogoUrl) return cfg.siteLogoUrl;
+    } catch (_) {}
+    const img = document.querySelector('aside img, header img');
+    return img ? img.src : '';
+  }
+
+  function findConflict(hub, days, time, excludeId) {
+    if (!time || !Array.isArray(days) || !days.length) return null;
+    for (const st of hub.students) {
+      if (excludeId && String(st.id) === String(excludeId)) continue;
+      if (String(st.time || '') !== String(time)) continue;
+      const stDays = Array.isArray(st.days) ? st.days : [];
+      const overlap = days.filter(d => stDays.includes(d));
+      if (overlap.length) return { student: st, days: overlap };
+    }
+    return null;
+  }
+
+  window._v27StuEditId = null;
+  window.v27OpenStuModal = function(id) {
+    window._v27StuEditId = id || null;
+    const hub = getHub();
+    const st = id ? hub.students.find(x => String(x.id) === String(id)) : null;
+    let ov = document.getElementById('v27-stu-modal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'v27-stu-modal';
+    ov.className = 'fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto';
+    const curDays = Array.isArray(st?.days) ? st.days : ['শনিবার','সোমবার','বুধবার'];
+    ov.innerHTML = `
+      <form onsubmit="window.v27SaveStuModal(event)" class="bg-white rounded-3xl border border-blue-200 shadow-2xl max-w-xl w-full p-6 space-y-4">
+        <div class="flex items-center justify-between border-b pb-3">
+          <h3 class="text-lg font-extrabold text-slate-900">${st ? '✏️ শিক্ষার্থীর রুটিন এডিট করুন' : '+ নতুন শিক্ষার্থী ও রুটিন যোগ করুন'}</h3>
+          <button type="button" onclick="document.getElementById('v27-stu-modal').remove()" class="px-3 py-1 rounded-xl bg-slate-100 text-xs font-bold">✕ বন্ধ</button>
+        </div>
+        <div id="v27-conflict-box" class="hidden p-3 rounded-xl bg-rose-50 border-2 border-rose-400 text-rose-800 text-xs font-bold"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">শিক্ষার্থীর নাম *</label><input name="name" required value="${esc(st?.name||'')}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">দেশ</label><input name="country" value="${esc(st?.country||'বাংলাদেশ')}" placeholder="যেমন: Malaysia, UK, Saudi" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">কোর্স / ক্যাটাগরি</label>
+            <select name="category" class="w-full px-3 py-2 rounded-xl border text-sm">
+              ${['1-to-1','Batch','VIP','Reading','Spoken','Kids'].map(c => `<option ${st?.category===c?'selected':''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">শিক্ষক</label><input name="teacher" value="${esc(st?.teacher||'Kawsar')}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">ক্লাসের সময় *</label>
+            <select name="time" id="v27-stu-time" onchange="window.v27CheckConflictLive()" class="w-full px-3 py-2 rounded-xl border text-sm">
+              ${SLOTS.map(t => `<option value="${t}" ${String(st?.time||'20:00')===t?'selected':''}>${SLOT_LABEL[t]}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">মোবাইল / WhatsApp</label><input name="phone" value="${esc(st?.phone||'')}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ক্লাসের দিনসমূহ *</label>
+          <div class="flex flex-wrap gap-2">
+            ${DAYS_BN.map(d => `<label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer bg-slate-50"><input type="checkbox" name="days" value="${d}" onchange="window.v27CheckConflictLive()" ${curDays.includes(d)?'checked':''} /> ${d}</label>`).join('')}
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow">✓ সেভ করুন</button>
+          ${st ? `<button type="button" onclick="window.v27DelStu('${esc(st.id)}')" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs">🗑 মুছে ফেলুন</button>` : ''}
+        </div>
+      </form>`;
+    document.body.appendChild(ov);
+    window.v27CheckConflictLive();
+  };
+
+  window.v27CheckConflictLive = function() {
+    const form = document.querySelector('#v27-stu-modal form');
+    const box = document.getElementById('v27-conflict-box');
+    if (!form || !box) return;
+    const time = form.querySelector('#v27-stu-time')?.value;
+    const days = Array.from(form.querySelectorAll('input[name="days"]:checked')).map(i => i.value);
+    const cf = findConflict(getHub(), days, time, window._v27StuEditId);
+    if (cf) {
+      box.classList.remove('hidden');
+      box.innerHTML = `⚠️ সময় ও দিন কনফ্লিক্ট! <strong>${esc(cf.days.join(', '))}</strong> তারিখে <strong>${SLOT_LABEL[time]||time}</strong>-এ আগে থেকেই <strong>${esc(cf.student.name)}</strong> (শিক্ষক: ${esc(cf.student.teacher||'ফাঁকা')})-এর ক্লাস আছে!`;
+    } else {
+      box.classList.add('hidden');
+    }
+  };
+
+  window.v27SaveStuModal = function(e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const days = Array.from(e.target.querySelectorAll('input[name="days"]:checked')).map(i => i.value);
+    const time = String(f.get('time') || '20:00');
+    const hub = getHub();
+    const cf = findConflict(hub, days, time, window._v27StuEditId);
+    if (cf) {
+      window.v27CheckConflictLive();
+      if (!confirm(`⚠️ কনফ্লিক্ট: ${cf.days.join(', ')} — ${SLOT_LABEL[time]||time}-এ ${cf.student.name} (শিক্ষক: ${cf.student.teacher||'ফাঁকা'}) আগে থেকেই আছেন।\nতবুও কি সেভ করতে চান?`)) return;
+    }
+    const rec = {
+      id: window._v27StuEditId || ('stu-' + Date.now()),
+      name: String(f.get('name') || '').trim(),
+      country: String(f.get('country') || 'বাংলাদেশ').trim(),
+      category: String(f.get('category') || '1-to-1').trim(),
+      teacher: String(f.get('teacher') || 'Kawsar').trim(),
+      time, days,
+      phone: String(f.get('phone') || '').trim(),
+      course: String(f.get('category') || 'Spoken English').trim()
+    };
+    const idx = hub.students.findIndex(x => String(x.id) === String(rec.id));
+    if (idx >= 0) hub.students[idx] = { ...hub.students[idx], ...rec };
+    else hub.students.unshift(rec);
+    saveHub(hub);
+    document.getElementById('v27-stu-modal')?.remove();
+    if (typeof window.showToast === 'function') window.showToast('✓ শিক্ষার্থীর রুটিন সেভ হয়েছে!', 'success');
+    if (typeof window.v23RenderAdminHub === 'function') window.v23RenderAdminHub();
+  };
+
+  window.v27DelStu = function(id) {
+    if (!confirm('এই শিক্ষার্থীকে রুটিন থেকে মুছে ফেলতে চান?')) return;
+    const hub = getHub();
+    hub.students = hub.students.filter(x => String(x.id) !== String(id));
+    saveHub(hub);
+    document.getElementById('v27-stu-modal')?.remove();
+    if (typeof window.v23RenderAdminHub === 'function') window.v23RenderAdminHub();
+  };
+
+  // Enhance Routine & Profiles & Invoice Print inside #v23-hub-body after render
+  function enhanceRoutineDOM() {
+    const body = document.getElementById('v23-hub-body') || document.getElementById('v23-admin-hub-ov');
+    if (!body) return;
+    const activeTab = window._v23ActiveTab || 'routine';
+    const hub = getHub();
+
+    // 1) Enhance Invoice header & logo for crisp 1-page PDF print
+    const inv = document.getElementById('v23-invoice-sheet');
+    if (inv) {
+      inv.style.webkitPrintColorAdjust = 'exact';
+      inv.style.printColorAdjust = 'exact';
+      const hdr = inv.firstElementChild;
+      if (hdr && !hdr.dataset.v27Styled) {
+        hdr.dataset.v27Styled = '1';
+        hdr.style.background = 'linear-gradient(135deg, #0b2545 0%, #1d4ed8 100%)';
+        hdr.style.color = '#ffffff';
+        hdr.style.webkitPrintColorAdjust = 'exact';
+        hdr.style.printColorAdjust = 'exact';
+        const logoSrc = getBrandLogo();
+        const img = hdr.querySelector('img');
+        if (img && logoSrc) {
+          img.src = logoSrc;
+          img.style.width = '64px';
+          img.style.height = '64px';
+          img.style.objectFit = 'contain';
+          img.style.background = '#ffffff';
+          img.style.padding = '5px';
+          img.style.borderRadius = '14px';
+          img.style.border = '2px solid rgba(255,255,255,0.85)';
+        }
+        hdr.querySelectorAll('h1, h2, h3, p, span, div').forEach(el => {
+          if (el.textContent && el.textContent.trim() === 'INVOICE') {
+            el.style.color = '#fbbf24';
+          } else if (el.children.length === 0) {
+            el.style.color = '#ffffff';
+          }
+        });
+      }
+    }
+
+    // 2) Inject Weekly Timetable Grid + Today's Classes into Routine tab
+    if (document.getElementById('v27-weekly-routine-wrap')) return;
+    const ov = document.getElementById('v23-admin-hub-ov');
+    if (!ov) return;
+    const tabBtns = Array.from(ov.querySelectorAll('button')).filter(b => b.textContent.includes('ক্লাস রুটিন ও শিক্ষার্থী'));
+    const isRoutineTab = tabBtns.some(b => b.className.includes('bg-blue-600') || b.className.includes('text-white'));
+    if (isRoutineTab && !document.getElementById('v27-weekly-routine-wrap')) {
+      const todayBn = DAY_MAP_JS[new Date().getDay()] || 'মঙ্গলবার';
+      const todayEn = EN_DAY[todayBn] || 'Tuesday';
+      const todayList = hub.students
+        .filter(s => Array.isArray(s.days) && s.days.includes(todayBn))
+        .sort((a,b) => String(a.time||'').localeCompare(String(b.time||'')));
+
+      const activeSlots = SLOTS.filter(t => hub.students.some(s => String(s.time) === t) || ['16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00'].includes(t));
+
+      const panel = document.createElement('div');
+      panel.id = 'v27-weekly-routine-wrap';
+      panel.className = 'space-y-5 mt-5';
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-blue-200 shadow p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">📅 সাপ্তাহিক ক্লাস রুটিন গ্রিড (ক্লিক করে এডিট করুন)</h3>
+              <p class="text-xs text-slate-500">যে কোনো কার্ডে ক্লিক করলে নাম, সময়, দিন বা শিক্ষক এডিট করতে পারবেন এবং একই সময়ে ডাবল ক্লাস হলে অ্যালার্ট দেখাবে।</p>
+            </div>
+            <button type="button" onclick="window.v27OpenStuModal(null)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow">+ নতুন শিক্ষার্থী যোগ করুন</button>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-blue-200">
+            <table class="v27-rt-table">
+              <thead>
+                <tr>
+                  <th style="min-width:118px;">সময়</th>
+                  ${DAYS_BN.map(d => `<th>${d}${d===todayBn?' <span style="color:#fbbf24;">★</span>':''}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${activeSlots.map(slot => `
+                  <tr>
+                    <td class="v27-rt-time">${SLOT_LABEL[slot]||slot}</td>
+                    ${DAYS_BN.map(day => {
+                      const items = hub.students.filter(s => String(s.time)===slot && Array.isArray(s.days) && s.days.includes(day));
+                      return `<td>${items.map((s, idx) => `
+                        <div onclick="window.v27OpenStuModal('${esc(s.id)}')" class="v27-stu-chip" style="border-left-color:${BORDER_COLORS[idx % BORDER_COLORS.length]};">
+                          <div style="font-weight:800;font-size:13px;color:#0b2545;">${esc(s.name)} ${s.country?`(${esc(s.country.split(' ')[0])})`:''}</div>
+                          <div style="font-size:11.5px;color:#475569;margin-top:2px;">${SLOT_LABEL[slot]||slot}</div>
+                          <div style="font-size:11.5px;font-weight:700;color:#0f766e;margin-top:2px;">শিক্ষক: ${esc(s.teacher||'ফাঁকা')}</div>
+                        </div>`).join('')}</td>`;
+                    }).join('')}
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-teal-200 shadow p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b">
+            <h3 class="text-lg font-extrabold text-slate-900">আজকের ক্লাস</h3>
+            <span class="px-3.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 font-extrabold text-sm">${toBn(todayList.length)} টি ক্লাস (${todayEn})</span>
+          </div>
+          ${todayList.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              ${todayList.map(s => `
+                <div onclick="window.v27OpenStuModal('${esc(s.id)}')" class="cursor-pointer rounded-2xl border border-blue-100 hover:border-blue-500 bg-slate-50/70 hover:bg-white p-4 transition shadow-sm hover:shadow-md">
+                  <div class="text-xs font-extrabold text-teal-700">${SLOT_LABEL[s.time]||s.time||''}</div>
+                  <div class="text-base font-extrabold text-slate-900 mt-1">${esc(s.name)}</div>
+                  <div class="text-xs text-slate-600 mt-0.5">${esc(s.country||'বাংলাদেশ')} · ${esc(s.category||'1-to-1')}</div>
+                  <div class="text-xs font-bold text-slate-500 mt-1">শিক্ষক: ${esc(s.teacher||'ফাঁকা')}</div>
+                </div>`).join('')}
+            </div>` : `<div class="text-center py-6 text-sm text-slate-500 font-semibold">আজ (${todayBn}) কোনো নির্ধারিত ক্লাস পাওয়া যায়নি। উপরের "+ নতুন শিক্ষার্থী যোগ করুন" বাটনে ক্লিক করে রুটিন যোগ করুন।</div>`}
+        </div>`;
+
+      const container = ov.querySelector('.max-w-7xl, .max-w-6xl') || ov;
+      container.appendChild(panel);
+    }
+
+    // 3) Enhance Student Profile empty bottom area with rich Activity & Quick Action cards
+    const profBtns = Array.from(ov.querySelectorAll('button')).filter(b => b.textContent.includes('শিক্ষার্থী প্রোফাইল'));
+    const isProfTab = profBtns.some(b => b.className.includes('bg-blue-600') || b.className.includes('text-white'));
+    if (isProfTab && !document.getElementById('v27-profile-boost')) {
+      const selStu = hub.students.find(s => String(s.id) === String(window._v24ProfileStuId)) || hub.students[0] || null;
+      if (!selStu) return;
+      const pLogs = hub.classLogs.filter(l => String(l.studentId)===String(selStu.id) || String(l.student).toLowerCase()===String(selStu.name).toLowerCase());
+      const pSubs = hub.submissions.filter(sub => String(sub.student).toLowerCase()===String(selStu.name).toLowerCase());
+      const pVoices = hub.voiceNotes.filter(v => String(v.student).toLowerCase()===String(selStu.name).toLowerCase());
+      const pQuizzes = hub.quizResults.filter(r => String(r.student).toLowerCase()===String(selStu.name).toLowerCase());
+
+      const boost = document.createElement('div');
+      boost.id = 'v27-profile-boost';
+      boost.className = 'mt-5 space-y-4';
+      boost.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">সম্পন্ন ক্লাস</div><div class="text-2xl font-extrabold text-blue-700 mt-1">${toBn(pLogs.length)}</div></div>
+          <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">জমা দেওয়া হোমওয়ার্ক</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${toBn(pSubs.length)}</div></div>
+          <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">ভয়েস সাবমিশন</div><div class="text-2xl font-extrabold text-indigo-700 mt-1">${toBn(pVoices.length)}</div></div>
+          <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm"><div class="text-xs font-bold text-slate-500">কুইজ সম্পন্ন</div><div class="text-2xl font-extrabold text-amber-700 mt-1">${toBn(pQuizzes.length)}</div></div>
+        </div>
+        <div class="bg-white rounded-3xl border border-blue-100 shadow p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">দ্রুত অ্যাকশন — ${esc(selStu.name)}</div>
+            <div class="text-xs text-slate-500">দিন: ${esc((selStu.days||[]).join(', ')||'নির্ধারিত নয়')} • সময়: ${esc(SLOT_LABEL[selStu.time]||selStu.time||'নির্ধারিত নয়')} • শিক্ষক: ${esc(selStu.teacher||'ফাঁকা')}</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="window.v27OpenStuModal('${esc(selStu.id)}')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">✏️ রুটিন ও তথ্য এডিট</button>
+            <button type="button" onclick="if(window.v23OpenAdminHub)window.v23OpenAdminHub('logs')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ ক্লাস লগ ও ম্যাটেরিয়াল</button>
+            <button type="button" onclick="if(window.v23OpenAdminHub)window.v23OpenAdminHub('quiz')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ কুইজ পাঠান</button>
+          </div>
+        </div>
+        ${pLogs.length ? `
+          <div class="bg-white rounded-3xl border border-blue-100 shadow p-5 space-y-2.5">
+            <h4 class="text-sm font-extrabold text-slate-900">📚 ক্লাস লগ ও গুগল ড্রাইভ ম্যাটেরিয়াল (${toBn(pLogs.length)})</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${pLogs.map(l => `
+                <div class="rounded-2xl border border-blue-100 bg-slate-50 p-3.5 text-xs space-y-1">
+                  <div class="font-extrabold text-blue-900">${esc(l.day||'Day')} — ${esc(l.topic||'ক্লাস')} <span class="text-slate-400 font-normal">(${esc(l.date||'')})</span></div>
+                  ${l.summary ? `<div class="text-slate-700">${esc(l.summary)}</div>` : ''}
+                  ${l.homework ? `<div class="text-amber-800 font-semibold">HW: ${esc(l.homework)}</div>` : ''}
+                  ${l.driveLink ? `<a href="${esc(l.driveLink)}" target="_blank" class="inline-block mt-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">📂 Google Drive ম্যাটেরিয়াল →</a>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>` : ''}
+      `;
+      const container = ov.querySelector('.max-w-7xl, .max-w-6xl') || ov;
+      container.appendChild(boost);
+    }
+  }
+
+  // ============================================================================
+  // 4) COURSE EDITOR SMART MODE: Live Course vs Video Course + Feedback + Secret WA
+  // ============================================================================
+  function getEditingCourseKey() {
+    const slugEl = document.querySelector('input[placeholder*="auto-generated-slug"]');
+    const titleEl = document.querySelector('input[value="Untitled Course"], input[placeholder*="কোর্সের শিরোনাম"]');
+    const raw = (slugEl?.value || titleEl?.value || 'default-course').trim().toLowerCase();
+    return raw || 'default-course';
+  }
+
+  window.v27SaveCourseExtras = function() {
+    const key = getEditingCourseKey();
+    const box = document.getElementById('v27-course-extras-box');
+    if (!box) return;
+    const ex = getExtras();
+    ex[key] = {
+      ...(ex[key] || {}),
+      platform: box.querySelector('[name="v27_platform"]')?.value?.trim() || 'Zoom',
+      schedule: box.querySelector('[name="v27_schedule"]')?.value?.trim() || '',
+      secretWhatsappUrl: box.querySelector('[name="v27_wa_link"]')?.value?.trim() || '',
+      notIncluded: box.querySelector('[name="v27_not_included"]')?.value?.trim() || '',
+      includedExtra: box.querySelector('[name="v27_included_extra"]')?.value?.trim() || ''
+    };
+    saveExtras(ex);
+    if (typeof window.showToast === 'function') window.showToast('✓ কোর্সের অতিরিক্ত তথ্য (Live/Feedback/WA) সেভ হয়েছে!', 'success');
+  };
+
+  window.v27AddCourseFeedback = function() {
+    const key = getEditingCourseKey();
+    const box = document.getElementById('v27-course-extras-box');
+    if (!box) return;
+    const name = box.querySelector('[name="v27_fb_name"]')?.value?.trim() || 'শিক্ষার্থী';
+    const type = box.querySelector('[name="v27_fb_type"]')?.value || 'text';
+    const content = box.querySelector('[name="v27_fb_content"]')?.value?.trim();
+    if (!content) return alert('ফিডব্যাক লিংক বা লেখা দিন!');
+    const ex = getExtras();
+    if (!ex[key]) ex[key] = { feedbacks: [] };
+    if (!Array.isArray(ex[key].feedbacks)) ex[key].feedbacks = [];
+    ex[key].feedbacks.unshift({ id: 'fb-' + Date.now(), name, type, content });
+    saveExtras(ex);
+    box.dataset.loadedKey = '';
+    syncCourseEditorMode();
+  };
+
+  window.v27DelCourseFeedback = function(id) {
+    const key = getEditingCourseKey();
+    const ex = getExtras();
+    if (!ex[key] || !Array.isArray(ex[key].feedbacks)) return;
+    ex[key].feedbacks = ex[key].feedbacks.filter(f => f.id !== id);
+    saveExtras(ex);
+    const box = document.getElementById('v27-course-extras-box');
+    if (box) box.dataset.loadedKey = '';
+    syncCourseEditorMode();
+  };
+
+  function syncCourseEditorMode() {
+    // Locate module heading card
+    const headings = Array.from(document.querySelectorAll('h2')).filter(h => h.textContent.includes('ক্লাস মডিউল, ভিডিও ও PDF আপলোড'));
+    if (!headings.length) return;
+    const moduleCard = headings[0].closest('.glass-card');
+    if (!moduleCard) return;
+
+    // Locate category select
+    const catSelect = Array.from(document.querySelectorAll('select')).find(sel => {
+      const txt = sel.textContent || '';
+      return txt.includes('Live Course') && (txt.includes('Video Course') || txt.includes('Recorded'));
+    });
+    const curCat = (catSelect?.value || '').toLowerCase();
+    const isLive = curCat.includes('live');
+
+    // Toggle modules visibility: HIDE for Live Course, SHOW for Video Course!
+    moduleCard.style.display = isLive ? 'none' : '';
+
+    // Mount our Course Extras card right next to moduleCard
+    let box = document.getElementById('v27-course-extras-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'v27-course-extras-box';
+      box.className = 'glass-card rounded-2xl p-5 sm:p-6 space-y-4 mt-4 border-2 border-blue-200 bg-white';
+      moduleCard.parentElement.insertBefore(box, moduleCard.nextSibling);
+    }
+    const key = getEditingCourseKey();
+    const modeTag = isLive ? 'LIVE' : 'VIDEO';
+    if (box.dataset.loadedKey === key + '|' + modeTag) return;
+    box.dataset.loadedKey = key + '|' + modeTag;
+
+    const ex = getExtras()[key] || {};
+    const fbs = Array.isArray(ex.feedbacks) ? ex.feedbacks : [];
+
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div>
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isLive?'bg-rose-100 text-rose-700':'bg-blue-100 text-blue-700'}">${isLive?'লাইভ কোর্স মোড (মডিউল লুকানো)':'ভিডিও কোর্স মোড (মডিউল চালু)'}</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-1">${isLive?'লাইভ ক্লাস প্ল্যাটফর্ম, সিক্রেট হোয়াটসঅ্যাপ ও ফিডব্যাক':'কোর্সের বিস্তারিত ও শিক্ষার্থীদের ফিডব্যাক'}</h3>
+        </div>
+        <button type="button" onclick="window.v27SaveCourseExtras()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">✓ অতিরিক্ত তথ্য সেভ করুন</button>
+      </div>
+      ${isLive ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">লাইভ ক্লাস প্ল্যাটফর্ম</label>
+            <input name="v27_platform" value="${esc(ex.platform||'Zoom Live')}" placeholder="Zoom / Google Meet" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ক্লাসের সময়সূচি</label>
+            <input name="v27_schedule" value="${esc(ex.schedule||'')}" placeholder="শনি, সোম ও বুধ রাত ৯টা" class="w-full px-3 py-2 rounded-xl border text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-emerald-700 mb-1">🔒 সিক্রেট হোয়াটসঅ্যাপ গ্রুপ লিংক (এনরোল করলেই শিক্ষার্থী পাবে)</label>
+          <input name="v27_wa_link" value="${esc(ex.secretWhatsappUrl||'')}" placeholder="https://chat.whatsapp.com/..." class="w-full px-3 py-2 rounded-xl border-2 border-emerald-300 bg-emerald-50/40 text-sm" />
+        </div>
+      ` : ''}
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">✅ এই কোর্সে কী কী শেখানো হবে (প্রতি লাইনে একটি)</label>
+          <textarea name="v27_included_extra" rows="3" placeholder="বাস্তব স্পোকেন প্র্যাকটিস&#10;ভোকাবুলারি ও উচ্চারণ..." class="w-full px-3 py-2 rounded-xl border text-xs">${esc(ex.includedExtra||'')}</textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">❌ কী কী শেখানো হবে না / যা প্রয়োজন নেই (ঐচ্ছিক)</label>
+          <textarea name="v27_not_included" rows="3" placeholder="কঠিন গ্রামার মুখস্থ নয়..." class="w-full px-3 py-2 rounded-xl border text-xs">${esc(ex.notIncluded||'')}</textarea>
+        </div>
+      </div>
+      <div class="pt-2 border-t space-y-2.5">
+        <div class="text-sm font-extrabold text-slate-900">💬 শিক্ষার্থীর ফিডব্যাক (ভিডিও / ইমেজ / লেখা)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input name="v27_fb_name" placeholder="শিক্ষার্থীর নাম" class="px-3 py-2 rounded-xl border text-xs" />
+          <select name="v27_fb_type" class="px-3 py-2 rounded-xl border text-xs">
+            <option value="video">🎬 ভিডিও লিংক</option>
+            <option value="image">🖼 ইমেজ লিংক</option>
+            <option value="text">✍ লিখিত ফিডব্যাক</option>
+          </select>
+          <input name="v27_fb_content" placeholder="লিংক অথবা ফিডব্যাক লিখুন..." class="sm:col-span-2 px-3 py-2 rounded-xl border text-xs" />
+        </div>
+        <button type="button" onclick="window.v27AddCourseFeedback()" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">+ ফিডব্যাক যোগ করুন</button>
+        ${fbs.length ? `
+          <div class="space-y-1.5 mt-2">
+            ${fbs.map(fb => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border text-xs">
+                <div><span class="font-bold text-blue-700">${fb.type==='video'?'🎬':fb.type==='image'?'🖼':'✍'} ${esc(fb.name)}:</span> <span class="text-slate-700">${esc(fb.content)}</span></div>
+                <button type="button" onclick="window.v27DelCourseFeedback('${esc(fb.id)}')" class="text-rose-600 font-bold px-2">✕</button>
+              </div>`).join('')}
+          </div>` : ''}
+      </div>
+    `;
+  }
+
+  setInterval(() => {
+    try { enhanceRoutineDOM(); } catch (_) {}
+    try { syncCourseEditorMode(); } catch (_) {}
+  }, 550);
+})();
+</script>
+<!-- EHA_V27_ADMIN_UPGRADE_END -->
+
+<!-- EHA_V28_ROUTINE_MASTER_START -->
+<style>
+  .v28-grid-wrap { overflow-x: auto; border-radius: 18px; border: 1.5px solid #cbd5e1; background: #fff; }
+  .v28-rt-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 980px; }
+  .v28-rt-table th {
+    background: linear-gradient(135deg, #0b2545 0%, #1e40af 100%);
+    color: #fff; font-weight: 800; padding: 11px 8px; font-size: 13px;
+    border-right: 1px solid rgba(255,255,255,0.16); text-align: center;
+    position: sticky; top: 0; z-index: 2;
+  }
+  .v28-rt-table th.v28-today-col { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); }
+  .v28-rt-table td {
+    border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+    vertical-align: top; padding: 5px; background: #ffffff; min-width: 128px;
+  }
+  .v28-rt-table td.v28-today-cell { background: #f0fdfa; }
+  .v28-rt-time {
+    background: #f1f5f9 !important; color: #0b2545 !important; font-weight: 800;
+    font-size: 12px; white-space: nowrap; text-align: center; min-width: 126px !important;
+    vertical-align: middle !important; border-right: 2px solid #cbd5e1 !important;
+  }
+  .v28-card {
+    background: #ffffff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb;
+    border-radius: 10px; padding: 7px 8px; margin-bottom: 5px; cursor: pointer;
+    transition: all 0.18s ease; text-align: left; box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .v28-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(37,99,235,0.18); border-color: #1d4ed8; }
+  .v28-card.paused { opacity: 0.62; border-left-color: #f59e0b !important; background: #fffbeb; }
+  .v28-card.completed { opacity: 0.72; border-left-color: #64748b !important; background: #f8fafc; }
+  .v28-status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 9999px; margin-right: 4px; }
+</style>
+<script>
+(function() {
+  const HUB_KEY = 'eha_class_hub_v2';
+  const NOTIF_KEY = 'eha_class_notif_cfg';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  const toBn = (v) => String(v ?? '').replace(/\d/g, d => BN[+d]);
+  const DAYS_BN = ['শনিবার','রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার'];
+  const EN_DAY = { 'শনিবার':'Saturday','রবিবার':'Sunday','সোমবার':'Monday','মঙ্গলবার':'Tuesday','বুধবার':'Wednesday','বৃহস্পতিবার':'Thursday','শুক্রবার':'Friday' };
+  const DAY_MAP_JS = { 0:'রবিবার', 1:'সোমবার', 2:'মঙ্গলবার', 3:'বুধবার', 4:'বৃহস্পতিবার', 5:'শুক্রবার', 6:'শনিবার' };
+  const SLOTS = ['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00'];
+  const SLOT_LABEL = {
+    '06:00':'6:00 AM – 7:00 AM','07:00':'7:00 AM – 8:00 AM','08:00':'8:00 AM – 9:00 AM',
+    '09:00':'9:00 AM – 10:00 AM','10:00':'10:00 AM – 11:00 AM','11:00':'11:00 AM – 12:00 PM',
+    '12:00':'12:00 PM – 1:00 PM','13:00':'1:00 PM – 2:00 PM','14:00':'2:00 PM – 3:00 PM',
+    '15:00':'3:00 PM – 4:00 PM','16:00':'4:00 PM – 5:00 PM','17:00':'5:00 PM – 6:00 PM',
+    '18:00':'6:00 PM – 7:00 PM','19:00':'7:00 PM – 8:00 PM','20:00':'8:00 PM – 9:00 PM',
+    '21:00':'9:00 PM – 10:00 PM','22:00':'10:00 PM – 11:00 PM','23:00':'11:00 PM – 12:00 AM'
+  };
+  const BORDER_COLORS = ['#0d9488','#2563eb','#7c3aed','#d97706','#0284c7','#059669','#4f46e5'];
+  const STATUS_META = {
+    active: { label: 'সক্রিয়', bg: '#dcfce7', color: '#166534', dot: '#16a34a' },
+    paused: { label: 'বিরতি', bg: '#fef3c7', color: '#92400e', dot: '#f59e0b' },
+    completed: { label: 'সম্পন্ন', bg: '#e2e8f0', color: '#334155', dot: '#64748b' },
+    pending: { label: 'অপেক্ষমান', bg: '#dbeafe', color: '#1e40af', dot: '#2563eb' }
+  };
+
+  // Real English Hujur Academy Weekly Routine from user's screenshots
+  const SEED_ROUTINE = [
+    { id: 'eha-rt-1', name: 'Robiul', country: 'New Zealand', category: '1-to-1', teacher: 'ফাঁকা', time: '13:00', days: ['মঙ্গলবার','বুধবার','বৃহস্পতিবার'], status: 'active' },
+    { id: 'eha-rt-2', name: 'Shakhawat', country: 'UK', category: '1-to-1', teacher: 'Aziz', time: '14:00', days: ['সোমবার','মঙ্গলবার','বুধবার'], status: 'active' },
+    { id: 'eha-rt-3', name: 'Atikur Rahman', country: 'Saudi', category: '1-to-1', teacher: 'ফাঁকা', time: '15:00', days: ['শনিবার','সোমবার','বুধবার'], status: 'active' },
+    { id: 'eha-rt-4', name: 'Purnatosh Barua', country: 'Ireland', category: '1-to-1', teacher: 'ফাঁকা', time: '16:00', days: ['শনিবার','সোমবার','বুধবার'], status: 'active' },
+    { id: 'eha-rt-5', name: 'Shomuj', country: 'UK', category: 'Reading', teacher: 'ফাঁকা', time: '16:00', days: ['রবিবার','মঙ্গলবার','বৃহস্পতিবার'], status: 'active' },
+    { id: 'eha-rt-6', name: 'Shakhawat', country: 'UK', category: '1-to-1', teacher: 'Kawsar', time: '17:00', days: ['শনিবার','সোমবার','বুধবার'], status: 'active' },
+    { id: 'eha-rt-7', name: 'Abdul Wadud', country: 'AUS', category: '1-to-1', teacher: 'Kawsar', time: '17:00', days: ['রবিবার','মঙ্গলবার','বৃহস্পতিবার'], status: 'active' },
+    { id: 'eha-rt-8', name: 'shahjahan', country: 'UK', category: '1-to-1', teacher: 'Kawsar', time: '18:00', days: ['শনিবার','সোমবার','বুধবার'], status: 'active' },
+    { id: 'eha-rt-9', name: 'Poli Akter', country: 'Dubai', category: '1-to-1', teacher: 'ফাঁকা', time: '18:00', days: ['রবিবার','মঙ্গলবার','বৃহস্পতিবার'], status: 'active' },
+    { id: 'eha-rt-10', name: 'Sagor', country: 'Malaysia', category: '1-to-1', teacher: 'Kawsar', time: '19:00', days: ['শনিবার','সোমবার','বুধবার'], status: 'active' },
+    { id: 'eha-rt-11', name: 'ismail bhai', country: 'Portugal', category: '1-to-1', teacher: 'Kawsar', time: '19:00', days: ['রবিবার','মঙ্গলবার','বৃহস্পতিবার'], status: 'active' },
+    { id: 'eha-rt-12', name: 'shohel Rana', country: 'Malaysia', category: 'Reading', teacher: 'Kawsar', time: '20:00', days: ['শনিবার','রবিবার','সোমবার','মঙ্গলবার'], status: 'active' },
+    { id: 'eha-rt-13', name: 'JABED', country: 'Malaysia', category: '1-to-1', teacher: 'ফাঁকা', time: '20:00', days: ['বুধবার','বৃহস্পতিবার','শুক্রবার'], status: 'active' },
+    { id: 'eha-rt-14', name: '11th SP Batch', country: '', category: 'Batch', teacher: 'ফাঁকা', time: '21:00', days: ['শনিবার','সোমবার','বুধবার'], status: 'active' },
+    { id: 'eha-rt-15', name: '5 Star VIP Batch-2', country: '', category: 'Batch', teacher: 'ফাঁকা', time: '21:00', days: ['রবিবার','মঙ্গলবার','বৃহস্পতিবার'], status: 'active' },
+    { id: 'eha-rt-16', name: 'ANIK', country: 'USA', category: '1-to-1', teacher: 'ফাঁকা', time: '22:00', days: ['শনিবার','রবিবার','বৃহস্পতিবার'], status: 'active' },
+    { id: 'eha-rt-17', name: 'Popy', country: 'UAS', category: '1-to-1', teacher: 'Kawsar', time: '22:00', days: ['সোমবার','বুধবার','শুক্রবার'], status: 'active' },
+    { id: 'eha-rt-18', name: 'Toshar Bhai', country: 'Saudi', category: '1-to-1', teacher: 'ফাঁকা', time: '23:00', days: ['শনিবার','সোমবার','বুধবার'], status: 'active' },
+    { id: 'eha-rt-19', name: 'Ruhul Amin', country: 'Canada', category: '1-to-1', teacher: 'ফাঁকা', time: '23:00', days: ['রবিবার','মঙ্গলবার','বৃহস্পতিবার'], status: 'active' }
+  ];
+
+  function getHub() {
+    try {
+      const h = JSON.parse(localStorage.getItem(HUB_KEY) || 'null');
+      if (h && typeof h === 'object') {
+        h.students = Array.isArray(h.students) ? h.students : [];
+        h.classLogs = Array.isArray(h.classLogs) ? h.classLogs : [];
+        h.submissions = Array.isArray(h.submissions) ? h.submissions : [];
+        h.voiceNotes = Array.isArray(h.voiceNotes) ? h.voiceNotes : [];
+        h.quizResults = Array.isArray(h.quizResults) ? h.quizResults : [];
+        h.quizzes = Array.isArray(h.quizzes) ? h.quizzes : [];
+        return h;
+      }
+    } catch (_) {}
+    return { students: [], classLogs: [], submissions: [], voiceNotes: [], quizResults: [], quizzes: [] };
+  }
+  function saveHub(h) {
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(HUB_KEY, h);
+    else localStorage.setItem(HUB_KEY, JSON.stringify(h));
+  }
+
+  // Safe one-time seed if user hasn't seeded yet (never wipes real students!)
+  function ensureSeededRoutine() {
+    const h = getHub();
+    if (!h._v28RoutineSeeded && h.students.length < 3) {
+      const existingNames = new Set(h.students.map(s => (s.name||'').toLowerCase() + '|' + (s.time||'')));
+      SEED_ROUTINE.forEach(st => {
+        const key = (st.name||'').toLowerCase() + '|' + (st.time||'');
+        if (!existingNames.has(key)) h.students.push({ ...st, days: [...st.days] });
+      });
+      h._v28RoutineSeeded = true;
+      saveHub(h);
+    }
+  }
+  ensureSeededRoutine();
+
+  function getNotifCfg() {
+    try { return { enabled: true, leadMin: 10, sound: true, ...(JSON.parse(localStorage.getItem(NOTIF_KEY)||'{}')||{}) }; }
+    catch (_) { return { enabled: true, leadMin: 10, sound: true }; }
+  }
+  function saveNotifCfg(c) {
+    localStorage.setItem(NOTIF_KEY, JSON.stringify(c));
+  }
+
+  window.v28ToggleNotif = function() {
+    const cfg = getNotifCfg();
+    cfg.enabled = !cfg.enabled;
+    saveNotifCfg(cfg);
+    if (cfg.enabled && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+    renderV28Routine(true);
+  };
+  window.v28SetNotifLead = function(val) {
+    const cfg = getNotifCfg();
+    cfg.leadMin = Math.max(1, Math.min(60, Number(val) || 10));
+    saveNotifCfg(cfg);
+    renderV28Routine(true);
+  };
+
+  window.v28RestoreSeed = function() {
+    if (!confirm('স্ক্রিনশটের ১৯ জন শিক্ষার্থী ও ব্যাচের মূল রুটিনটি কি আবার রুটিনে যুক্ত করতে চান? (আপনার পুরোনো ডাটা মুছবে না)')) return;
+    const h = getHub();
+    const existing = new Set(h.students.map(s => (s.name||'').toLowerCase() + '|' + (s.time||'')));
+    SEED_ROUTINE.forEach(st => {
+      const k = (st.name||'').toLowerCase() + '|' + (st.time||'');
+      if (!existing.has(k)) h.students.push({ ...st, days: [...st.days] });
+    });
+    h._v28RoutineSeeded = true;
+    saveHub(h);
+    renderV28Routine(true);
+  };
+
+  // Notification checker (fires once per class per day inside leadMin window)
+  const notifiedSet = new Set();
+  function playGentleChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(660, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.6);
+    } catch (_) {}
+  }
+
+  function findUpcomingClass(hub) {
+    const now = new Date();
+    const todayBn = DAY_MAP_JS[now.getDay()];
+    const curMin = now.getHours() * 60 + now.getMinutes();
+    let best = null;
+    for (const s of hub.students) {
+      if (s.status && s.status !== 'active') continue;
+      if (!Array.isArray(s.days) || !s.days.includes(todayBn)) continue;
+      const parts = String(s.time || '').split(':');
+      if (parts.length < 2) continue;
+      const startMin = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+      const diff = startMin - curMin;
+      if (diff >= -5 && (!best || diff < best.diff)) {
+        best = { student: s, diff, startMin };
+      }
+    }
+    return best;
+  }
+
+  function checkClassReminder() {
+    const cfg = getNotifCfg();
+    if (!cfg.enabled) return;
+    const hub = getHub();
+    const up = findUpcomingClass(hub);
+    if (!up) return;
+    const todayKey = new Date().toISOString().slice(0,10) + '|' + up.student.id + '|' + up.student.time;
+    if (up.diff <= cfg.leadMin && up.diff >= 0 && !notifiedSet.has(todayKey)) {
+      notifiedSet.add(todayKey);
+      const msg = `⏰ আর ${up.diff === 0 ? 'এখনই' : toBn(up.diff) + ' মিনিট পর'} ক্লাস: ${up.student.name} (${SLOT_LABEL[up.student.time]||up.student.time}) — শিক্ষক: ${up.student.teacher||'ফাঁকা'}`;
+      if (typeof window.showToast === 'function') window.showToast(msg, 'info');
+      if (cfg.sound) playGentleChime();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification('English Hujur Academy — ক্লাস রিমাইন্ডার', { body: msg }); } catch (_) {}
+      }
+    }
+  }
+  setInterval(checkClassReminder, 30000);
+
+  function findConflict(hub, days, time, excludeId) {
+    if (!time || !Array.isArray(days) || !days.length) return null;
+    for (const st of hub.students) {
+      if (excludeId && String(st.id) === String(excludeId)) continue;
+      if (st.status === 'completed') continue;
+      if (String(st.time || '') !== String(time)) continue;
+      const stDays = Array.isArray(st.days) ? st.days : [];
+      const overlap = days.filter(d => stDays.includes(d));
+      if (overlap.length) return { student: st, days: overlap };
+    }
+    return null;
+  }
+
+  // Unified Student Modal: Tab 1 = Info & Routine | Tab 2 = Class Log & Homework (synced to Student Dashboard!)
+  window._v28ModalTab = 'info';
+  window._v28EditId = null;
+
+  window.v28OpenStuModal = function(id, tab) {
+    window._v28EditId = id || null;
+    window._v28ModalTab = tab || 'info';
+    const hub = getHub();
+    const st = id ? hub.students.find(x => String(x.id) === String(id)) : null;
+    let ov = document.getElementById('v28-stu-modal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'v28-stu-modal';
+    ov.className = 'fixed inset-0 z-[9999] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto';
+
+    const curDays = Array.isArray(st?.days) ? st.days : ['শনিবার','সোমবার','বুধবার'];
+    const pLogs = st ? hub.classLogs.filter(l => String(l.studentId)===String(st.id) || String(l.student||'').toLowerCase()===String(st.name||'').toLowerCase()) : [];
+    const todayIso = new Date().toISOString().slice(0,10);
+    const nextDayNum = pLogs.length + 1;
+
+    ov.innerHTML = `
+      <div class="bg-white rounded-3xl border border-blue-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">${st ? esc(st.name) + (st.country ? ' (' + esc(st.country) + ')' : '') : '+ নতুন শিক্ষার্থী / ব্যাচ যোগ করুন'}</h3>
+            ${st ? `<div class="text-xs text-slate-500 font-semibold">${esc(st.category||'1-to-1')} • ${esc(SLOT_LABEL[st.time]||st.time)} • শিক্ষক: ${esc(st.teacher||'ফাঁকা')}</div>` : ''}
+          </div>
+          <button type="button" onclick="document.getElementById('v28-stu-modal').remove()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕ বন্ধ</button>
+        </div>
+
+        ${st ? `
+          <div class="flex gap-2">
+            <button type="button" onclick="window.v28OpenStuModal('${esc(st.id)}','info')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${window._v28ModalTab==='info'?'bg-blue-600 text-white shadow':'bg-slate-100 text-slate-700'}">📋 তথ্য ও রুটিন এডিট</button>
+            <button type="button" onclick="window.v28OpenStuModal('${esc(st.id)}','logs')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${window._v28ModalTab==='logs'?'bg-emerald-600 text-white shadow':'bg-slate-100 text-slate-700'}">📚 ক্লাস লগ ও হোমওয়ার্ক (${toBn(pLogs.length)})</button>
+          </div>` : ''}
+
+        ${window._v28ModalTab === 'info' ? `
+          <form onsubmit="window.v28SaveStu(event)" class="space-y-3.5">
+            <div id="v28-conflict-box" class="hidden p-3 rounded-xl bg-rose-50 border-2 border-rose-400 text-rose-800 text-xs font-bold"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">শিক্ষার্থীর / ব্যাচের নাম *</label><input name="name" required value="${esc(st?.name||'')}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">দেশ</label><input name="country" value="${esc(st?.country||'')}" placeholder="New Zealand / UK / Saudi" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">ক্যাটাগরি / ব্যাচ</label>
+                <select name="category" class="w-full px-3 py-2 rounded-xl border text-sm">
+                  ${['1-to-1','Batch','Reading','VIP','Spoken','Kids'].map(c => `<option ${st?.category===c?'selected':''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">শিক্ষক</label><input name="teacher" value="${esc(st?.teacher||'Kawsar')}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">ক্লাসের সময় *</label>
+                <select name="time" id="v28-stu-time" onchange="window.v28CheckConflict()" class="w-full px-3 py-2 rounded-xl border text-sm">
+                  ${SLOTS.map(t => `<option value="${t}" ${String(st?.time||'20:00')===t?'selected':''}>${SLOT_LABEL[t]}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">স্ট্যাটাস</label>
+                <select name="status" class="w-full px-3 py-2 rounded-xl border text-sm font-bold">
+                  <option value="active" ${(st?.status||'active')==='active'?'selected':''}>🟢 সক্রিয় (Active)</option>
+                  <option value="paused" ${st?.status==='paused'?'selected':''}>🟡 বিরতি (Paused)</option>
+                  <option value="pending" ${st?.status==='pending'?'selected':''}>🔵 অপেক্ষমান (Pending)</option>
+                  <option value="completed" ${st?.status==='completed'?'selected':''}>⚪ সম্পন্ন (Completed)</option>
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">মোবাইল / WhatsApp</label><input name="phone" value="${esc(st?.phone||'')}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">ইমেইল (ড্যাশবোর্ড লিংকের জন্য)</label><input name="email" type="email" value="${esc(st?.email||'')}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">ক্লাসের দিনসমূহ *</label>
+              <div class="flex flex-wrap gap-2">
+                ${DAYS_BN.map(d => `<label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer bg-slate-50"><input type="checkbox" name="days" value="${d}" onchange="window.v28CheckConflict()" ${curDays.includes(d)?'checked':''} /> ${d}</label>`).join('')}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow">✓ সেভ করুন</button>
+              ${st ? `<button type="button" onclick="window.v28DelStu('${esc(st.id)}')" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs transition">🗑 শিক্ষার্থী মুছে ফেলুন</button>` : ''}
+            </div>
+          </form>
+        ` : `
+          <form onsubmit="window.v28SaveClassLog(event,'${esc(st.id)}')" class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 space-y-3">
+            <div class="text-sm font-extrabold text-emerald-900">+ আজকের ক্লাস, টপিক ও হোমওয়ার্ক দিন (সরাসরি স্টুডেন্ট ড্যাশবোর্ডে যাবে)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">তারিখ</label><input name="date" type="date" value="${todayIso}" class="w-full px-3 py-1.5 rounded-xl border bg-white text-xs" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">ডে নম্বর</label><input name="day" value="Day ${nextDayNum}" class="w-full px-3 py-1.5 rounded-xl border bg-white text-xs" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">সাবজেক্ট / কোর্স</label><input name="course" value="${esc(st.category||'Spoken English')}" class="w-full px-3 py-1.5 rounded-xl border bg-white text-xs" /></div>
+            </div>
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">ক্লাসের টপিক *</label><input name="topic" required placeholder="যেমন: Present Simple & Daily Routine" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">কী কী পড়ানো হলো</label><textarea name="summary" rows="2" placeholder="আজকের সংক্ষিপ্ত বিবরণ..." class="w-full px-3 py-2 rounded-xl border bg-white text-xs"></textarea></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">হোমওয়ার্ক</label><textarea name="homework" rows="2" placeholder="১০টি বাক্য তৈরি করে ভয়েস পাঠাবেন..." class="w-full px-3 py-2 rounded-xl border bg-white text-xs"></textarea></div>
+            </div>
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Google Drive / শিট / PDF লিংক (ঐচ্ছিক)</label><input name="driveLink" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl border bg-white text-xs" /></div>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">✓ সেভ করুন ও ড্যাশবোর্ডে পাঠান</button>
+          </form>
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold text-slate-700">আগের ক্লাস লগ ও হোমওয়ার্ক (${toBn(pLogs.length)})</h4>
+            ${pLogs.length ? pLogs.map(l => `
+              <div class="rounded-xl border border-blue-100 bg-slate-50 p-3 text-xs space-y-1 flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-blue-900">${esc(l.day||'Day')} — ${esc(l.topic||'ক্লাস')} <span class="text-slate-400 font-normal">(${esc(l.date||'')} • ${esc(l.course||'')})</span></div>
+                  ${l.summary ? `<div class="text-slate-700">${esc(l.summary)}</div>` : ''}
+                  ${l.homework ? `<div class="text-amber-800 font-bold">HW: ${esc(l.homework)}</div>` : ''}
+                  ${l.driveLink ? `<a href="${esc(l.driveLink)}" target="_blank" class="inline-block mt-1 text-blue-700 font-bold underline">📂 Google Drive ম্যাটেরিয়াল →</a>` : ''}
+                </div>
+                <button type="button" onclick="window.v28DelLog('${esc(l.id)}','${esc(st.id)}')" class="text-rose-600 font-bold px-2">🗑</button>
+              </div>`).join('') : `<div class="text-xs text-slate-400 text-center py-4 border border-dashed rounded-xl">এখনো কোনো ক্লাস লগ নেই। উপর থেকে প্রথম ক্লাস ও হোমওয়ার্ক যোগ করুন।</div>`}
+          </div>
+        `}
+      </div>`;
+    document.body.appendChild(ov);
+    if (window._v28ModalTab === 'info') window.v28CheckConflict();
+  };
+
+  window.v28CheckConflict = function() {
+    const form = document.querySelector('#v28-stu-modal form');
+    const box = document.getElementById('v28-conflict-box');
+    if (!form || !box) return;
+    const time = form.querySelector('#v28-stu-time')?.value;
+    const days = Array.from(form.querySelectorAll('input[name="days"]:checked')).map(i => i.value);
+    const cf = findConflict(getHub(), days, time, window._v28EditId);
+    if (cf) {
+      box.classList.remove('hidden');
+      box.innerHTML = `⚠️ সময় ও দিন কনফ্লিক্ট! <strong>${esc(cf.days.join(', '))}</strong> তারিখে <strong>${SLOT_LABEL[time]||time}</strong>-এ আগে থেকেই <strong>${esc(cf.student.name)}</strong> (শিক্ষক: ${esc(cf.student.teacher||'ফাঁকা')})-এর ক্লাস আছে!`;
+    } else box.classList.add('hidden');
+  };
+
+  window.v28SaveStu = function(e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const days = Array.from(e.target.querySelectorAll('input[name="days"]:checked')).map(i => i.value);
+    const time = String(f.get('time') || '20:00');
+    const hub = getHub();
+    const cf = findConflict(hub, days, time, window._v28EditId);
+    if (cf) {
+      window.v28CheckConflict();
+      if (!confirm(`⚠️ কনফ্লিক্ট: ${cf.days.join(', ')} — ${SLOT_LABEL[time]||time}-এ ${cf.student.name} (শিক্ষক: ${cf.student.teacher||'ফাঁকা'}) আগে থেকেই আছেন।\nতবুও কি সেভ করতে চান?`)) return;
+    }
+    const rec = {
+      id: window._v28EditId || ('eha-rt-' + Date.now()),
+      name: String(f.get('name')||'').trim(),
+      country: String(f.get('country')||'').trim(),
+      category: String(f.get('category')||'1-to-1').trim(),
+      teacher: String(f.get('teacher')||'ফাঁকা').trim(),
+      status: String(f.get('status')||'active').trim(),
+      phone: String(f.get('phone')||'').trim(),
+      email: String(f.get('email')||'').trim(),
+      time, days
+    };
+    const idx = hub.students.findIndex(x => String(x.id) === String(rec.id));
+    if (idx >= 0) hub.students[idx] = { ...hub.students[idx], ...rec };
+    else hub.students.unshift(rec);
+    saveHub(hub);
+    document.getElementById('v28-stu-modal')?.remove();
+    if (typeof window.showToast === 'function') window.showToast('✓ শিক্ষার্থীর রুটিন ও স্ট্যাটাস সেভ হয়েছে!', 'success');
+    renderV28Routine(true);
+  };
+
+  window.v28DelStu = function(id) {
+    if (!confirm('এই শিক্ষার্থীকে রুটিন থেকে স্থায়ীভাবে মুছে ফেলতে চান?')) return;
+    const hub = getHub();
+    hub.students = hub.students.filter(x => String(x.id) !== String(id));
+    saveHub(hub);
+    document.getElementById('v28-stu-modal')?.remove();
+    if (typeof window.showToast === 'function') window.showToast('শিক্ষার্থী মুছে ফেলা হয়েছে।', 'info');
+    renderV28Routine(true);
+  };
+
+  window.v28SaveClassLog = function(e, stuId) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const hub = getHub();
+    const st = hub.students.find(x => String(x.id) === String(stuId));
+    if (!st) return;
+    hub.classLogs.unshift({
+      id: 'log-' + Date.now(),
+      studentId: st.id,
+      student: st.name,
+      email: st.email || '',
+      date: String(f.get('date')||''),
+      day: String(f.get('day')||'Day 1').trim(),
+      course: String(f.get('course')||st.category||'Spoken English').trim(),
+      topic: String(f.get('topic')||'').trim(),
+      summary: String(f.get('summary')||'').trim(),
+      homework: String(f.get('homework')||'').trim(),
+      driveLink: String(f.get('driveLink')||'').trim()
+    });
+    saveHub(hub);
+    if (typeof window.showToast === 'function') window.showToast('✓ ক্লাস লগ ও হোমওয়ার্ক স্টুডেন্ট ড্যাশবোর্ডে পাঠানো হয়েছে!', 'success');
+    window.v28OpenStuModal(stuId, 'logs');
+    renderV28Routine(true);
+  };
+
+  window.v28DelLog = function(logId, stuId) {
+    if (!confirm('এই ক্লাস লগটি মুছে ফেলতে চান?')) return;
+    const hub = getHub();
+    hub.classLogs = hub.classLogs.filter(l => String(l.id) !== String(logId));
+    saveHub(hub);
+    window.v28OpenStuModal(stuId, 'logs');
+  };
+
+  window._v28StatusFilter = 'all';
+  window.v28SetFilter = function(f) {
+    window._v28StatusFilter = f;
+    renderV28Routine(true);
+  };
+
+  function renderV28Routine(force) {
+    const ov = document.getElementById('v23-admin-hub-ov');
+    if (!ov) return;
+    const oldV27 = document.getElementById('v27-weekly-routine-wrap');
+    if (oldV27) oldV27.remove();
+
+    const tabBtns = Array.from(ov.querySelectorAll('button')).filter(b => b.textContent.includes('ক্লাস রুটিন ও শিক্ষার্থী'));
+    const isRoutineTab = tabBtns.some(b => b.className.includes('bg-blue-600') || b.className.includes('text-white'));
+    if (!isRoutineTab) {
+      const ex = document.getElementById('v28-routine-wrap');
+      if (ex) ex.remove();
+      return;
+    }
+
+    const hub = getHub();
+    const cfg = getNotifCfg();
+    const sig = hub.students.length + '|' + hub.classLogs.length + '|' + window._v28StatusFilter + '|' + cfg.enabled + '|' + cfg.leadMin + '|' + JSON.stringify(hub.students.map(s=>[s.id,s.name,s.time,s.status,s.teacher,(s.days||[]).join(',')]));
+    const existing = document.getElementById('v28-routine-wrap');
+    if (existing && !force && existing.dataset.sig === sig) return;
+
+    const todayBn = DAY_MAP_JS[new Date().getDay()] || 'মঙ্গলবার';
+    const todayEn = EN_DAY[todayBn] || 'Tuesday';
+    const filtered = hub.students.filter(s => window._v28StatusFilter === 'all' || (s.status || 'active') === window._v28StatusFilter);
+    const todayList = filtered
+      .filter(s => Array.isArray(s.days) && s.days.includes(todayBn))
+      .sort((a,b) => String(a.time||'').localeCompare(String(b.time||'')));
+    const up = findUpcomingClass(hub);
+
+    let panel = existing;
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'v28-routine-wrap';
+      panel.className = 'space-y-5 mt-5';
+      const container = ov.querySelector('.max-w-7xl, .max-w-6xl') || ov;
+      container.appendChild(panel);
+    }
+    panel.dataset.sig = sig;
+
+    panel.innerHTML = `
+      <!-- Top Reminder & Notification Bar -->
+      <div class="rounded-3xl border-2 border-teal-300 bg-gradient-to-r from-teal-50 via-white to-blue-50 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-lg shadow">🔔</div>
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">${up ? `পরবর্তী ক্লাস: <span class="text-teal-700">${esc(up.student.name)}</span> (${SLOT_LABEL[up.student.time]||up.student.time}) — ${up.diff<=0?'এখন চলছে!':`আর ${toBn(up.diff)} মিনিট বাকি`}` : `আজ (${todayBn}) সামনে আর কোনো ক্লাস নেই`}</div>
+            <div class="text-xs text-slate-600">ক্লাসের আগে স্বয়ংক্রিয় নোটিফিকেশন, সাউন্ড ও ব্রাউজার অ্যালার্ট পাবেন।</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-bold text-slate-700 bg-white border rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+            আগে জানাবে:
+            <select onchange="window.v28SetNotifLead(this.value)" class="font-extrabold text-blue-700 outline-none">
+              ${[5,10,15,20,30].map(m => `<option value="${m}" ${Number(cfg.leadMin)===m?'selected':''}>${toBn(m)} মিনিট</option>`).join('')}
+            </select>
+          </label>
+          <button type="button" onclick="window.v28ToggleNotif()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm ${cfg.enabled?'bg-emerald-600 text-white':'bg-slate-200 text-slate-700'}">অ্যালার্ট: ${cfg.enabled?'চালু (ON)':'বন্ধ (OFF)'}</button>
+        </div>
+      </div>
+
+      <!-- Weekly Timetable Grid -->
+      <div class="bg-white rounded-3xl border border-blue-200 shadow p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">সাপ্তাহিক রুটিন (${toBn(filtered.length)} জন শিক্ষার্থী/ব্যাচ)</h3>
+            <p class="text-xs text-slate-500">যেকোনো কার্ডে ক্লিক করে এডিট, ডিলিট অথবা আজকের ক্লাস লগ ও হোমওয়ার্ক সরাসরি স্টুডেন্ট ড্যাশবোর্ডে পাঠান।</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="window.v28SetFilter(this.value)" class="px-3 py-2 rounded-xl border text-xs font-bold bg-slate-50">
+              <option value="all" ${window._v28StatusFilter==='all'?'selected':''}>সব স্ট্যাটাস</option>
+              <option value="active" ${window._v28StatusFilter==='active'?'selected':''}>🟢 সক্রিয়</option>
+              <option value="paused" ${window._v28StatusFilter==='paused'?'selected':''}>🟡 বিরতি</option>
+              <option value="pending" ${window._v28StatusFilter==='pending'?'selected':''}>🔵 অপেক্ষমান</option>
+              <option value="completed" ${window._v28StatusFilter==='completed'?'selected':''}>⚪ সম্পন্ন</option>
+            </select>
+            <button type="button" onclick="window.v28RestoreSeed()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">↻ মূল রুটিন সিঙ্ক</button>
+            <button type="button" onclick="window.v28OpenStuModal(null,'info')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold shadow">+ নতুন শিক্ষার্থী</button>
+          </div>
+        </div>
+        <div class="v28-grid-wrap">
+          <table class="v28-rt-table">
+            <thead>
+              <tr>
+                <th style="min-width:128px;">সময়</th>
+                ${DAYS_BN.map(d => `<th class="${d===todayBn?'v28-today-col':''}">${d}<div style="font-size:10.5px;font-weight:600;opacity:0.9;">${EN_DAY[d]}${d===todayBn?' ★':''}</div></th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${SLOTS.map(slot => `
+                <tr>
+                  <td class="v28-rt-time">${SLOT_LABEL[slot]}</td>
+                  ${DAYS_BN.map(day => {
+                    const items = filtered.filter(s => String(s.time)===slot && Array.isArray(s.days) && s.days.includes(day));
+                    return `<td class="${day===todayBn?'v28-today-cell':''}">${items.map((s, idx) => {
+                      const stMeta = STATUS_META[s.status || 'active'] || STATUS_META.active;
+                      const logCnt = hub.classLogs.filter(l => String(l.studentId)===String(s.id) || String(l.student||'').toLowerCase()===String(s.name||'').toLowerCase()).length;
+                      return `
+                        <div onclick="window.v28OpenStuModal('${esc(s.id)}','info')" class="v28-card ${esc(s.status||'active')}" style="border-left-color:${BORDER_COLORS[(idx + day.length) % BORDER_COLORS.length]};">
+                          <div style="font-weight:800;font-size:12.5px;color:#0b2545;line-height:1.25;">
+                            <span class="v28-status-dot" style="background:${stMeta.dot};"></span>${esc(s.name)}${s.country?` <span style="font-weight:600;color:#475569;">(${esc(s.country)})</span>`:''}
+                          </div>
+                          <div style="font-size:11px;color:#475569;margin-top:2px;">${SLOT_LABEL[slot]}</div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:3px;gap:4px;">
+                            <span style="font-size:11px;font-weight:700;color:#0f766e;">শিক্ষক: ${esc(s.teacher||'ফাঁকা')}</span>
+                            ${logCnt ? `<span style="font-size:10px;background:#dbeafe;color:#1e40af;padding:1px 5px;border-radius:999px;font-weight:800;">📚${toBn(logCnt)}</span>` : ''}
+                          </div>
+                        </div>`;
+                    }).join('')}</td>`;
+                  }).join('')}
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Today's Classes Card Grid -->
+      <div class="bg-white rounded-3xl border border-teal-200 shadow p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b">
+          <h3 class="text-lg font-extrabold text-slate-900">আজকের ক্লাস</h3>
+          <span class="px-4 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 font-extrabold text-sm">${toBn(todayList.length)} টি ক্লাস (${todayEn})</span>
+        </div>
+        ${todayList.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            ${todayList.map(s => {
+              const stMeta = STATUS_META[s.status || 'active'] || STATUS_META.active;
+              return `
+                <div class="rounded-2xl border border-blue-100 hover:border-teal-500 bg-slate-50/70 hover:bg-white p-4 transition shadow-sm hover:shadow-md flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-extrabold text-teal-700">${SLOT_LABEL[s.time]||s.time}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${stMeta.bg};color:${stMeta.color};">${stMeta.label}</span>
+                  </div>
+                  <div>
+                    <div class="text-base font-extrabold text-slate-900">${esc(s.name)}</div>
+                    <div class="text-xs text-slate-600 mt-0.5">${s.country?esc(s.country)+' · ':''}${esc(s.category||'1-to-1')}</div>
+                    <div class="text-xs font-bold text-slate-500 mt-0.5">শিক্ষক: ${esc(s.teacher||'ফাঁকা')}</div>
+                  </div>
+                  <div class="flex gap-1.5 mt-auto pt-1">
+                    <button type="button" onclick="window.v28OpenStuModal('${esc(s.id)}','logs')" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">📚 ক্লাস ও HW</button>
+                    <button type="button" onclick="window.v28OpenStuModal('${esc(s.id)}','info')" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-[11px] font-bold">✏️ এডিট</button>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>` : `<div class="text-center py-6 text-sm text-slate-500 font-semibold">আজ (${todayBn}) কোনো নির্ধারিত ক্লাস নেই।</div>`}
+      </div>`;
+  }
+
+  setInterval(() => { try { renderV28Routine(false); } catch (_) {} }, 550);
+})();
+</script>
+<!-- EHA_V28_ROUTINE_MASTER_END -->
 </body>
 </html>
