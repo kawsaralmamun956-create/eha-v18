@@ -6325,207 +6325,485 @@
 <!-- EHA_V19_SITE_MASTER_END -->
 
 <!-- EHA_V20_SHOWCASE_START -->
-<style>
-  .v27-cat-scroller {
+<style id="v36-showcase-css">
+  .v36-showcase-shell {
+    background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(219,234,254,0.88) 100%);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(255,255,255,0.95);
+    border-radius: 30px;
+    box-shadow: 0 22px 48px rgba(11,37,69,0.12);
+    padding: 20px 18px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .v36-cat-scroll {
     display: flex;
-    gap: 16px;
+    gap: 14px;
     overflow-x: auto;
     scroll-behavior: smooth;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding: 10px 4px 18px;
-    cursor: grab;
+    scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+    padding: 8px 4px 12px;
+    cursor: grab;
   }
-  .v27-cat-scroller::-webkit-scrollbar { display: none; }
-  .v27-cat-scroller:active { cursor: grabbing; }
-  .v20-cat-card {
-    border-radius: 24px;
-    border: 1.5px solid rgba(11, 37, 69, 0.14);
-    background: #ffffff;
-    box-shadow: 0 10px 24px rgba(11, 37, 69, 0.06);
-    transition: transform 0.26s cubic-bezier(.22,1,.36,1), box-shadow 0.26s ease, border-color 0.26s ease;
-    cursor: pointer;
-    flex: 0 0 196px;
-    overflow: hidden;
+  .v36-cat-scroll:active { cursor: grabbing; }
+  .v36-cat-scroll::-webkit-scrollbar { display: none; }
+
+  @keyframes v36CardRise {
+    0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes v36IconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  .v36-cat-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 0 0 156px;
+    scroll-snap-align: start;
     user-select: none;
+    opacity: 0;
+    animation: v36CardRise 0.45s cubic-bezier(.22,1,.36,1) forwards;
   }
-  .v20-cat-card:hover {
-    transform: translateY(-6px);
+  @media (max-width: 640px) {
+    .v36-cat-col { flex: 0 0 142px; }
+    .v36-showcase-shell { padding: 16px 12px 18px; border-radius: 24px; }
+  }
+  .v36-cat-card {
+    width: 100%;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border: 2px solid #bfdbfe;
+    padding: 9px;
+    box-shadow: 0 10px 22px rgba(11,37,69,0.09);
+    transition: transform 0.25s cubic-bezier(.22,1,.36,1), box-shadow 0.25s ease, border-color 0.25s ease;
+    cursor: pointer;
+    text-align: center;
+  }
+  .v36-cat-card:hover {
+    transform: translateY(-6px) scale(1.02);
     border-color: #1d4ed8;
-    box-shadow: 0 18px 36px rgba(29, 78, 216, 0.18);
+    box-shadow: 0 18px 34px rgba(29,78,216,0.22);
   }
-  .v20-cat-card.active-glow {
-    border-color: #d97706;
-    box-shadow: 0 12px 26px rgba(217, 119, 6, 0.16);
+  .v36-cat-card:active {
+    transform: translateY(-2px) scale(0.98);
   }
-  .v20-trust-pill {
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid rgba(11, 37, 69, 0.12);
-    box-shadow: 0 4px 14px rgba(11, 37, 69, 0.04);
-    transition: transform 0.2s ease, border-color 0.2s ease;
+  .v36-cat-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b2545 0%, #1d4ed8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
   }
-  .v20-trust-pill:hover { transform: translateY(-2px); border-color: rgba(29, 78, 216, 0.35); }
+  .v36-cat-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .v36-cat-card:hover .v36-cat-media img {
+    transform: scale(1.07);
+  }
+  .v36-cat-icon-big {
+    font-size: 30px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.25));
+    animation: v36IconFloat 3.4s ease-in-out infinite;
+  }
+  .v36-cat-icon-badge {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.94);
+    border: 1px solid #bfdbfe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 4px 10px rgba(15,23,42,0.2);
+  }
+  .v36-pill-pointer {
+    width: 0; height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-bottom: 7px solid #1d4ed8;
+    margin-top: 6px;
+  }
+  .v36-pill {
+    padding: 5px 12px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(11,37,69,0.2);
+    white-space: nowrap;
+  }
+  .v36-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .v36-dot {
+    width: 8px; height: 8px; border-radius: 9999px;
+    background: #93c5fd; transition: all 0.25s; cursor: pointer;
+  }
+  .v36-dot.active { width: 24px; background: #1d4ed8; }
+
+  /* Countdown badges */
+  .v36-cd-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 11px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .v36-cd-release {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+  }
+  .v36-cd-offer {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fdba74;
+  }
+
+  /* Upgraded Book & PDF cards (preserve V21 book animation safely) */
   @keyframes v21BookPopIn {
     0% { opacity: 0; transform: translateY(22px) scale(0.95); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .v21-books-grid > article,
-  .eha-v11-store article {
+  .v21-books-grid > article, .eha-v11-store article {
     border-radius: 26px !important;
     overflow: hidden !important;
     opacity: 0;
     animation: v21BookPopIn 0.55s cubic-bezier(.22,1,.36,1) forwards !important;
-    transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease, border-color 0.28s ease !important;
-    border: 1.5px solid rgba(37, 99, 235, 0.14) !important;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07) !important;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease !important;
+    border: 1.5px solid rgba(37,99,235,0.16) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%) !important;
   }
-  .v21-books-grid > article:hover,
-  .eha-v11-store article:hover {
-    transform: translateY(-7px) scale(1.015) !important;
-    border-color: #2563eb !important;
-    box-shadow: 0 20px 42px rgba(37, 99, 235, 0.18) !important;
+  .v21-books-grid > article:hover, .eha-v11-store article:hover {
+    transform: translateY(-6px) !important;
+    border-color: rgba(29,78,216,0.45) !important;
+    box-shadow: 0 22px 42px rgba(15,23,42,0.12) !important;
   }
-  .v21-books-grid > article > div:first-child,
-  .eha-v11-store article > div:first-child {
+  .v21-books-grid > article > div:first-child, .eha-v11-store article > div:first-child {
     aspect-ratio: 16 / 9 !important;
     border-radius: 22px 22px 0 0 !important;
     overflow: hidden !important;
   }
+  /* Upgraded PDF storefront polish */
+  [data-pdf-card], .v36-pdf-enhanced {
+    border-radius: 24px !important;
+    border: 1.5px solid rgba(37,99,235,0.18) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%) !important;
+    box-shadow: 0 12px 28px rgba(11,37,69,0.08) !important;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+  }
+  [data-pdf-card]:hover, .v36-pdf-enhanced:hover {
+    transform: translateY(-6px) !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 22px 42px rgba(29,78,216,0.18) !important;
+  }
 </style>
 <script>
 (function() {
-  const CATS = [
-    { label: 'স্পোকেন ইংলিশ', sub: 'লাইভ ব্যাচ', count: 'কোর্স দেখুন →', route: 'courses', grad: 'linear-gradient(145deg,#0b2545 0%,#1d4ed8 100%)', glow: true, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>' },
-    { label: 'বাচ্চাদের ইংরেজি', sub: 'কিডস ফনিক্স', count: 'সহজ গাইড →', route: 'books', grad: 'linear-gradient(145deg,#1e3a8a 0%,#0284c7 100%)', glow: true, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
-    { label: 'ইংলিশ রিডিং', sub: 'ফনিক্স ও বানান', count: 'কোর্স ও বই →', route: 'courses', grad: 'linear-gradient(145deg,#0f3460 0%,#2563eb 100%)', glow: false, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>' },
-    { label: 'ওয়ান-টু-ওয়ান VIP', sub: 'পার্সোনাল কোচিং', count: 'প্রাইভেট ক্লাস →', route: 'coaching', grad: 'linear-gradient(145deg,#0b2545 0%,#0f766e 100%)', glow: false, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' },
-    { label: 'বই ও স্টাডি গাইড', sub: 'সারা দেশে ডেলিভারি', count: 'বই দেখুন →', route: 'books', grad: 'linear-gradient(145deg,#172554 0%,#1e40af 100%)', glow: false, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
-    { label: 'পেইড পিডিএফ', sub: 'তাৎক্ষণিক ডাউনলোড', count: 'সব PDF →', route: 'pdf', grad: 'linear-gradient(145deg,#0c4a6e 0%,#0369a1 100%)', glow: false, svg: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>' }
-  ];
-
-  let autoPaused = false;
+  const CAT_KEY = 'eha_home_categories';
+  const UP_KEY = 'eha_upcoming_cfg';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   let dragging = false;
+
+  // Original Academy categories (Restored Clean List)
+  function defaultOriginalCats() {
+    return [
+      { id: 'orig-spoken', group: 'কোর্স', icon: '🗣️', title: 'স্পোকেন ইংলিশ', pill: 'কোর্স ভর্তি চলছে', pillType: 'blue', route: 'courses', thumb: '' },
+      { id: 'orig-reading', group: 'কোর্স', icon: '📖', title: 'ইংলিশ রিডিং', pill: 'কোর্স ভর্তি চলছে', pillType: 'blue', route: 'courses', thumb: '' },
+      { id: 'orig-vip', group: 'কোর্স', icon: '👑', title: 'ওয়ান-টু-ওয়ান ভিআইপি', pill: 'সিট সীমিত', pillType: 'emerald', route: 'coaching', thumb: '' },
+      { id: 'orig-rec', group: 'কোর্স', icon: '🎬', title: 'রেকর্ডেড কোর্স', pill: 'ভর্তি চলছে', pillType: 'blue', route: 'courses', thumb: '' },
+      { id: 'orig-books', group: 'বই ও রিসোর্স', icon: '📚', title: 'ছাপা বই', pill: 'অর্ডার চলছে', pillType: 'blue', route: 'books', thumb: '' },
+      { id: 'orig-pdf', group: 'বই ও রিসোর্স', icon: '📄', title: 'পিডিএফ / ই-বুক', pill: 'অর্ডার চলছে', pillType: 'blue', route: 'pdf', thumb: '' },
+      { id: 'orig-free', group: 'বই ও রিসোর্স', icon: '🎁', title: 'ফ্রি রিসোর্স', pill: 'সম্পূর্ণ ফ্রি', pillType: 'emerald', route: 'free', thumb: '' }
+    ];
+  }
+
+  function sanitizeCats(arr) {
+    if (!Array.isArray(arr) || !arr.length) return defaultOriginalCats();
+    // Auto-remove unwanted V34 sample item  if cached
+    const cleaned = arr.filter(c => {
+      const t = String(c?.title || '').toLowerCase();
+      return !(t.includes('us ' + 'accent') && t.includes('phonetics'));
+    });
+    return cleaned.length ? cleaned : defaultOriginalCats();
+  }
+
+  function getCats() {
+    try {
+      const p = JSON.parse(localStorage.getItem(CAT_KEY) || 'null');
+      const hasOldV34Sample = Array.isArray(p) && p.some(c => String(c?.title||'').toLowerCase().includes('us ' + 'accent'));
+      if (hasOldV34Sample) {
+        const fresh = defaultOriginalCats();
+        localStorage.setItem(CAT_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
+      return sanitizeCats(p);
+    } catch (_) {}
+    return defaultOriginalCats();
+  }
+
+  function getUp() {
+    try {
+      const p = JSON.parse(localStorage.getItem(UP_KEY) || 'null');
+      if (p && typeof p === 'object') {
+        p.items = Array.isArray(p.items) ? p.items : [];
+        p.leads = Array.isArray(p.leads) ? p.leads : [];
+        return p;
+      }
+    } catch (_) {}
+    return { items: [], leads: [] };
+  }
+
+  function fmtCountdown(iso) {
+    if (!iso) return '';
+    const target = new Date(iso).getTime();
+    if (isNaN(target)) return '';
+    const diff = target - Date.now();
+    if (diff <= 0) return 'এখনই চালু / সময় শেষ';
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    return (d > 0 ? d + ' দিন ' : '') + h + ' ঘঃ ' + m + ' মিঃ ' + s + ' সেঃ';
+  }
+
+  function fmtDateShort(iso) {
+    if (!iso) return '';
+    try {
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return iso;
+      return dt.toLocaleString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (_) { return iso; }
+  }
 
   window.v20GoRoute = function(r) {
     if (dragging) return;
     if (typeof window.navigate === 'function') { window.navigate(r); return; }
-    if (window.state) {
-      window.state.route = r;
-      if (typeof window.render === 'function') window.render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    if (window.state) { window.state.route = r; if (typeof window.render === 'function') window.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   };
-
-  window.v27ScrollCats = function(dir) {
-    const el = document.getElementById('v27-cat-scroller');
-    if (!el) return;
-    el.scrollBy({ left: dir * 240, behavior: 'smooth' });
+  window.v36ScrollCats = function(dir) {
+    const el = document.getElementById('v36-cat-scroll');
+    if (el) el.scrollBy({ left: dir * 240, behavior: 'smooth' });
   };
+  window.v34ScrollCats = window.v36ScrollCats;
 
-  window.v21ToggleMarqueePause = function() {
-    autoPaused = !autoPaused;
-    const btn = document.getElementById('v21-pause-btn');
-    if (btn) btn.textContent = autoPaused ? '▶ অটো চালু' : '⏸ থামান';
-  };
-
-  function renderCardHTML(c) {
-    return `
-      <div onclick="window.v20GoRoute('${c.route}')" class="v20-cat-card ${c.glow ? 'active-glow' : ''} p-3 text-center">
-        <div class="w-full h-28 rounded-2xl flex flex-col items-center justify-center text-white font-extrabold shadow-inner mb-3" style="background:${c.grad}">
-          <div class="mb-2">${c.svg}</div>
-          <span class="text-[11px] px-2.5 py-0.5 rounded-full" style="background:rgba(255,255,255,0.18);color:#f8fafc;">${c.sub}</span>
+  window.v34OpenNotifyModal = function(title) {
+    let ov = document.getElementById('v34-notify-modal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'v34-notify-modal';
+    ov.className = 'fixed inset-0 z-[99999] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4';
+    ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `
+      <form onsubmit="window.v34SubmitNotify(event,'${esc(title)}')" class="bg-white rounded-3xl border-2 border-blue-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-blue-700">🔔 Notify Me</div>
+            <h3 class="text-lg font-extrabold text-slate-900">${esc(title)}</h3>
+          </div>
+          <button type="button" onclick="document.getElementById('v34-notify-modal').remove()" class="w-8 h-8 rounded-full bg-slate-100 text-xs font-bold">✕</button>
         </div>
-        <div class="text-sm font-extrabold" style="color:#0b2545;">${c.label}</div>
-        <div class="text-[11px] font-bold mt-1" style="color:#1d4ed8;">${c.count}</div>
+        <p class="text-xs text-slate-600">কোর্স, PDF বা বই চালু হলেই আমরা আপনাকে সবার আগে জানিয়ে দেব।</p>
+        <input name="name" required placeholder="আপনার নাম *" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+        <input name="contact" required placeholder="মোবাইল / WhatsApp বা ইমেইল *" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm shadow">✓ আমাকে নোটিফাই করুন</button>
+      </form>`;
+    document.body.appendChild(ov);
+  };
+  window.v34SubmitNotify = function(e, title) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const d = getUp();
+    d.leads.unshift({ id: 'lead-' + Date.now(), itemTitle: title, name: String(f.get('name')||'').trim(), contact: String(f.get('contact')||'').trim(), date: new Date().toISOString().slice(0,10) });
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(UP_KEY, d);
+    else localStorage.setItem(UP_KEY, JSON.stringify(d));
+    document.getElementById('v34-notify-modal')?.remove();
+    alert('✓ ধন্যবাদ! চালু হলেই আমরা আপনাকে জানিয়ে দেব।');
+  };
+
+  function catColHTML(c, idx) {
+    const bg = c.pillType === 'slate' ? '#64748b' : c.pillType === 'emerald' ? '#059669' : c.pillType === 'amber' ? '#d97706' : '#1d4ed8';
+    const icon = c.icon || '🎓';
+    const delay = Math.min(idx * 55, 380);
+    return `
+      <div class="v36-cat-col" style="animation-delay:${delay}ms" onclick="window.v20GoRoute('${esc(c.route||'courses')}')">
+        <div class="v36-cat-card">
+          <div class="v36-cat-media">
+            ${c.thumb
+              ? `<img src="${esc(c.thumb)}" alt="${esc(c.title)}" loading="lazy" /><span class="v36-cat-icon-badge">${esc(icon)}</span>`
+              : `<span class="v36-cat-icon-big" style="animation-delay:${delay}ms">${esc(icon)}</span>`
+            }
+          </div>
+          <div class="text-xs font-extrabold leading-snug" style="color:#0b2545;min-height:32px;display:flex;align-items:center;justify-content:center;">${esc(c.title)}</div>
+        </div>
+        <div class="v36-pill-pointer" style="border-bottom-color:${bg};"></div>
+        <div class="v36-pill" style="background:${bg};">${esc(c.pill||'কোর্স ভর্তি চলছে')}</div>
       </div>`;
   }
 
-  function injectHomepageShowcase() {
+  function enhancePdfCards() {
+    if (!window.state || window.state.route !== 'pdf') return;
+    document.querySelectorAll('main article, #view-root article').forEach(art => {
+      if (!art.classList.contains('v36-pdf-enhanced')) {
+        art.classList.add('v36-pdf-enhanced');
+      }
+    });
+  }
+
+  function tickCountdowns() {
+    document.querySelectorAll('[data-v36-cd]').forEach(el => {
+      const iso = el.getAttribute('data-v36-cd');
+      const prefix = el.getAttribute('data-v36-prefix') || '';
+      const val = fmtCountdown(iso);
+      if (val) el.textContent = prefix + val;
+    });
+  }
+
+  function injectShowcase() {
+    enhancePdfCards();
     if (!window.state || window.state.route !== 'home') {
-      const old = document.getElementById('v20-home-showcase');
-      if (old) old.remove();
+      document.getElementById('v20-home-showcase')?.remove();
+      document.getElementById('v34-upcoming-sec')?.remove();
       return;
     }
-    if (document.getElementById('v20-home-showcase')) return;
     const root = document.getElementById('view-root') || document.querySelector('main');
     if (!root) return;
     const firstSec = root.querySelector('section');
     if (!firstSec || !firstSec.parentElement) return;
 
-    const cardsHTML = CATS.map(renderCardHTML).join('');
-    const sec = document.createElement('section');
-    sec.id = 'v20-home-showcase';
-    sec.className = 'max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-8 space-y-6';
-    sec.innerHTML = `
-      <div class="relative rounded-3xl bg-white/92 backdrop-blur border border-blue-100 shadow-lg p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wide" style="color:#1d4ed8;">একাডেমিক ক্যাটাগরি</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold" style="color:#0b2545;">আপনি যা শিখতে চান তা বেছে নিন</h2>
+    const cats = getCats();
+    const sig = JSON.stringify(cats.map(c => [c.id, c.icon, c.title, c.pill, c.pillType, !!c.thumb]));
+    let sec = document.getElementById('v20-home-showcase');
+    if (!sec || sec.dataset.sig !== sig) {
+      if (!sec) {
+        sec = document.createElement('section');
+        sec.id = 'v20-home-showcase';
+        sec.className = 'max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-6';
+        firstSec.parentElement.insertBefore(sec, firstSec.nextSibling);
+      }
+      sec.dataset.sig = sig;
+      sec.innerHTML = `
+        <div class="v36-showcase-shell">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+            <div class="flex items-center gap-4 text-sm font-extrabold" style="color:#0b2545;">
+              <span>🎓 কোর্স</span>
+              <span style="color:#94a3b8;">|</span>
+              <span>📖 বই ও রিসোর্স</span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="window.v36ScrollCats(-1)" class="w-9 h-9 rounded-full bg-white hover:bg-blue-700 hover:text-white text-blue-900 font-extrabold shadow border border-blue-200 transition">‹</button>
+              <button type="button" onclick="window.v36ScrollCats(1)" class="w-9 h-9 rounded-full bg-white hover:bg-blue-700 hover:text-white text-blue-900 font-extrabold shadow border border-blue-200 transition">›</button>
+            </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="window.v27ScrollCats(-1)" class="w-9 h-9 rounded-full bg-blue-50 hover:bg-blue-700 hover:text-white text-blue-900 font-extrabold text-lg border border-blue-200 transition" aria-label="Left">‹</button>
-            <button type="button" onclick="window.v27ScrollCats(1)" class="w-9 h-9 rounded-full bg-blue-50 hover:bg-blue-700 hover:text-white text-blue-900 font-extrabold text-lg border border-blue-200 transition" aria-label="Right">›</button>
-            <button id="v21-pause-btn" type="button" onclick="window.v21ToggleMarqueePause()" class="px-3.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-700 hover:text-white text-blue-900 text-xs font-bold transition shadow-sm border border-blue-200">⏸ থামান</button>
+          <div id="v36-cat-scroll" class="v36-cat-scroll">${cats.map(catColHTML).join('')}</div>
+          <div class="v36-dots" id="v36-cat-dots">
+            <span class="v36-dot active" onclick="document.getElementById('v36-cat-scroll')?.scrollTo({left:0,behavior:'smooth'})"></span>
+            <span class="v36-dot" onclick="document.getElementById('v36-cat-scroll')?.scrollTo({left:320,behavior:'smooth'})"></span>
+            <span class="v36-dot" onclick="const s=document.getElementById('v36-cat-scroll');if(s)s.scrollTo({left:s.scrollWidth,behavior:'smooth'})"></span>
           </div>
-        </div>
-        <div id="v27-cat-scroller" class="v27-cat-scroller">
-          ${cardsHTML}
-          ${cardsHTML}
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-2 pt-4 border-t border-slate-100">
-          ${[
-            ['✓', '১০০% অরিজিনাল', 'সরাসরি একাডেমি থেকে'],
-            ['▣', 'সারাদেশে ডেলিভারি', 'হোম ডেলিভারি সুবিধা'],
-            ['৳', 'ক্যাশ অন ডেলিভারি', 'হাতে পেয়ে মূল্য দিন'],
-            ['☎', '২৪/৭ সহায়তা', 'WhatsApp-এ সাহায্য'],
-            ['★', 'কম্বো অফার', 'একসাথে বিশেষ ছাড়']
-          ].map(t => `
-            <div class="v20-trust-pill px-3 py-2.5 flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0" style="background:#eff6ff;color:#0b2545;">${t[0]}</span>
+        </div>`;
+
+      const sc = document.getElementById('v36-cat-scroll');
+      if (sc) {
+        let down = false, sx = 0, sl = 0, moved = false;
+        sc.addEventListener('mousedown', (e) => { down = true; moved = false; sx = e.pageX - sc.offsetLeft; sl = sc.scrollLeft; });
+        window.addEventListener('mouseup', () => { if (down) { down = false; setTimeout(() => { dragging = false; }, 60); } });
+        sc.addEventListener('mousemove', (e) => {
+          if (!down) return;
+          const w = (e.pageX - sc.offsetLeft) - sx;
+          if (Math.abs(w) > 6) { moved = true; dragging = true; }
+          if (moved) { e.preventDefault(); sc.scrollLeft = sl - w * 1.3; }
+        });
+        sc.addEventListener('scroll', () => {
+          const max = Math.max(1, sc.scrollWidth - sc.clientWidth);
+          const ratio = sc.scrollLeft / max;
+          const dots = document.querySelectorAll('#v36-cat-dots .v36-dot');
+          dots.forEach(d => d.classList.remove('active'));
+          const idx = ratio < 0.33 ? 0 : ratio < 0.72 ? 1 : 2;
+          if (dots[idx]) dots[idx].classList.add('active');
+        }, { passive: true });
+      }
+    }
+
+    // Upcoming Courses / PDFs / Books with Release Date & Offer Countdown
+    const up = getUp();
+    if (up.items.length) {
+      let upSec = document.getElementById('v34-upcoming-sec');
+      const uSig = JSON.stringify(up.items);
+      if (!upSec || upSec.dataset.sig !== uSig) {
+        if (!upSec) {
+          upSec = document.createElement('section');
+          upSec.id = 'v34-upcoming-sec';
+          upSec.className = 'max-w-7xl mx-auto px-4 sm:px-6 pb-8';
+          sec.parentElement.insertBefore(upSec, sec.nextSibling);
+        }
+        upSec.dataset.sig = uSig;
+        upSec.innerHTML = `
+          <div class="bg-white rounded-3xl border border-blue-100 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <div class="text-xs font-bold" style="color:#0b2545;">${t[1]}</div>
-                <div class="text-[10px] text-slate-500">${t[2]}</div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-600 uppercase">● Coming Soon & Offers</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold" style="color:#0b2545;">আপকামিং কোর্স, PDF ও বই</h2>
               </div>
-            </div>`).join('')}
-        </div>
-      </div>`;
-    firstSec.parentElement.insertBefore(sec, firstSec.nextSibling);
-
-    // Enable smooth mouse drag + wheel + touch swipe
-    const scroller = document.getElementById('v27-cat-scroller');
-    if (scroller) {
-      let isDown = false, startX = 0, scrollLeft = 0, moved = false;
-      scroller.addEventListener('mousedown', (e) => {
-        isDown = true; moved = false;
-        startX = e.pageX - scroller.offsetLeft;
-        scrollLeft = scroller.scrollLeft;
-      });
-      window.addEventListener('mouseup', () => {
-        if (isDown) { isDown = false; setTimeout(() => { dragging = false; }, 60); }
-      });
-      scroller.addEventListener('mousemove', (e) => {
-        if (!isDown) return;
-        const x = e.pageX - scroller.offsetLeft;
-        const walk = x - startX;
-        if (Math.abs(walk) > 6) { moved = true; dragging = true; }
-        if (moved) { e.preventDefault(); scroller.scrollLeft = scrollLeft - walk * 1.3; }
-      });
-      scroller.addEventListener('mouseenter', () => { scroller.dataset.hover = '1'; });
-      scroller.addEventListener('mouseleave', () => { scroller.dataset.hover = '0'; });
-
-      // Gentle auto-scroll that yields immediately to user hover/drag
-      setInterval(() => {
-        if (autoPaused || scroller.dataset.hover === '1' || isDown) return;
-        scroller.scrollLeft += 1.2;
-        if (scroller.scrollLeft >= scroller.scrollWidth / 2) scroller.scrollLeft = 0;
-      }, 28);
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${up.items.map(it => {
+                const typeLbl = it.type === 'pdf' ? 'UPCOMING PDF' : it.type === 'book' ? 'UPCOMING BOOK' : 'LIVE / VIDEO COURSE';
+                const statusLbl = it.statusLabel || 'শীঘ্রই আসছে';
+                return `
+                <article class="rounded-2xl border border-blue-100 overflow-hidden bg-gradient-to-b from-white to-blue-50/40 shadow-sm hover:shadow-lg transition flex flex-col">
+                  <div class="relative w-full" style="aspect-ratio:16/9;background:linear-gradient(135deg,#0b2545,#1d4ed8);">
+                    ${it.thumb ? `<img src="${esc(it.thumb)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-white font-extrabold text-sm px-4 text-center">${esc(it.title)}</div>`}
+                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white text-rose-600 text-[10px] font-extrabold shadow">● ${typeLbl}</span>
+                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-blue-700 text-white text-[10px] font-extrabold shadow">${esc(statusLbl)}</span>
+                  </div>
+                  <div class="p-4 flex flex-col gap-2 flex-1">
+                    <div class="text-base font-extrabold text-slate-900">${esc(it.title)}</div>
+                    ${it.releaseAt ? `<div class="v36-cd-box v36-cd-release" data-v36-cd="${esc(it.releaseAt)}" data-v36-prefix="⏳ রিলিজ: ">⏳ রিলিজ: ${esc(fmtCountdown(it.releaseAt))}</div>` : ''}
+                    ${it.offerEndAt ? `<div class="v36-cd-box v36-cd-offer" data-v36-cd="${esc(it.offerEndAt)}" data-v36-prefix="🔥 অফার শেষ: ">🔥 অফার শেষ: ${esc(fmtCountdown(it.offerEndAt))}</div>` : ''}
+                    ${it.releaseAt ? `<div class="text-[11px] text-slate-600">📅 রিলিজ তারিখ: ${esc(fmtDateShort(it.releaseAt))}</div>` : (it.startDate ? `<div class="text-xs text-slate-600">📅 ${esc(it.startDate)}</div>` : '')}
+                    ${it.schedule ? `<div class="text-xs text-slate-600">⏰ ${esc(it.schedule)}</div>` : ''}
+                    ${it.bonus ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">${esc(it.bonus)}</div>` : ''}
+                    <div class="flex items-center justify-between pt-3 mt-auto border-t border-blue-100">
+                      <span class="text-sm font-extrabold text-blue-900">${esc(statusLbl)}</span>
+                      <button type="button" onclick="window.v34OpenNotifyModal('${esc(it.title)}')" class="px-5 py-2 rounded-full bg-blue-800 hover:bg-blue-900 text-white text-xs font-extrabold shadow transition">🔔 Notify me</button>
+                    </div>
+                  </div>
+                </article>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
     }
   }
 
-  setInterval(injectHomepageShowcase, 700);
+  setInterval(injectShowcase, 700);
+  setInterval(tickCountdowns, 1000);
 })();
 </script>
 <!-- EHA_V20_SHOWCASE_END -->
@@ -7466,6 +7744,39 @@
   function getExtras() {
     try { return JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}') || {}; } catch (_) { return {}; }
   }
+  function toEmbed(raw) {
+    const s = String(raw || '').trim();
+    const yt = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+    if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
+    const vl = s.match(/vidlify\.to\/(?:v|e|embed)\/([A-Za-z0-9_-]{6,})/i);
+    if (vl) return 'https://vidlify.to/e/' + vl[1];
+    const gd = s.match(/drive\.google\.com\/file\/d\/([^\/]+)/i);
+    if (gd) return 'https://drive.google.com/file/d/' + gd[1] + '/preview';
+    return s;
+  }
+
+  window.v29PlayFbVideo = function(url, title) {
+    const emb = toEmbed(url);
+    if (!emb) return;
+    let ov = document.getElementById('v29-fb-vid-modal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'v29-fb-vid-modal';
+    ov.className = 'fixed inset-0 z-[99999] flex items-center justify-center p-4';
+    ov.style.background = 'rgba(11,37,69,0.88)';
+    ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `
+      <div class="w-full max-w-2xl rounded-3xl overflow-hidden bg-black shadow-2xl border-2 border-blue-400">
+        <div class="flex items-center justify-between px-4 py-2.5" style="background:#0b2545;color:#fff;">
+          <div class="text-sm font-extrabold">${esc(title||'শিক্ষার্থীর ভিডিও ফিডব্যাক')}</div>
+          <button type="button" onclick="document.getElementById('v29-fb-vid-modal').remove()" class="w-8 h-8 rounded-full font-bold" style="background:rgba(255,255,255,0.2);color:#fff;">✕</button>
+        </div>
+        <div class="w-full" style="aspect-ratio:16/9;">
+          ${emb.endsWith('.mp4') ? `<video src="${esc(emb)}" controls autoplay class="w-full h-full"></video>` : `<iframe src="${esc(emb)}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`}
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+  };
 
   window.v27ShowLiveEnrollModal = function(title, waUrl, platform) {
     let ov = document.getElementById('v27-wa-enroll-modal');
@@ -7493,31 +7804,61 @@
     if (!matchKey && Object.keys(allEx).length === 1) matchKey = Object.keys(allEx)[0];
     if (!matchKey) return;
     const ex = allEx[matchKey];
-    if (!ex || (!ex.includedExtra && !ex.notIncluded && !(ex.feedbacks && ex.feedbacks.length) && !ex.secretWhatsappUrl)) return;
+    if (!ex) return;
+
+    const whoFor = String(ex.whoIsFor||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const notInc = String(ex.notIncluded||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const highs = String(ex.highlights||'').split(',').map(s=>s.trim()).filter(Boolean);
+    const fbs = Array.isArray(ex.feedbacks) ? ex.feedbacks : [];
+    const desc = String(ex.fullDescription||'').trim();
+    if (!whoFor.length && !notInc.length && !highs.length && !fbs.length && !desc) return;
 
     const host = document.querySelector('#view-root main, #view-root section, main') || document.getElementById('view-root');
     if (!host) return;
-    const fbs = Array.isArray(ex.feedbacks) ? ex.feedbacks : [];
-    const inc = String(ex.includedExtra||'').split('\n').map(s=>s.trim()).filter(Boolean);
-    const notInc = String(ex.notIncluded||'').split('\n').map(s=>s.trim()).filter(Boolean);
 
     const card = document.createElement('div');
     card.id = 'v27-cd-extras';
-    card.className = 'max-w-5xl mx-auto px-4 my-6 space-y-4';
+    card.className = 'max-w-6xl mx-auto px-4 my-8 space-y-5';
     card.innerHTML = `
-      ${(inc.length || notInc.length) ? `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${inc.length ? `<div class="bg-white rounded-2xl border border-emerald-200 p-5 shadow-sm"><h4 class="text-sm font-extrabold text-emerald-800 mb-2">✅ এই কোর্স থেকে যা যা শিখবেন</h4><ul class="space-y-1.5 text-sm text-slate-700">${inc.map(i=>`<li>• ${esc(i)}</li>`).join('')}</ul></div>` : ''}
-          ${notInc.length ? `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><h4 class="text-sm font-extrabold text-slate-800 mb-2">ℹ️ যা যা শেখানো হবে না / প্রয়োজন নেই</h4><ul class="space-y-1.5 text-sm text-slate-600">${notInc.map(i=>`<li>• ${esc(i)}</li>`).join('')}</ul></div>` : ''}
+      ${highs.length ? `
+        <div class="flex flex-wrap gap-2">
+          ${highs.map(h => `<span class="px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-xs font-extrabold">✓ ${esc(h)}</span>`).join('')}
         </div>` : ''}
+
+      ${desc ? `
+        <div class="bg-white rounded-3xl border border-blue-100 p-6 shadow-sm space-y-2">
+          <h3 class="text-lg font-extrabold" style="color:#0b2545;">📖 কোর্সটি সম্পর্কে বিস্তারিত</h3>
+          <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${esc(desc)}</div>
+        </div>` : ''}
+
+      ${(whoFor.length || notInc.length) ? `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${whoFor.length ? `<div class="bg-white rounded-3xl border border-blue-200 p-5 shadow-sm"><h4 class="text-sm font-extrabold text-blue-900 mb-2.5">🎯 এই কোর্সটি কাদের জন্য</h4><ul class="space-y-1.5 text-sm text-slate-700">${whoFor.map(i=>`<li class="flex gap-2"><span class="text-blue-600 font-bold">✓</span><span>${esc(i)}</span></li>`).join('')}</ul></div>` : ''}
+          ${notInc.length ? `<div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm"><h4 class="text-sm font-extrabold text-slate-800 mb-2.5">ℹ️ যা যা শেখানো হবে না / প্রয়োজন নেই</h4><ul class="space-y-1.5 text-sm text-slate-600">${notInc.map(i=>`<li class="flex gap-2"><span class="text-slate-400 font-bold">•</span><span>${esc(i)}</span></li>`).join('')}</ul></div>` : ''}
+        </div>` : ''}
+
       ${fbs.length ? `
-        <div class="bg-white rounded-2xl border border-blue-200 p-5 shadow-sm space-y-3">
-          <h4 class="text-base font-extrabold text-slate-900">💬 এই কোর্সের শিক্ষার্থীদের ফিডব্যাক</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="bg-white rounded-3xl border border-blue-100 p-6 shadow-sm space-y-4">
+          <h3 class="text-lg font-extrabold" style="color:#0b2545;">⭐ এই কোর্সের শিক্ষার্থীদের ফিডব্যাক ও অভিজ্ঞতা</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             ${fbs.map(fb => `
-              <div class="rounded-xl border border-blue-100 bg-slate-50 p-3 text-xs space-y-1.5">
-                <div class="font-extrabold text-blue-900">${esc(fb.name)}</div>
-                ${fb.type==='image' ? `<img src="${esc(fb.content)}" class="w-full rounded-lg border object-cover" />` : fb.type==='video' ? `<a href="${esc(fb.content)}" target="_blank" class="inline-block px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold">▶ ভিডিও ফিডব্যাক দেখুন</a>` : `<p class="text-slate-700">${esc(fb.content)}</p>`}
+              <div class="rounded-2xl border border-blue-100 bg-slate-50/70 p-4 flex flex-col gap-2.5 shadow-sm">
+                <div class="flex items-center gap-3">
+                  ${fb.photo ? `<img src="${esc(fb.photo)}" alt="${esc(fb.name)}" class="w-11 h-11 rounded-full object-cover border-2 border-blue-200" />` : `<div class="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-white" style="background:#0b2545;">${esc((fb.name||'S')[0])}</div>`}
+                  <div>
+                    <div class="text-sm font-extrabold text-slate-900">${esc(fb.name)}</div>
+                    <div class="text-xs text-amber-500 font-bold">${'★'.repeat(Number(fb.rating||5))}${'☆'.repeat(5-Number(fb.rating||5))}</div>
+                    ${fb.meta ? `<div class="text-[11px] text-slate-500">${esc(fb.meta)}</div>` : ''}
+                  </div>
+                </div>
+                ${(fb.text||fb.content) ? `<p class="text-sm text-slate-700 leading-relaxed">${esc(fb.text||fb.content)}</p>` : ''}
+                ${fb.videoUrl ? `
+                  <div onclick="window.v29PlayFbVideo('${esc(fb.videoUrl)}','${esc(fb.name)}')" class="relative rounded-xl overflow-hidden cursor-pointer mt-auto border border-blue-200" style="aspect-ratio:16/9;background:linear-gradient(135deg,#0b2545,#1d4ed8);">
+                    ${fb.videoThumb ? `<img src="${esc(fb.videoThumb)}" class="w-full h-full object-cover" />` : ''}
+                    <div class="absolute inset-0 flex items-center justify-center" style="background:rgba(11,37,69,0.35);">
+                      <span class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg text-base">▶</span>
+                    </div>
+                  </div>` : ''}
               </div>`).join('')}
           </div>
         </div>` : ''}
@@ -7529,5 +7870,970 @@
 })();
 </script>
 <!-- EHA_V27_SITE_COURSE_EXTRAS_END -->
+
+<!-- EHA_V34_CLEAN_YT_START -->
+<style>
+  .v34-yt-shell { position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; border-radius: 14px; }
+  .v34-yt-controls {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 15;
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(11,37,69,0.92) 100%);
+    color: #fff; font-family: system-ui, sans-serif;
+  }
+  .v34-yt-btn { background: transparent; border: none; color: #fff; cursor: pointer; font-size: 16px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+  .v34-yt-btn:hover { background: rgba(255,255,255,0.16); }
+  .v34-yt-range { flex: 1; accent-color: #2563eb; cursor: pointer; height: 5px; }
+</style>
+<script>
+(function() {
+  // Load official YouTube IFrame API once
+  if (!window.YT && !document.getElementById('v34-yt-api-script')) {
+    const s = document.createElement('script');
+    s.id = 'v34-yt-api-script';
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  }
+  function extractYT(raw) {
+    const m = String(raw || '').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+    return m ? m[1] : null;
+  }
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  window.v34MountCleanYT = function(container, videoId) {
+    if (!container || !videoId) return;
+    const pid = 'v34-yt-' + Math.random().toString(36).slice(2, 9);
+    container.innerHTML = `
+      <div class="v34-yt-shell" id="${pid}-wrap">
+        <div id="${pid}" style="width:100%;height:100%;pointer-events:none;"></div>
+        <div id="${pid}-tap" style="position:absolute;inset:0 0 46px 0;z-index:10;cursor:pointer;"></div>
+        <div class="v34-yt-controls">
+          <button type="button" class="v34-yt-btn" id="${pid}-play">⏸</button>
+          <input type="range" min="0" max="100" value="0" class="v34-yt-range" id="${pid}-seek" />
+          <span id="${pid}-time" style="font-size:11px;font-weight:700;min-width:40px;text-align:right;">0:00</span>
+          <button type="button" class="v34-yt-btn" id="${pid}-mute">🔊</button>
+          <button type="button" class="v34-yt-btn" id="${pid}-fs">⛶</button>
+        </div>
+      </div>`;
+
+    let player = null;
+    function init() {
+      if (!window.YT || !window.YT.Player) { setTimeout(init, 180); return; }
+      player = new window.YT.Player(pid, {
+        videoId,
+        host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, controls: 0, modestbranding: 1, rel: 0, iv_load_policy: 3, playsinline: 1, fs: 0, disablekb: 0 },
+        events: {
+          onReady: () => {
+            const playBtn = document.getElementById(pid + '-play');
+            const muteBtn = document.getElementById(pid + '-mute');
+            const seek = document.getElementById(pid + '-seek');
+            const tEl = document.getElementById(pid + '-time');
+            const tap = document.getElementById(pid + '-tap');
+            const wrap = document.getElementById(pid + '-wrap');
+            const fsBtn = document.getElementById(pid + '-fs');
+
+            const togglePlay = () => {
+              if (!player) return;
+              const st = player.getPlayerState();
+              if (st === 1) { player.pauseVideo(); if (playBtn) playBtn.textContent = '▶'; }
+              else { player.playVideo(); if (playBtn) playBtn.textContent = '⏸'; }
+            };
+            if (playBtn) playBtn.onclick = togglePlay;
+            if (tap) tap.onclick = togglePlay;
+            if (muteBtn) muteBtn.onclick = () => {
+              if (!player) return;
+              if (player.isMuted()) { player.unMute(); muteBtn.textContent = '🔊'; }
+              else { player.mute(); muteBtn.textContent = '🔇'; }
+            };
+            if (fsBtn && wrap) fsBtn.onclick = () => {
+              if (document.fullscreenElement) document.exitFullscreen();
+              else if (wrap.requestFullscreen) wrap.requestFullscreen();
+            };
+            if (seek) seek.oninput = () => {
+              if (!player) return;
+              const d = player.getDuration() || 0;
+              if (d > 0) player.seekTo((Number(seek.value) / 100) * d, true);
+            };
+            setInterval(() => {
+              if (!player || !document.getElementById(pid)) return;
+              const d = player.getDuration() || 0, c = player.getCurrentTime() || 0;
+              if (d > 0 && seek) seek.value = String((c / d) * 100);
+              if (tEl && d > 0) tEl.textContent = '-' + fmtTime(d - c);
+            }, 500);
+          }
+        }
+      });
+    }
+    init();
+  };
+
+  // Automatically upgrade video modal iframes (Reels & Feedback modals) to clean custom YouTube skin!
+  setInterval(() => {
+    document.querySelectorAll('#v27-vr-modal iframe, #v29-fb-vid-modal iframe').forEach(ifr => {
+      if (ifr.dataset.v34Up) return;
+      const vid = extractYT(ifr.src);
+      if (!vid) return;
+      ifr.dataset.v34Up = '1';
+      const parent = ifr.parentElement;
+      if (parent) window.v34MountCleanYT(parent, vid);
+    });
+  }, 300);
+})();
+</script>
+<!-- EHA_V34_CLEAN_YT_END -->
+<!-- EHA_V35_MANUAL_PAYMENT_START -->
+<style id="eha-v35-pay-css">
+  .eha-v35-pay-wrap {
+    font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 6px 0 14px;
+  }
+  .eha-v35-pm-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    background: #ffffff;
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .eha-v35-pm-card.is-active {
+    border-color: #2563eb;
+    box-shadow: 0 8px 24px -10px rgba(37, 99, 235, 0.35);
+  }
+  .eha-v35-pm-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 15px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .eha-v35-pm-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .eha-v35-radio {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2px solid #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+  .eha-v35-pm-card.is-active .eha-v35-radio {
+    border-color: #2563eb;
+  }
+  .eha-v35-radio::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #2563eb;
+    transform: scale(0);
+    transition: transform .15s;
+  }
+  .eha-v35-pm-card.is-active .eha-v35-radio::after {
+    transform: scale(1);
+  }
+  .eha-v35-pm-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .eha-v35-pm-sub {
+    font-size: 11px;
+    color: #475569;
+    font-weight: 600;
+  }
+  .eha-v35-pm-badge {
+    width: 34px;
+    height: 26px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .12);
+  }
+  .eha-v35-pm-body {
+    padding: 0 12px 12px;
+    display: none;
+  }
+  .eha-v35-pm-card.is-active .eha-v35-pm-body {
+    display: block;
+  }
+  .eha-v35-grad-box {
+    border-radius: 14px;
+    overflow: hidden;
+    color: #fff;
+    position: relative;
+    background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+  .eha-v35-grad-top {
+    padding: 15px 16px 14px;
+    position: relative;
+  }
+  .eha-v35-grad-top::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.16) 1.2px, transparent 1.2px);
+    background-size: 12px 12px;
+    pointer-events: none;
+    opacity: .65;
+  }
+  .eha-v35-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .eha-v35-logo-sq {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,.15);
+  }
+  .eha-v35-amt-lbl {
+    font-size: 11px;
+    opacity: .92;
+    margin-top: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .eha-v35-amt-val {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+    line-height: 1.15;
+    position: relative;
+    z-index: 1;
+    font-family: 'Tinos', 'Times New Roman', serif;
+  }
+  .eha-v35-grad-foot {
+    background: #ffffff;
+    color: #334155;
+    padding: 12px 14px 14px;
+    border: 1px solid #e2e8f0;
+    border-top: 0;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+  }
+  .eha-v35-num-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 11px;
+  }
+  .eha-v35-num-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    font-family: 'Tinos', 'Times New Roman', serif;
+    cursor: pointer;
+  }
+  .eha-v35-num-chip:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+  }
+  .eha-v35-open-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    color: #fff;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, .45);
+    transition: transform .12s, filter .12s;
+  }
+  .eha-v35-open-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .eha-v35-verified-bar {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    border: 1.5px solid #10b981;
+    color: #065f46;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  /* Modal */
+  #eha-v35-modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: rgba(15, 23, 42, .58);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+  }
+  #eha-v35-modal-bg.open {
+    display: flex;
+  }
+  .eha-v35-modal {
+    width: 100%;
+    max-width: 420px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 28px 64px -18px rgba(15, 23, 42, .55);
+    animation: ehaV35Pop .2s ease-out;
+  }
+  @keyframes ehaV35Pop {
+    from { opacity: 0; transform: scale(.94) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .eha-v35-m-head {
+    padding: 18px 18px 16px;
+    color: #fff;
+    position: relative;
+  }
+  .eha-v35-m-head::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.16) 1.2px, transparent 1.2px);
+    background-size: 12px 12px;
+    pointer-events: none;
+    opacity: .6;
+  }
+  .eha-v35-m-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 0;
+    background: rgba(255,255,255,.22);
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .eha-v35-m-close:hover { background: rgba(255,255,255,.35); }
+  .eha-v35-num-box {
+    position: relative;
+    z-index: 1;
+    margin-top: 12px;
+    background: rgba(255,255,255,.16);
+    border: 1.5px solid rgba(255,255,255,.38);
+    border-radius: 13px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .eha-v35-num-box.selected {
+    background: rgba(255,255,255,.26);
+    border-color: #fff;
+  }
+  .eha-v35-num-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .eha-v35-copy-btn {
+    border: 0;
+    background: #ffffff;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    white-space: nowrap;
+  }
+  .eha-v35-m-body {
+    padding: 16px 18px 18px;
+  }
+  .eha-v35-qr-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .eha-v35-qr-wrap img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #fff;
+    padding: 4px;
+    border: 1px solid #e2e8f0;
+  }
+  .eha-v35-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .eha-v35-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12.5px;
+    color: #1e293b;
+    line-height: 1.45;
+  }
+  .eha-v35-step-num {
+    width: 21px;
+    height: 21px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-family: 'Tinos', 'Times New Roman', serif;
+  }
+  .eha-v35-field {
+    margin-bottom: 11px;
+  }
+  .eha-v35-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 5px;
+  }
+  .eha-v35-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1.5px solid #cbd5e1;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+    box-sizing: border-box;
+    font-family: 'Tinos', 'Times New Roman', serif;
+  }
+  .eha-v35-field input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.14);
+  }
+</style>
+
+<div id="eha-v35-modal-bg" onclick="if(event.target===this)window.ehaV35CloseModal();">
+  <div class="eha-v35-modal" id="eha-v35-modal-inner"></div>
+</div>
+
+<script id="eha-v35-pay-js">
+(function(){
+  const CFG_KEY = 'eha_payment_gateway_v35';
+  const DEFAULT_CFG = {
+    mode: 'manual',
+    requireTrx: true,
+    methods: {
+      bkash: {
+        enabled: true,
+        name: 'বিকাশ',
+        brand: 'bKash',
+        accountType: 'Personal',
+        numbers: ['01947788556', '01627726956'],
+        ussd: '*247#',
+        action: 'Send Money',
+        qrUrl: '',
+        note: 'নিচের নম্বরে টাকা পাঠিয়ে Transaction ID দিন। যাচাইয়ের পর আপনার অর্ডার কনফার্ম হবে।',
+        gradient: 'linear-gradient(135deg, #e2136e 0%, #a50a4f 100%)',
+        accent: '#e2136e'
+      },
+      nagad: {
+        enabled: true,
+        name: 'নগদ',
+        brand: 'Nagad',
+        accountType: 'Personal',
+        numbers: ['01947788556', '01627726956'],
+        ussd: '*167#',
+        action: 'Send Money',
+        qrUrl: '',
+        note: 'নিচের নম্বরে টাকা পাঠিয়ে Transaction ID দিন। যাচাইয়ের পর আপনার অর্ডার কনফার্ম হবে।',
+        gradient: 'linear-gradient(135deg, #f7542b 0%, #c92020 100%)',
+        accent: '#ee4326'
+      },
+      rocket: {
+        enabled: true,
+        name: 'রকেট',
+        brand: 'Rocket',
+        accountType: 'Personal',
+        numbers: ['01947788556', '01627726956'],
+        ussd: '*322#',
+        action: 'Send Money',
+        qrUrl: '',
+        note: 'নিচের নম্বরে টাকা পাঠিয়ে Transaction ID দিন। যাচাইয়ের পর আপনার অর্ডার কনফার্ম হবে।',
+        gradient: 'linear-gradient(135deg, #8c3494 0%, #5c1966 100%)',
+        accent: '#8c3494'
+      },
+      cod: {
+        enabled: true,
+        name: 'Cash on delivery',
+        note: 'শুধুমাত্র হার্ডকপি বই হাতে পেয়ে টাকা পরিশোধ করুন।'
+      }
+    }
+  };
+
+  function getCfg() {
+    try {
+      const raw = localStorage.getItem(CFG_KEY);
+      if (!raw) return DEFAULT_CFG;
+      const parsed = JSON.parse(raw);
+      return {
+        ...DEFAULT_CFG,
+        ...parsed,
+        methods: {
+          bkash: { ...DEFAULT_CFG.methods.bkash, ...(parsed.methods?.bkash || {}) },
+          nagad: { ...DEFAULT_CFG.methods.nagad, ...(parsed.methods?.nagad || {}) },
+          rocket: { ...DEFAULT_CFG.methods.rocket, ...(parsed.methods?.rocket || {}) },
+          cod: { ...DEFAULT_CFG.methods.cod, ...(parsed.methods?.cod || {}) }
+        }
+      };
+    } catch (e) {
+      return DEFAULT_CFG;
+    }
+  }
+
+  function svgLogo(key, color) {
+    if (key === 'bkash') {
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12.5 3.5L9.2 12.6L4.5 9.8L12.5 3.5Z" fill="${color}"/><path d="M12.5 3.5L19.8 11.1L13.1 13.7L9.2 12.6L12.5 3.5Z" fill="${color}" opacity=".85"/><path d="M9.2 12.6L13.1 13.7L10.3 20.5L6.5 14.9L9.2 12.6Z" fill="${color}" opacity=".7"/><path d="M13.1 13.7L18.2 15.2L10.3 20.5L13.1 13.7Z" fill="${color}" opacity=".9"/></svg>`;
+    }
+    if (key === 'nagad') {
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="${color}" stroke-width="2.5"/><path d="M12 5.5C15.5 6.8 17.5 10 16.5 13.5C15.5 16.8 12.2 18.2 9.2 17.1C11.8 16.1 13.4 13.9 13.2 11.1C13 8.8 11.7 7.1 9.8 6.1" fill="${color}"/><circle cx="10.2" cy="12" r="2.2" fill="#f59e0b"/></svg>`;
+    }
+    return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M14.5 4.5C17.8 4.5 19.5 6.2 19.5 9.5C19.5 12.8 14.5 17 11.2 18.2L5.8 12.8C7 9.5 11.2 4.5 14.5 4.5Z" fill="${color}"/><circle cx="14.2" cy="9.8" r="1.8" fill="#fff"/><path d="M6.2 13.8L4 19.8L10.1 17.6" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  }
+
+  function getOrderTotal(form) {
+    try {
+      if (window.state && Array.isArray(window.state.cart) && window.state.cart.length) {
+        return window.state.cart.reduce((s, x) => s + Number(x.price || 0) * Number(x.qty || 1), 0);
+      }
+      const aside = form ? form.closest('section, div')?.parentElement?.querySelector('aside') : document.querySelector('aside');
+      if (aside) {
+        const m = (aside.innerText || '').match(/৳\s*([\d,]+(?:\.\d+)?)/g);
+        if (m && m.length) {
+          const last = m[m.length - 1].replace(/[৳,\s]/g, '');
+          const n = parseFloat(last);
+          if (!isNaN(n) && n > 0) return n;
+        }
+      }
+    } catch (e) {}
+    return 0;
+  }
+
+  function isBookOnly() {
+    return !(window.state && Array.isArray(window.state.cart) && window.state.cart.length);
+  }
+
+  function fmtBDT(n) {
+    const val = Number(n || 0);
+    return '৳' + val.toLocaleString('en-US', { minimumFractionDigits: val % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  }
+
+  window.ehaV35SelectedMethod = window.ehaV35SelectedMethod || 'bkash';
+  window.ehaV35SelectedNumber = window.ehaV35SelectedNumber || '';
+  window.ehaV35PayData = window.ehaV35PayData || null;
+
+  window.ehaV35CopyText = function(txt, btnEl) {
+    const done = () => {
+      if (btnEl) {
+        const old = btnEl.innerText;
+        btnEl.innerText = 'কপি হয়েছে ✓';
+        btnEl.style.background = '#dcfce7';
+        btnEl.style.color = '#166534';
+        setTimeout(() => {
+          btnEl.innerText = old;
+          btnEl.style.background = '';
+          btnEl.style.color = '';
+        }, 1600);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(() => {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta); done();
+      });
+    } else {
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+  };
+
+  window.ehaV35SelectMethod = function(key) {
+    window.ehaV35SelectedMethod = key;
+    if (key === 'cod') {
+      window.bookPayment = 'cod';
+      window.ehaV35PayData = null;
+    } else {
+      window.bookPayment = 'online';
+      if (window.ehaV35PayData && window.ehaV35PayData.method !== key) {
+        window.ehaV35PayData = null;
+      }
+    }
+    window.ehaV35RenderWidget();
+  };
+
+  window.ehaV35OpenModal = function(key) {
+    const cfg = getCfg();
+    const m = cfg.methods[key];
+    if (!m || key === 'cod') return;
+    window.ehaV35SelectedMethod = key;
+    const nums = (Array.isArray(m.numbers) ? m.numbers : []).map(x => String(x || '').trim()).filter(Boolean);
+    if (!nums.length) nums.push('01947788556', '01627726956');
+    if (!nums.includes(window.ehaV35SelectedNumber)) window.ehaV35SelectedNumber = nums[0];
+
+    const form = findCheckoutForm();
+    const total = getOrderTotal(form);
+    const totalStr = fmtBDT(total || 0);
+    const prev = (window.ehaV35PayData && window.ehaV35PayData.method === key) ? window.ehaV35PayData : {};
+
+    const numBoxes = nums.map((num, idx) => `
+      <div class="eha-v35-num-box ${window.ehaV35SelectedNumber === num ? 'selected' : ''}" onclick="window.ehaV35PickModalNum('${key}','${num}', this)">
+        <div style="font-size:11px;opacity:.92;margin-bottom:3px;">${m.name} নাম্বার ${nums.length > 1 ? (idx + 1) : ''} - ${m.accountType || 'Personal'}</div>
+        <div class="eha-v35-num-row">
+          <span style="font-size:19px;font-weight:800;letter-spacing:.4px;font-family:'Tinos','Times New Roman',serif;">${num}</span>
+          <button type="button" class="eha-v35-copy-btn" style="color:${m.accent};" onclick="event.stopPropagation();window.ehaV35CopyText('${num}', this);">কপি</button>
+        </div>
+      </div>`).join('');
+
+    const qrHtml = m.qrUrl ? `
+      <div class="eha-v35-qr-wrap">
+        <img src="${m.qrUrl}" alt="${m.name} QR" />
+        <div style="margin-top:6px;font-size:12px;font-weight:800;color:#0f172a;font-family:'Tinos','Times New Roman',serif;">${window.ehaV35SelectedNumber}</div>
+      </div>` : '';
+
+    const inner = document.getElementById('eha-v35-modal-inner');
+    inner.innerHTML = `
+      <div class="eha-v35-m-head" style="background:${m.gradient};">
+        <button type="button" class="eha-v35-m-close" onclick="window.ehaV35CloseModal();">×</button>
+        <div class="eha-v35-brand-row">
+          <div class="eha-v35-logo-sq">${svgLogo(key, m.accent)}</div>
+          <div style="font-size:19px;font-weight:800;">${m.name} (${m.brand || key})</div>
+        </div>
+        <div class="eha-v35-amt-lbl">পাঠাতে হবে</div>
+        <div class="eha-v35-amt-val">${totalStr}</div>
+        ${numBoxes}
+        ${nums.length > 1 ? `<div style="position:relative;z-index:1;font-size:10.5px;opacity:.88;margin-top:7px;">যেকোনো একটি নাম্বার কপি করে টাকা পাঠান (উপরের নাম্বারে ক্লিক করে সিলেক্ট করুন)।</div>` : ''}
+      </div>
+      <div class="eha-v35-m-body">
+        ${qrHtml}
+        <div class="eha-v35-steps">
+          <div class="eha-v35-step"><span class="eha-v35-step-num" style="background:${m.accent};">1</span><span>${m.name} অ্যাপ খুলুন অথবা <b>${m.ussd || '*247#'}</b> ডায়াল করুন</span></div>
+          <div class="eha-v35-step"><span class="eha-v35-step-num" style="background:${m.accent};">2</span><span><b>"${m.action || 'Send Money'}"</b> বেছে নিন</span></div>
+          <div class="eha-v35-step"><span class="eha-v35-step-num" style="background:${m.accent};">3</span><span>নম্বর দিন: <b id="eha-v35-step-num-txt" style="font-family:'Tinos',serif;">${window.ehaV35SelectedNumber}</b></span></div>
+          <div class="eha-v35-step"><span class="eha-v35-step-num" style="background:${m.accent};">4</span><span>টাকার পরিমাণ দিন: <b style="font-family:'Tinos',serif;">${totalStr}</b></span></div>
+          <div class="eha-v35-step"><span class="eha-v35-step-num" style="background:${m.accent};">5</span><span>পিন দিয়ে কনফার্ম করুন, তারপর SMS-এ পাওয়া <b>TrxID</b> নিচে লিখুন</span></div>
+        </div>
+        <div class="eha-v35-field">
+          <label>যে নম্বর থেকে টাকা পাঠিয়েছেন <span style="color:#dc2626;">*</span></label>
+          <input id="eha-v35-sender" type="tel" placeholder="01XXXXXXXXX" value="${(prev.senderNumber || '').replace(/"/g,'&quot;')}" />
+        </div>
+        <div class="eha-v35-field">
+          <label>Transaction ID (TrxID) <span style="color:#dc2626;">*</span></label>
+          <input id="eha-v35-trx" type="text" placeholder="যেমন: 9AB3CD7EF1" value="${(prev.trxId || '').replace(/"/g,'&quot;')}" style="text-transform:uppercase;" />
+        </div>
+        <div id="eha-v35-m-err" style="display:none;color:#dc2626;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
+        <button type="button" class="eha-v35-open-btn" style="background:${m.gradient};" onclick="window.ehaV35ConfirmPayment('${key}', ${total || 0});">নিশ্চিত করুন ও অর্ডার দিন</button>
+      </div>`;
+    document.getElementById('eha-v35-modal-bg').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.ehaV35PickModalNum = function(key, num, el) {
+    window.ehaV35SelectedNumber = num;
+    document.querySelectorAll('#eha-v35-modal-inner .eha-v35-num-box').forEach(b => b.classList.remove('selected'));
+    if (el) el.classList.add('selected');
+    const st = document.getElementById('eha-v35-step-num-txt');
+    if (st) st.innerText = num;
+  };
+
+  window.ehaV35CloseModal = function() {
+    document.getElementById('eha-v35-modal-bg').classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  window.ehaV35ConfirmPayment = function(key, total) {
+    const cfg = getCfg();
+    const m = cfg.methods[key];
+    const sender = (document.getElementById('eha-v35-sender')?.value || '').trim();
+    const trx = (document.getElementById('eha-v35-trx')?.value || '').trim().toUpperCase();
+    const err = document.getElementById('eha-v35-m-err');
+    if (!sender || sender.length < 10) {
+      err.innerText = 'অনুগ্রহ করে যে মোবাইল নম্বর থেকে টাকা পাঠিয়েছেন সেটি সঠিকভাবে লিখুন।';
+      err.style.display = 'block';
+      return;
+    }
+    if (!trx || trx.length < 4) {
+      err.innerText = 'অনুগ্রহ করে SMS-এ পাওয়া সঠিক Transaction ID (TrxID) লিখুন।';
+      err.style.display = 'block';
+      return;
+    }
+    err.style.display = 'none';
+    window.ehaV35PayData = {
+      method: key,
+      methodName: m.name + ' (' + (m.brand || key) + ')',
+      receivingNumber: window.ehaV35SelectedNumber || (m.numbers && m.numbers[0]) || '01947788556',
+      senderNumber: sender,
+      trxId: trx,
+      amount: total
+    };
+    window.ehaV35CloseModal();
+    window.ehaV35RenderWidget();
+
+    // Auto-submit checkout form if user already filled name & phone
+    const form = findCheckoutForm();
+    if (form) {
+      const nameVal = (form.querySelector('input[placeholder*="মামুন"], input[name*="name"]')?.value || '').trim();
+      const phoneVal = (form.querySelector('input[type="tel"], input[placeholder*="017"]')?.value || '').trim();
+      if (nameVal && phoneVal) {
+        const subBtn = form.querySelector('button[type="submit"]');
+        if (subBtn) subBtn.click();
+      } else {
+        const target = form.querySelector('input[placeholder*="মামুন"], input[type="tel"]');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  };
+
+  function findCheckoutForm() {
+    const forms = document.querySelectorAll('form');
+    for (const f of forms) {
+      const txt = f.innerText || '';
+      if (txt.includes('অর্ডার কনফার্ম করুন') || txt.includes('অনলাইনে পেমেন্ট ও অর্ডার সম্পন্ন')) return f;
+    }
+    return null;
+  }
+
+  window.ehaV35RenderWidget = function() {
+    const form = findCheckoutForm();
+    if (!form) return;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (!submitBtn) return;
+
+    // Hide old static payment radio block right before submit button
+    const prevEl = submitBtn.previousElementSibling;
+    if (prevEl && prevEl.id !== 'eha-v35-pay-container') {
+      const pt = prevEl.innerText || '';
+      if (pt.includes('অনলাইনে পেমেন্ট') || pt.includes('ক্যাশ অন ডেলিভারি')) {
+        prevEl.style.display = 'none';
+      }
+    }
+
+    let box = document.getElementById('eha-v35-pay-container');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'eha-v35-pay-container';
+      box.className = 'eha-v35-pay-wrap';
+      submitBtn.parentNode.insertBefore(box, submitBtn);
+    }
+
+    const cfg = getCfg();
+    const total = getOrderTotal(form);
+    const totalStr = fmtBDT(total || 0);
+    const bookMode = isBookOnly();
+
+    const enabledKeys = ['bkash', 'nagad', 'rocket'].filter(k => cfg.methods[k] && cfg.methods[k].enabled);
+    if (bookMode && cfg.methods.cod && cfg.methods.cod.enabled) enabledKeys.push('cod');
+    if (!enabledKeys.length) enabledKeys.push('bkash', 'nagad', 'rocket');
+    if (!enabledKeys.includes(window.ehaV35SelectedMethod)) {
+      window.ehaV35SelectedMethod = enabledKeys[0];
+    }
+
+    const pd = window.ehaV35PayData;
+    const html = enabledKeys.map(k => {
+      const active = window.ehaV35SelectedMethod === k;
+      if (k === 'cod') {
+        const cm = cfg.methods.cod;
+        return `
+          <div class="eha-v35-pm-card ${active ? 'is-active' : ''}">
+            <button type="button" class="eha-v35-pm-head" onclick="window.ehaV35SelectMethod('cod');">
+              <div class="eha-v35-pm-left">
+                <span class="eha-v35-radio"></span>
+                <div>
+                  <div class="eha-v35-pm-title">${cm.name || 'Cash on delivery'}</div>
+                  <div class="eha-v35-pm-sub">${cm.note || 'শুধুমাত্র হার্ডকপি বই হাতে পেয়ে টাকা দিন।'}</div>
+                </div>
+              </div>
+              <span class="eha-v35-pm-badge" style="background:#f1f5f9;color:#0f172a;font-size:14px;">🚚</span>
+            </button>
+          </div>`;
+      }
+      const m = cfg.methods[k];
+      const nums = (Array.isArray(m.numbers) ? m.numbers : []).map(x => String(x || '').trim()).filter(Boolean);
+      const isVerified = pd && pd.method === k && pd.trxId;
+      return `
+        <div class="eha-v35-pm-card ${active ? 'is-active' : ''}">
+          <button type="button" class="eha-v35-pm-head" onclick="window.ehaV35SelectMethod('${k}');">
+            <div class="eha-v35-pm-left">
+              <span class="eha-v35-radio"></span>
+              <div>
+                <div class="eha-v35-pm-title">${m.name}</div>
+                <div class="eha-v35-pm-sub">${m.brand || k} • ${m.accountType || 'Personal'}</div>
+              </div>
+            </div>
+            <span class="eha-v35-pm-badge" style="background:#fff;border:1px solid #e2e8f0;">${svgLogo(k, m.accent)}</span>
+          </button>
+          <div class="eha-v35-pm-body">
+            <div class="eha-v35-grad-box">
+              <div class="eha-v35-grad-top" style="background:${m.gradient};">
+                <div class="eha-v35-brand-row">
+                  <div class="eha-v35-logo-sq">${svgLogo(k, m.accent)}</div>
+                  <div style="font-size:17px;font-weight:800;">${m.name}</div>
+                </div>
+                <div class="eha-v35-amt-lbl">পাঠাতে হবে</div>
+                <div class="eha-v35-amt-val">${totalStr}</div>
+              </div>
+              <div class="eha-v35-grad-foot">
+                <div style="font-size:12px;line-height:1.45;color:#334155;">${m.note || 'নিচের নম্বরে টাকা পাঠিয়ে Transaction ID দিন। যাচাইয়ের পর আপনার অর্ডার কনফার্ম হবে।'}</div>
+                <div class="eha-v35-num-chips">
+                  ${nums.map(n => `<button type="button" class="eha-v35-num-chip" onclick="window.ehaV35CopyText('${n}', this);" title="ক্লিক করে কপি করুন">📋 ${n}</button>`).join('')}
+                </div>
+                <button type="button" class="eha-v35-open-btn" style="background:${m.gradient};" onclick="window.ehaV35OpenModal('${k}');">
+                  ${isVerified ? 'TrxID পরিবর্তন করুন →' : 'পেমেন্ট করুন ও TrxID দিন →'}
+                </button>
+                ${isVerified ? `
+                  <div class="eha-v35-verified-bar">
+                    <span>✅ TrxID: <b style="font-family:'Tinos',serif;">${pd.trxId}</b> • প্রেরক: <b style="font-family:'Tinos',serif;">${pd.senderNumber}</b></span>
+                    <span style="font-size:11px;">(${pd.receivingNumber})</span>
+                  </div>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    box.innerHTML = html;
+
+    // Bind checkout submit once to require/attach TrxID
+    if (!form.dataset.ehaV35Bound) {
+      form.dataset.ehaV35Bound = '1';
+      form.addEventListener('submit', function(ev) {
+        const c = getCfg();
+        const sel = window.ehaV35SelectedMethod;
+        if (sel !== 'cod' && c.requireTrx !== false) {
+          if (!window.ehaV35PayData || window.ehaV35PayData.method !== sel || !window.ehaV35PayData.trxId) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            window.ehaV35OpenModal(sel);
+            return false;
+          }
+        }
+        // Enrich the just-saved order inside localStorage right after existing submit listener runs
+        setTimeout(() => {
+          try {
+            if (!window.ehaV35PayData && sel !== 'cod') return;
+            const orders = JSON.parse(localStorage.getItem('eha_orders') || '[]');
+            if (orders.length) {
+              if (sel === 'cod') {
+                orders[0].paymentType = 'Cash on Delivery';
+                orders[0].paymentStatus = 'COD';
+              } else if (window.ehaV35PayData) {
+                orders[0].paymentType = window.ehaV35PayData.methodName + ' (Manual)';
+                orders[0].trxId = window.ehaV35PayData.trxId;
+                orders[0].senderNumber = window.ehaV35PayData.senderNumber;
+                orders[0].receivingNumber = window.ehaV35PayData.receivingNumber;
+                orders[0].paymentStatus = 'PENDING_VERIFY';
+              }
+              localStorage.setItem('eha_orders', JSON.stringify(orders));
+              try {
+                fetch('/api/cms', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ key: 'eha_orders', value: orders })
+                }).catch(() => {});
+              } catch (e) {}
+            }
+            window.ehaV35PayData = null;
+          } catch (e) {}
+        }, 120);
+      }, { capture: true });
+    }
+  };
+
+  // Fetch latest gateway config from /api/cms silently
+  function syncCfgFromServer() {
+    try {
+      fetch('/api/cms?key=' + encodeURIComponent(CFG_KEY))
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.value && d.value.methods) {
+            localStorage.setItem(CFG_KEY, JSON.stringify(d.value));
+            window.ehaV35RenderWidget();
+          }
+        }).catch(() => {});
+    } catch (e) {}
+  }
+
+  let tries = 0;
+  const iv = setInterval(() => {
+    window.ehaV35RenderWidget();
+    tries++;
+    if (tries > 60) clearInterval(iv);
+  }, 700);
+
+  const mo = new MutationObserver(() => {
+    const f = findCheckoutForm();
+    if (f && !document.getElementById('eha-v35-pay-container')) {
+      window.ehaV35RenderWidget();
+    }
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => { syncCfgFromServer(); window.ehaV35RenderWidget(); });
+  syncCfgFromServer();
+})();
+</script>
+<!-- EHA_V35_MANUAL_PAYMENT_END -->
 </body>
 </html>
