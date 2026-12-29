@@ -7737,17 +7737,81 @@
 <!-- EHA_V26_VID_REVIEWS_END -->
 
 <!-- EHA_V27_SITE_COURSE_EXTRAS_START -->
+<style id="v37-course-css">
+  .v37-sec-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    border: 1.5px solid #dbeafe;
+    border-radius: 22px;
+    padding: 18px 20px;
+    box-shadow: 0 10px 26px rgba(11, 37, 69, 0.06);
+  }
+  .v37-sec-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0b2545;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .v37-cd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .v37-cd-live { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .v37-cd-offer { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+  .v37-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .v37-curr-item {
+    border: 1.5px solid #dbeafe;
+    border-radius: 14px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .v37-curr-item summary {
+    padding: 12px 15px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #0b2545;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .v37-curr-item[open] summary {
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+  }
+</style>
 <script>
 (function() {
   const EXTRA_KEY = 'eha_course_extras';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
   function getExtras() {
     try { return JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}') || {}; } catch (_) { return {}; }
   }
+
   function toEmbed(raw) {
     const s = String(raw || '').trim();
+    if (!s) return '';
     const yt = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
-    if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
+    if (yt) return 'https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0&modestbranding=1';
     const vl = s.match(/vidlify\.to\/(?:v|e|embed)\/([A-Za-z0-9_-]{6,})/i);
     if (vl) return 'https://vidlify.to/e/' + vl[1];
     const gd = s.match(/drive\.google\.com\/file\/d\/([^\/]+)/i);
@@ -7755,118 +7819,258 @@
     return s;
   }
 
-  window.v29PlayFbVideo = function(url, title) {
-    const emb = toEmbed(url);
-    if (!emb) return;
-    let ov = document.getElementById('v29-fb-vid-modal');
-    if (ov) ov.remove();
-    ov = document.createElement('div');
-    ov.id = 'v29-fb-vid-modal';
-    ov.className = 'fixed inset-0 z-[99999] flex items-center justify-center p-4';
-    ov.style.background = 'rgba(11,37,69,0.88)';
-    ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
-    ov.innerHTML = `
-      <div class="w-full max-w-2xl rounded-3xl overflow-hidden bg-black shadow-2xl border-2 border-blue-400">
-        <div class="flex items-center justify-between px-4 py-2.5" style="background:#0b2545;color:#fff;">
-          <div class="text-sm font-extrabold">${esc(title||'শিক্ষার্থীর ভিডিও ফিডব্যাক')}</div>
-          <button type="button" onclick="document.getElementById('v29-fb-vid-modal').remove()" class="w-8 h-8 rounded-full font-bold" style="background:rgba(255,255,255,0.2);color:#fff;">✕</button>
-        </div>
-        <div class="w-full" style="aspect-ratio:16/9;">
-          ${emb.endsWith('.mp4') ? `<video src="${esc(emb)}" controls autoplay class="w-full h-full"></video>` : `<iframe src="${esc(emb)}" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>`}
-        </div>
-      </div>`;
-    document.body.appendChild(ov);
-  };
-
-  window.v27ShowLiveEnrollModal = function(title, waUrl, platform) {
-    let ov = document.getElementById('v27-wa-enroll-modal');
-    if (ov) ov.remove();
-    ov = document.createElement('div');
-    ov.id = 'v27-wa-enroll-modal';
-    ov.className = 'fixed inset-0 z-[99999] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4';
-    ov.innerHTML = `
-      <div class="bg-white rounded-3xl border-2 border-emerald-400 shadow-2xl max-w-md w-full p-6 text-center space-y-4">
-        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 flex items-center justify-center text-3xl">🎉</div>
-        <h3 class="text-xl font-extrabold text-slate-900">ভর্তি সফল হয়েছে!</h3>
-        <p class="text-sm text-slate-600"><strong>${esc(title)}</strong> কোর্সে স্বাগতম! ক্লাস হবে <strong>${esc(platform||'Zoom Live')}</strong>-এ।</p>
-        ${waUrl ? `<a href="${esc(waUrl)}" target="_blank" rel="noopener" class="block w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition">🔒 সিক্রেট হোয়াটসঅ্যাপ গ্রুপে জয়েন করুন →</a>` : ''}
-        <button type="button" onclick="document.getElementById('v27-wa-enroll-modal').remove()" class="px-5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">বন্ধ করুন</button>
-      </div>`;
-    document.body.appendChild(ov);
-  };
-
-  function injectCourseDetailExtras() {
-    if (!window.state || !String(window.state.route || '').includes('course')) return;
-    if (document.getElementById('v27-cd-extras')) return;
-    const allEx = getExtras();
-    const slug = String(window.state.selectedSlug || window.state.slug || '').toLowerCase();
-    let matchKey = Object.keys(allEx).find(k => k && slug && (slug.includes(k) || k.includes(slug)));
-    if (!matchKey && Object.keys(allEx).length === 1) matchKey = Object.keys(allEx)[0];
-    if (!matchKey) return;
-    const ex = allEx[matchKey];
-    if (!ex) return;
-
-    const whoFor = String(ex.whoIsFor||'').split('\n').map(s=>s.trim()).filter(Boolean);
-    const notInc = String(ex.notIncluded||'').split('\n').map(s=>s.trim()).filter(Boolean);
-    const highs = String(ex.highlights||'').split(',').map(s=>s.trim()).filter(Boolean);
-    const fbs = Array.isArray(ex.feedbacks) ? ex.feedbacks : [];
-    const desc = String(ex.fullDescription||'').trim();
-    if (!whoFor.length && !notInc.length && !highs.length && !fbs.length && !desc) return;
-
-    const host = document.querySelector('#view-root main, #view-root section, main') || document.getElementById('view-root');
-    if (!host) return;
-
-    const card = document.createElement('div');
-    card.id = 'v27-cd-extras';
-    card.className = 'max-w-6xl mx-auto px-4 my-8 space-y-5';
-    card.innerHTML = `
-      ${highs.length ? `
-        <div class="flex flex-wrap gap-2">
-          ${highs.map(h => `<span class="px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-xs font-extrabold">✓ ${esc(h)}</span>`).join('')}
-        </div>` : ''}
-
-      ${desc ? `
-        <div class="bg-white rounded-3xl border border-blue-100 p-6 shadow-sm space-y-2">
-          <h3 class="text-lg font-extrabold" style="color:#0b2545;">📖 কোর্সটি সম্পর্কে বিস্তারিত</h3>
-          <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${esc(desc)}</div>
-        </div>` : ''}
-
-      ${(whoFor.length || notInc.length) ? `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${whoFor.length ? `<div class="bg-white rounded-3xl border border-blue-200 p-5 shadow-sm"><h4 class="text-sm font-extrabold text-blue-900 mb-2.5">🎯 এই কোর্সটি কাদের জন্য</h4><ul class="space-y-1.5 text-sm text-slate-700">${whoFor.map(i=>`<li class="flex gap-2"><span class="text-blue-600 font-bold">✓</span><span>${esc(i)}</span></li>`).join('')}</ul></div>` : ''}
-          ${notInc.length ? `<div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm"><h4 class="text-sm font-extrabold text-slate-800 mb-2.5">ℹ️ যা যা শেখানো হবে না / প্রয়োজন নেই</h4><ul class="space-y-1.5 text-sm text-slate-600">${notInc.map(i=>`<li class="flex gap-2"><span class="text-slate-400 font-bold">•</span><span>${esc(i)}</span></li>`).join('')}</ul></div>` : ''}
-        </div>` : ''}
-
-      ${fbs.length ? `
-        <div class="bg-white rounded-3xl border border-blue-100 p-6 shadow-sm space-y-4">
-          <h3 class="text-lg font-extrabold" style="color:#0b2545;">⭐ এই কোর্সের শিক্ষার্থীদের ফিডব্যাক ও অভিজ্ঞতা</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${fbs.map(fb => `
-              <div class="rounded-2xl border border-blue-100 bg-slate-50/70 p-4 flex flex-col gap-2.5 shadow-sm">
-                <div class="flex items-center gap-3">
-                  ${fb.photo ? `<img src="${esc(fb.photo)}" alt="${esc(fb.name)}" class="w-11 h-11 rounded-full object-cover border-2 border-blue-200" />` : `<div class="w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-white" style="background:#0b2545;">${esc((fb.name||'S')[0])}</div>`}
-                  <div>
-                    <div class="text-sm font-extrabold text-slate-900">${esc(fb.name)}</div>
-                    <div class="text-xs text-amber-500 font-bold">${'★'.repeat(Number(fb.rating||5))}${'☆'.repeat(5-Number(fb.rating||5))}</div>
-                    ${fb.meta ? `<div class="text-[11px] text-slate-500">${esc(fb.meta)}</div>` : ''}
-                  </div>
-                </div>
-                ${(fb.text||fb.content) ? `<p class="text-sm text-slate-700 leading-relaxed">${esc(fb.text||fb.content)}</p>` : ''}
-                ${fb.videoUrl ? `
-                  <div onclick="window.v29PlayFbVideo('${esc(fb.videoUrl)}','${esc(fb.name)}')" class="relative rounded-xl overflow-hidden cursor-pointer mt-auto border border-blue-200" style="aspect-ratio:16/9;background:linear-gradient(135deg,#0b2545,#1d4ed8);">
-                    ${fb.videoThumb ? `<img src="${esc(fb.videoThumb)}" class="w-full h-full object-cover" />` : ''}
-                    <div class="absolute inset-0 flex items-center justify-center" style="background:rgba(11,37,69,0.35);">
-                      <span class="w-11 h-11 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg text-base">▶</span>
-                    </div>
-                  </div>` : ''}
-              </div>`).join('')}
-          </div>
-        </div>` : ''}
-    `;
-    host.appendChild(card);
+  function fmtCD(iso) {
+    if (!iso) return '';
+    const t = new Date(iso).getTime();
+    if (isNaN(t)) return '';
+    const d = t - Date.now();
+    if (d <= 0) return 'এখনই চালু / সময় শেষ';
+    const days = Math.floor(d / 86400000);
+    const hrs = Math.floor((d % 86400000) / 3600000);
+    const mins = Math.floor((d % 3600000) / 60000);
+    const secs = Math.floor((d % 60000) / 1000);
+    return (days > 0 ? days + ' দিন ' : '') + hrs + ' ঘঃ ' + mins + ' মিঃ ' + secs + ' সেঃ';
   }
 
-  setInterval(injectCourseDetailExtras, 800);
+  function statusColor(st) {
+    const s = String(st || '');
+    if (s.includes('শীঘ্রই') || s.includes('আপকামিং') || s.includes('দ্রুত') || s.includes('সামনের')) return '#64748b';
+    if (s.includes('সিট') || s.includes('লাইভ')) return '#e11d48';
+    return '#1d4ed8';
+  }
+
+  function isUpcomingStatus(st) {
+    const s = String(st || '');
+    return s.includes('শীঘ্রই') || s.includes('আপকামিং') || s.includes('দ্রুত') || s.includes('সামনের');
+  }
+
+  function splitLines(txt) {
+    return String(txt || '').split('\n').map(x => x.trim()).filter(Boolean);
+  }
+
+  function findExtraForTitle(title) {
+    const ex = getExtras();
+    const t = String(title || '').trim().toLowerCase();
+    if (!t) return null;
+    if (ex[t]) return ex[t];
+    for (const k of Object.keys(ex)) {
+      if (k && (t.includes(k) || k.includes(t))) return ex[k];
+    }
+    return null;
+  }
+
+  window.v37OpenFbVideo = function(url, name) {
+    const em = toEmbed(url);
+    if (!em) return;
+    let ov = document.getElementById('v37-fb-vid-modal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'v37-fb-vid-modal';
+    ov.className = 'fixed inset-0 z-[999999] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4';
+    ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+    ov.innerHTML = `
+      <div class="bg-slate-900 rounded-2xl overflow-hidden max-w-2xl w-full shadow-2xl border border-white/20">
+        <div class="flex items-center justify-between px-4 py-2.5 text-white text-sm font-bold border-b border-white/10">
+          <span>🎬 ${esc(name || 'শিক্ষার্থীর ভিডিও ফিডব্যাক')}</span>
+          <button type="button" onclick="document.getElementById('v37-fb-vid-modal').remove()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25">✕</button>
+        </div>
+        <div style="aspect-ratio:16/9;"><iframe src="${esc(em)}" class="w-full h-full border-0" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>
+      </div>`;
+    document.body.appendChild(ov);
+  };
+
+  function buildDetailSections(ex, fallbackTitle) {
+    const learnList = splitLines(ex?.learnList);
+    const audienceList = splitLines(ex?.audience);
+    const reqList = splitLines(ex?.requirements);
+    const perkList = splitLines(ex?.perks || ex?.badges);
+    const currList = Array.isArray(ex?.curriculum) ? ex.curriculum : [];
+    const fbList = Array.isArray(ex?.feedbacks) ? ex.feedbacks : [];
+    const isLive = (ex?.courseMode || 'live') !== 'recorded';
+    const instName = ex?.instructorName || 'কাওসার আল মামুন (Hafez Kawsar)';
+    const instRole = ex?.instructorRole || 'প্রতিষ্ঠাতা ও প্রধান প্রশিক্ষক, English Hujur Academy';
+    const instBio = ex?.instructorBio || 'সহজ, বাস্তবভিত্তিক ও ভয়হীন পদ্ধতিতে বাংলাভাষী শিক্ষার্থীদের স্পোকেন ও রিডিং ইংলিশ শেখাতে দীর্ঘদিনের অভিজ্ঞতা।';
+    const status = ex?.courseStatus || 'ভর্তি চলছে';
+    const upcoming = isUpcomingStatus(status);
+    const introEmbed = toEmbed(ex?.introVideoUrl || '');
+
+    return `
+      <div id="v37-course-detail-bundle" class="max-w-5xl mx-auto px-4 sm:px-6 pb-10 space-y-5" style="font-family:'Noto Serif Bengali','Tinos','Times New Roman',serif;">
+        <!-- Status & Live Countdown Header -->
+        <div class="v37-sec-card flex flex-wrap items-center justify-between gap-3" style="background:linear-gradient(135deg,#eff6ff 0%,#ffffff 100%);">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="v37-status-pill" style="background:${statusColor(status)};">● ${esc(status)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 text-[11px] font-extrabold">${isLive ? '🔴 লাইভ কোর্স' : '🎬 রেকর্ডেড কোর্স'}</span>
+            ${ex?.upcomingClassNote ? `<span class="text-xs font-bold text-slate-700">📅 ${esc(ex.upcomingClassNote)}</span>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${ex?.classStartAt ? `<span class="v37-cd-pill v37-cd-live" data-v37-cd="${esc(ex.classStartAt)}" data-v37-pre="⏳ শুরু হতে: ">⏳ শুরু হতে: ${esc(fmtCD(ex.classStartAt))}</span>` : ''}
+            ${ex?.offerEndAt ? `<span class="v37-cd-pill v37-cd-offer" data-v37-cd="${esc(ex.offerEndAt)}" data-v37-pre="🔥 অফার শেষ: ">🔥 অফার শেষ: ${esc(fmtCD(ex.offerEndAt))}</span>` : ''}
+            ${upcoming && typeof window.v34OpenNotifyModal === 'function' ? `<button type="button" onclick="window.v34OpenNotifyModal('${esc(fallbackTitle)}')" class="px-4 py-1.5 rounded-full bg-blue-800 hover:bg-blue-900 text-white text-xs font-extrabold shadow">🔔 Notify me</button>` : ''}
+          </div>
+        </div>
+
+        <!-- 1. কোর্সের ভিডিও প্রিভিউ -->
+        ${introEmbed ? `
+          <div class="v37-sec-card p-2 sm:p-3 overflow-hidden">
+            <div class="v37-sec-title px-2 pt-1">🎥 কোর্স প্রিভিউ ভিডিও</div>
+            <div class="w-full rounded-2xl overflow-hidden bg-slate-900 border" style="aspect-ratio:16/9;">
+              <iframe src="${esc(introEmbed)}" class="w-full h-full border-0" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+          </div>` : ''}
+
+        <!-- 2. কোর্সের ডিটেইলস -->
+        ${ex?.detailText ? `
+          <div class="v37-sec-card">
+            <div class="v37-sec-title">📋 কোর্সের বিস্তারিত</div>
+            <p class="text-sm sm:text-base leading-relaxed text-slate-700 whitespace-pre-line">${esc(ex.detailText)}</p>
+          </div>` : ''}
+
+        <!-- 3. আপনি যা যা শিখবেন (ইমোজি/আইকনসহ) -->
+        ${learnList.length ? `
+          <div class="v37-sec-card">
+            <div class="v37-sec-title">✨ আপনি যা যা শিখবেন</div>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${learnList.map(item => `
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-sm font-bold text-slate-800">
+                  <span class="text-base leading-none mt-0.5">${/^[\u2000-\u3300\uD83C-\uDBFF\uDC00-\uDFFF]/.test(item) ? '' : '✅'}</span>
+                  <span>${esc(item)}</span>
+                </div>`).join('')}
+            </div>
+          </div>` : ''}
+
+        <!-- 4. এই কোর্সটি কাদের জন্য -->
+        ${audienceList.length ? `
+          <div class="v37-sec-card">
+            <div class="v37-sec-title">🎯 এই কোর্সটি কাদের জন্য</div>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${audienceList.map(item => `
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/70 border border-emerald-100 text-sm font-bold text-slate-800">
+                  <span>👤</span><span>${esc(item)}</span>
+                </div>`).join('')}
+            </div>
+          </div>` : ''}
+
+        <!-- 5. কোর্সটি করতে যা যা লাগবে -->
+        ${reqList.length ? `
+          <div class="v37-sec-card">
+            <div class="v37-sec-title">🧰 কোর্সটি করতে যা যা লাগবে</div>
+            <ul class="space-y-2 text-sm text-slate-700 font-semibold">
+              ${reqList.map(item => `<li class="flex items-start gap-2"><span>🔹</span><span>${esc(item)}</span></li>`).join('')}
+            </ul>
+          </div>` : ''}
+
+        <!-- 6. এই কোর্সের সাথে যা যা পাচ্ছেন -->
+        ${perkList.length ? `
+          <div class="v37-sec-card">
+            <div class="v37-sec-title">🎁 এই কোর্সের সাথে যা যা পাচ্ছেন</div>
+            <div class="flex flex-wrap gap-2">
+              ${perkList.map(item => `<span class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-extrabold">⭐ ${esc(item)}</span>`).join('')}
+            </div>
+          </div>` : ''}
+
+        <!-- V39: Duplicate instructor card removed (single card lives inside course detail) -->
+        <!-- 8. কোর্সের কারিকুলাম (Live Course ONLY) -->
+        ${isLive && currList.length ? `
+          <div class="v37-sec-card">
+            <div class="v37-sec-title">📚 কোর্সের কারিকুলাম (লাইভ ব্যাচ)</div>
+            <div class="space-y-2.5">
+              ${currList.map((c, idx) => `
+                <details class="v37-curr-item" ${idx === 0 ? 'open' : ''}>
+                  <summary>
+                    <span>${esc(c.title || ('ক্লাস/সপ্তাহ ' + (idx + 1)))}</span>
+                    <span class="text-blue-700 text-xs">▾</span>
+                  </summary>
+                  <div class="p-3.5 text-sm text-slate-700 leading-relaxed whitespace-pre-line">${esc(c.topics || '')}</div>
+                </details>`).join('')}
+            </div>
+          </div>` : ''}
+
+        <!-- শিক্ষার্থীর ফিডব্যাক -->
+        ${fbList.length ? `
+          <div class="v37-sec-card">
+            <div class="v37-sec-title">💬 শিক্ষার্থীদের মতামত</div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${fbList.map(fb => `
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 shadow-sm">
+                  <div class="flex items-center gap-2.5">
+                    ${fb.photo ? `<img src="${esc(fb.photo)}" class="w-10 h-10 rounded-full object-cover border border-blue-200" />` : `<div class="w-10 h-10 rounded-full bg-blue-100 text-blue-800 font-extrabold flex items-center justify-center">${esc((fb.name||'S')[0])}</div>`}
+                    <div>
+                      <div class="text-sm font-extrabold text-slate-900">${esc(fb.name || 'শিক্ষার্থী')}</div>
+                      <div class="text-[11px] text-amber-500">${'★'.repeat(Math.max(1, Math.min(5, Number(fb.rating || 5))))}</div>
+                    </div>
+                  </div>
+                  ${fb.text ? `<p class="text-xs text-slate-700 leading-relaxed">${esc(fb.text)}</p>` : ''}
+                  ${fb.videoUrl ? `<button type="button" onclick="window.v37OpenFbVideo('${esc(fb.videoUrl)}','${esc(fb.name||'ভিডিও ফিডব্যাক')}')" class="w-full py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-extrabold border border-blue-200">▶ ভিডিও ফিডব্যাক দেখুন</button>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>` : ''}
+      </div>`;
+  }
+
+  function injectCourseCardsBadges() {
+    if (!window.state || (window.state.route !== 'courses' && window.state.route !== 'home')) return;
+    document.querySelectorAll('article').forEach(art => {
+      if (art.dataset.v37Badged) return;
+      const h = art.querySelector('h2, h3, h4');
+      if (!h) return;
+      const ex = findExtraForTitle(h.innerText || '');
+      if (!ex) return;
+      if (!ex.courseStatus && !ex.classStartAt && !ex.offerEndAt) return;
+      art.dataset.v37Badged = '1';
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-wrap gap-1.5 mt-2';
+      wrap.innerHTML = `
+        ${ex.courseStatus ? `<span class="v37-status-pill" style="background:${statusColor(ex.courseStatus)};font-size:10px;padding:3px 9px;">● ${esc(ex.courseStatus)}</span>` : ''}
+        ${ex.classStartAt ? `<span class="v37-cd-pill v37-cd-live" style="font-size:10px;padding:3px 8px;" data-v37-cd="${esc(ex.classStartAt)}" data-v37-pre="⏳ ">⏳ ${esc(fmtCD(ex.classStartAt))}</span>` : ''}
+        ${ex.offerEndAt ? `<span class="v37-cd-pill v37-cd-offer" style="font-size:10px;padding:3px 8px;" data-v37-cd="${esc(ex.offerEndAt)}" data-v37-pre="🔥 ">🔥 ${esc(fmtCD(ex.offerEndAt))}</span>` : ''}
+      `;
+      h.insertAdjacentElement('afterend', wrap);
+    });
+  }
+
+  function injectDetailBundle() {
+    const isDetail = window.state && (window.state.route === 'course-detail' || window.state.route === 'course' || String(window.state.route||'').startsWith('course'));
+    const root = document.getElementById('view-root') || document.querySelector('main');
+    if (!root) return;
+    if (!isDetail) {
+      document.getElementById('v37-course-detail-bundle')?.remove();
+      return;
+    }
+    const h1 = root.querySelector('h1');
+    const title = h1 ? h1.innerText.trim() : '';
+    const ex = findExtraForTitle(title) || {};
+    const sig = title + '|' + JSON.stringify(ex).length;
+    const existing = document.getElementById('v37-course-detail-bundle');
+    if (existing && existing.dataset.sig === sig) return;
+    if (existing) existing.remove();
+    const html = buildDetailSections(ex, title);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const node = tmp.firstElementChild;
+    if (node) {
+      node.dataset.sig = sig;
+      // Insert cleanly right after the top course hero section so user sees Video -> Details -> Learn -> Audience -> Requirements -> Perks -> Instructor -> Curriculum!
+      const heroSec = h1 ? h1.closest('section') : null;
+      if (heroSec && heroSec.parentElement) heroSec.parentElement.insertBefore(node, heroSec.nextSibling);
+      else root.appendChild(node);
+    }
+  }
+
+  function tickAll() {
+    document.querySelectorAll('[data-v37-cd]').forEach(el => {
+      const iso = el.getAttribute('data-v37-cd');
+      const pre = el.getAttribute('data-v37-pre') || '';
+      const v = fmtCD(iso);
+      if (v) el.textContent = pre + v;
+    });
+  }
+
+  setInterval(() => {
+    injectCourseCardsBadges();
+    injectDetailBundle();
+  }, 750);
+  setInterval(tickAll, 1000);
 })();
 </script>
 <!-- EHA_V27_SITE_COURSE_EXTRAS_END -->
@@ -9986,5 +10190,229 @@
 })();
 </script>
 <!-- EHA_V37_COURSE_CTRL_END -->
+<!-- EHA_V38_SITE_SYNC_START -->
+<script id="eha-v38-site-js">
+(function() {
+  const EX_KEY = 'eha_course_extras';
+
+  function getExtras() {
+    try {
+      const p = JSON.parse(localStorage.getItem(EX_KEY) || '{}');
+      return (p && typeof p === 'object') ? p : {};
+    } catch (_) { return {}; }
+  }
+
+  function findCurrentCourseExtras() {
+    const map = getExtras();
+    const keys = Object.keys(map);
+    if (!keys.length) return null;
+
+    // 1. Check active route course id if present
+    const cid = window.state && (window.state.selectedCourseId || window.state.courseId || window.state.activeCourseId);
+    if (cid && map[cid]) return map[cid];
+
+    // 2. Match by H1 course title
+    const h1 = document.querySelector('main h1, #view-root h1');
+    const title = h1 ? (h1.innerText || '').trim().toLowerCase() : '';
+    if (title) {
+      if (Array.isArray(window.COURSES)) {
+        const c = window.COURSES.find(x => String(x.name||'').trim().toLowerCase() === title || title.includes(String(x.name||'').trim().toLowerCase()));
+        if (c && map[c.id]) return map[c.id];
+      }
+      try {
+        const savedCourses = JSON.parse(localStorage.getItem('eha_courses') || '[]');
+        const c = savedCourses.find(x => String(x.name||'').trim().toLowerCase() === title || title.includes(String(x.name||'').trim().toLowerCase()));
+        if (c && map[c.id]) return map[c.id];
+      } catch (_) {}
+      for (const k of keys) {
+        if (title.includes(k.toLowerCase())) return map[k];
+      }
+    }
+    return map[keys[0]] || null;
+  }
+
+  function applyInstructorAndCurriculum() {
+    const ex = findCurrentCourseExtras();
+    if (!ex) return;
+
+    // 1. Update "আপনার ইন্সট্রাক্টর" card dynamically
+    document.querySelectorAll('h2, h3').forEach(h => {
+      const t = (h.innerText || '').trim();
+      if (t.includes('আপনার ইন্সট্রাক্টর')) {
+        const card = h.closest('section, .rounded-3xl, .rounded-2xl, .bg-white, .v37-card') || h.parentElement;
+        if (!card) return;
+        if (ex.instructorPhoto) {
+          const avatarBox = card.querySelector('.rounded-full');
+          if (avatarBox && !avatarBox.dataset.v38PhotoApplied) {
+            avatarBox.dataset.v38PhotoApplied = '1';
+            avatarBox.style.overflow = 'hidden';
+            avatarBox.style.padding = '0';
+            avatarBox.innerHTML = `<img src="${ex.instructorPhoto}" alt="${(ex.instructorName||'Instructor').replace(/"/g,'&quot;')}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:9999px;" />`;
+          }
+        }
+        const nameEl = card.querySelector('h3');
+        if (nameEl && ex.instructorName && nameEl.innerText.trim() !== ex.instructorName) {
+          nameEl.textContent = ex.instructorName;
+        }
+        const roleEl = card.querySelector('.text-brand-blue, .text-blue-600, .text-blue-700');
+        if (roleEl && ex.instructorRole && roleEl.innerText.trim() !== ex.instructorRole) {
+          roleEl.textContent = ex.instructorRole;
+        }
+        const bioEl = card.querySelector('p');
+        if (bioEl && ex.instructorBio && bioEl.innerText.trim() !== ex.instructorBio) {
+          bioEl.textContent = ex.instructorBio;
+        }
+      }
+
+      // 2. Apply Curriculum heading & Show/Hide toggle
+      if (t === 'কোর্স কারিকুলাম' || t === 'কারিকুলাম' || (ex.curriculumTitle && t === ex.curriculumTitle)) {
+        const cCard = h.closest('section, .rounded-3xl, .rounded-2xl, .bg-white, .v37-card');
+        if (!cCard) return;
+        if (ex.showCurriculum === false) {
+          cCard.style.display = 'none';
+        } else {
+          cCard.style.display = '';
+          if (ex.curriculumTitle && h.innerText.trim() !== ex.curriculumTitle) {
+            h.textContent = ex.curriculumTitle;
+          }
+        }
+      }
+    });
+  }
+
+  // 3. Click anywhere on a course card -> immediately open Course Details
+  document.addEventListener('click', function(ev) {
+    if (ev.target.closest('button, a, input, select, textarea, label')) return;
+    if (!window.state || (window.state.route !== 'home' && window.state.route !== 'courses')) return;
+    const card = ev.target.closest('article, .course-card');
+    if (!card) return;
+    // Do not hijack book/pdf/upcoming cards
+    if (card.closest('.v21-books-grid, .eha-v11-store, #v34-upcoming-sec, #v20-home-showcase')) return;
+    const detailBtn = card.querySelector('button[onclick*="openCourse"], button[onclick*="course"], a[onclick*="course"]');
+    if (detailBtn) {
+      detailBtn.click();
+      return;
+    }
+    const btns = Array.from(card.querySelectorAll('button'));
+    const viewBtn = btns.find(b => /বিস্তারিত|দেখুন|কোর্স|শুরু|enroll/i.test(b.innerText || ''));
+    if (viewBtn) viewBtn.click();
+  });
+
+  // Add pointer cursor to clickable course cards
+  function markClickableCourseCards() {
+    if (!window.state || (window.state.route !== 'home' && window.state.route !== 'courses')) return;
+    document.querySelectorAll('main article, #view-root article').forEach(card => {
+      if (card.closest('.v21-books-grid, .eha-v11-store, #v34-upcoming-sec, #v20-home-showcase')) return;
+      card.style.cursor = 'pointer';
+    });
+  }
+
+  // Live hydrate extras from /api/cms
+  try {
+    fetch('/api/cms?key=' + encodeURIComponent(EX_KEY))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.value && typeof d.value === 'object') {
+          localStorage.setItem(EX_KEY, JSON.stringify(d.value));
+          applyInstructorAndCurriculum();
+        }
+      }).catch(() => {});
+  } catch (_) {}
+
+  setInterval(() => { applyInstructorAndCurriculum(); markClickableCourseCards(); }, 650);
+})();
+</script>
+<!-- EHA_V38_SITE_SYNC_END -->
+<!-- EHA_V39_FINAL_GUARD_START -->
+<style id="eha-v39-final-css">
+  /* Crisp modern icon polish for Recorded & Live Course Detail (V17 Blue/White Light Theme) */
+  #eha-v37-cd-wrap .v37-card {
+    border-radius: 26px !important;
+    border: 1.5px solid #dbeafe !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%) !important;
+    box-shadow: 0 12px 30px -14px rgba(11, 37, 69, 0.12) !important;
+  }
+  #eha-v37-cd-wrap .v37-sec-title {
+    letter-spacing: -0.01em;
+    color: #0b2545 !important;
+  }
+  .v39-check-dot {
+    width: 22px; height: 22px;
+    border-radius: 9999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+</style>
+<script id="eha-v39-final-js">
+(function(){
+  function dedupeInstructorCards() {
+    try {
+      const headings = Array.from(document.querySelectorAll('h2, h3, .v37-sec-title, div.uppercase')).filter(el => {
+        if (el.offsetParent === null) return false;
+        const t = (el.textContent || '').trim();
+        return (t.includes('ইন্সট্রাক্টর') || t.includes('ইনস্ট্রাক্টর') || t === 'Instructor');
+      });
+      if (headings.length <= 1) return;
+
+      // Prefer keeping the card inside #eha-v37-cd-wrap if present
+      const preferred = headings.find(h => h.closest('#eha-v37-cd-wrap')) || headings[0];
+      const preferredCard = preferred.closest('section, .v37-card, .v37-sec-card, .rounded-3xl') || preferred.parentElement;
+
+      headings.forEach(h => {
+        const card = h.closest('section, .v37-card, .v37-sec-card, .rounded-3xl') || h.parentElement;
+        if (card && card !== preferredCard && !preferredCard.contains(card) && !card.contains(preferredCard)) {
+          card.style.display = 'none';
+          card.setAttribute('data-v39-deduped', '1');
+        }
+      });
+    } catch (e) {}
+  }
+
+  function applyVisibilityGuards() {
+    try {
+      const wrap = document.getElementById('eha-v37-cd-wrap');
+      if (!wrap) return;
+      const raw = localStorage.getItem('eha_course_extras');
+      if (!raw) return;
+      const map = JSON.parse(raw);
+      if (!map || typeof map !== 'object') return;
+      const titleEl = wrap.querySelector('h1');
+      const title = (titleEl?.textContent || '').trim().toLowerCase();
+      let ex = null;
+      for (const k of Object.keys(map)) {
+        const v = map[k];
+        if (!v) continue;
+        if (title && v.courseTitle && title.includes(String(v.courseTitle).toLowerCase())) { ex = v; break; }
+      }
+      if (!ex) return;
+      // Hide empty instructor card if instructor explicitly hidden
+      if (ex.showInstructor === false || ex.hideInstructor === true) {
+        wrap.querySelectorAll('.v37-sec-title, h2, h3').forEach(h => {
+          if ((h.textContent || '').includes('ইন্সট্রাক্টর') || (h.textContent || '').includes('ইনস্ট্রাক্টর')) {
+            const c = h.closest('section, .v37-card');
+            if (c) c.style.display = 'none';
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
+  setInterval(() => {
+    dedupeInstructorCards();
+    applyVisibilityGuards();
+  }, 600);
+  document.addEventListener('DOMContentLoaded', () => {
+    dedupeInstructorCards();
+    applyVisibilityGuards();
+  });
+})();
+</script>
+<!-- EHA_V39_FINAL_GUARD_END -->
 </body>
 </html>
