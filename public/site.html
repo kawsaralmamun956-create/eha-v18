@@ -10414,5 +10414,1639 @@
 })();
 </script>
 <!-- EHA_V39_FINAL_GUARD_END -->
+<!-- EHA_V37_DASH_AND_MOBILE_START -->
+<style id="eha-v37-css">
+  /* ======= Mobile App Bottom Navigation Bar ======= */
+  #eha-v37-bottom-nav {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    body {
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+      overflow-x: hidden;
+    }
+    #eha-v37-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 99990;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(147, 197, 253, 0.85);
+      border-radius: 22px;
+      padding: 6px 4px;
+      box-shadow: 0 14px 36px rgba(11, 37, 69, 0.18);
+      font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+    }
+    .eha-v37-bn-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 0;
+      background: transparent;
+      padding: 6px 2px;
+      border-radius: 15px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .eha-v37-bn-btn .bn-ic {
+      font-size: 18px;
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+    .eha-v37-bn-btn.active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+    }
+    .eha-v37-bn-btn.active .bn-ic {
+      transform: translateY(-1px) scale(1.08);
+    }
+    /* Avoid floating preview bar overlapping bottom nav on mobile */
+    #eha-preview-bar {
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      right: 10px !important;
+      transform: scale(0.92);
+      transform-origin: bottom right;
+    }
+  }
+
+  /* ======= Upgraded Course Cards (Same V17 Design, Cleaner & More App-Like) ======= */
+  .eha-v37-course-polished {
+    border-radius: 26px !important;
+    border: 1.5px solid rgba(37, 99, 235, 0.16) !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%) !important;
+    box-shadow: 0 14px 32px rgba(11, 37, 69, 0.08) !important;
+    overflow: hidden !important;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease, border-color 0.28s ease !important;
+  }
+  .eha-v37-course-polished:hover {
+    transform: translateY(-6px) !important;
+    border-color: rgba(29, 78, 216, 0.48) !important;
+    box-shadow: 0 24px 48px rgba(29, 78, 216, 0.16) !important;
+  }
+  .eha-v37-course-polished img {
+    transition: transform 0.4s ease !important;
+  }
+  .eha-v37-course-polished:hover img {
+    transform: scale(1.04) !important;
+  }
+
+  /* ======= V37 Student Dashboard Routine & Homework Card ======= */
+  #eha-v37-stu-sync-panel {
+    font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+  }
+  .v37-glass-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%);
+    border: 1.5px solid rgba(37, 99, 235, 0.2);
+    border-radius: 26px;
+    box-shadow: 0 16px 40px rgba(11, 37, 69, 0.09);
+  }
+  .v37-day-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 6px;
+    border-radius: 16px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: #94a3b8;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .v37-day-pill.is-class {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border-color: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+  }
+  .v37-day-pill.is-today.is-class {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    border-color: #047857;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.34);
+    transform: translateY(-2px);
+  }
+  .v37-day-pill.is-today:not(.is-class) {
+    border-color: #60a5fa;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  .v37-prog-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 9999px;
+    background: #dbeafe;
+    overflow: hidden;
+  }
+  .v37-prog-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #2563eb, #059669);
+    transition: width 0.5s ease;
+  }
+</style>
+
+<nav id="eha-v37-bottom-nav" aria-label="মোবাইল নেভিগেশন">
+  <button type="button" class="eha-v37-bn-btn" data-bn-route="home" onclick="window.v20GoRoute('home')">
+    <span class="bn-ic">🏠</span><span>হোম</span>
+  </button>
+  <button type="button" class="eha-v37-bn-btn" data-bn-route="courses" onclick="window.v20GoRoute('courses')">
+    <span class="bn-ic">🎓</span><span>কোর্স</span>
+  </button>
+  <button type="button" class="eha-v37-bn-btn" data-bn-route="books" onclick="window.v20GoRoute('books')">
+    <span class="bn-ic">📚</span><span>বই</span>
+  </button>
+  <button type="button" class="eha-v37-bn-btn" data-bn-route="pdf" onclick="window.v20GoRoute('pdf')">
+    <span class="bn-ic">📄</span><span>PDF</span>
+  </button>
+  <button type="button" class="eha-v37-bn-btn" data-bn-route="dashboard" onclick="window.v20GoRoute('dashboard')">
+    <span class="bn-ic">👤</span><span>ড্যাশবোর্ড</span>
+  </button>
+</nav>
+
+<script id="eha-v37-js">
+(function() {
+  const HUB_KEY = 'eha_class_hub_v2';
+  const LINK_KEY = 'eha_v37_student_lookup';
+  const BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  const toBn = (v) => String(v ?? '').replace(/\d/g, d => BN[+d]);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  const DAYS = [
+    { key: 'শনিবার', alt: ['saturday', 'sat', 'শনি'], short: 'শনি' },
+    { key: 'রবিবার', alt: ['sunday', 'sun', 'রবি'], short: 'রবি' },
+    { key: 'সোমবার', alt: ['monday', 'mon', 'সোম'], short: 'সোম' },
+    { key: 'মঙ্গলবার', alt: ['tuesday', 'tue', 'মঙ্গল'], short: 'মঙ্গল' },
+    { key: 'বুধবার', alt: ['wednesday', 'wed', 'বুধ'], short: 'বুধ' },
+    { key: 'বৃহস্পতিবার', alt: ['thursday', 'thu', 'বৃহ'], short: 'বৃহ' },
+    { key: 'শুক্রবার', alt: ['friday', 'fri', 'শুক্র'], short: 'শুক্র' }
+  ];
+
+  const TIME_MAP = {
+    '06:00':'সকাল ৬:০০ – ৭:০০', '07:00':'সকাল ৭:০০ – ৮:০০', '08:00':'সকাল ৮:০০ – ৯:০০',
+    '09:00':'সকাল ৯:০০ – ১০:০০', '10:00':'সকাল ১০:০০ – ১১:০০', '11:00':'সকাল ১১:০০ – ১২:০০',
+    '12:00':'দুপুর ১২:০০ – ১:০০', '13:00':'দুপুর ১:০০ – ২:০০', '14:00':'দুপুর ২:০০ – ৩:০০',
+    '15:00':'বিকাল ৩:০০ – ৪:০০', '16:00':'বিকাল ৪:০০ – ৫:০০', '17:00':'বিকাল ৫:০০ – ৬:০০',
+    '18:00':'সন্ধ্যা ৬:০০ – ৭:০০', '19:00':'সন্ধ্যা ৭:০০ – ৮:০০', '20:00':'রাত ৮:০০ – ৯:০০',
+    '21:00':'রাত ৯:০০ – ১০:০০', '22:00':'রাত ১০:০০ – ১১:০০', '23:00':'রাত ১১:০০ – ১২:০০'
+  };
+
+  function normDay(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    for (const d of DAYS) {
+      if (s === d.key || s.includes(d.short) || d.alt.some(a => s === a || s.startsWith(a))) return d.key;
+    }
+    return '';
+  }
+
+  function todayBnKey() {
+    try {
+      const wd = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', weekday: 'long' }).format(new Date());
+      return normDay(wd);
+    } catch (_) {
+      const idx = (new Date().getDay() + 1) % 7;
+      return DAYS[idx].key;
+    }
+  }
+
+  function fmtTime(t) {
+    const k = String(t || '').trim().slice(0, 5);
+    return TIME_MAP[k] || (t ? String(t) : 'সময় নির্ধারণ করা হয়নি');
+  }
+
+  function getHub() {
+    try {
+      const p = JSON.parse(localStorage.getItem(HUB_KEY) || 'null');
+      if (p && typeof p === 'object') {
+        return {
+          students: Array.isArray(p.students) ? p.students : [],
+          schedules: Array.isArray(p.schedules) ? p.schedules : [],
+          classLogs: Array.isArray(p.classLogs) ? p.classLogs : []
+        };
+      }
+    } catch (_) {}
+    return { students: [], schedules: [], classLogs: [] };
+  }
+
+  function getCurrentUser() {
+    try {
+      if (window.state && window.state.user) return window.state.user;
+      const u = JSON.parse(localStorage.getItem('eha_current_user') || 'null');
+      if (u && typeof u === 'object') return u;
+    } catch (_) {}
+    return null;
+  }
+
+  function getCoursesList() {
+    try {
+      const p = JSON.parse(localStorage.getItem('eha_courses') || 'null');
+      if (Array.isArray(p) && p.length) return p;
+    } catch (_) {}
+    return (window.state && Array.isArray(window.state.courses)) ? window.state.courses : [];
+  }
+
+  function findMatchedStudent(hub) {
+    const u = getCurrentUser();
+    const manual = (localStorage.getItem(LINK_KEY) || '').trim().toLowerCase();
+    const candidates = [
+      u?.email, u?.phone, u?.username, u?.name, manual
+    ].map(x => String(x || '').trim().toLowerCase()).filter(Boolean);
+
+    if (!candidates.length) return null;
+    for (const q of candidates) {
+      const found = hub.students.find(st => {
+        const vals = [st.id, st.email, st.phone, st.username, st.name].map(v => String(v || '').trim().toLowerCase());
+        return vals.some(v => v && (v === q || v.includes(q) || (q.length >= 4 && q.includes(v))));
+      });
+      if (found) return found;
+    }
+    return null;
+  }
+
+  window.v37SaveLookup = function(e) {
+    e.preventDefault();
+    const val = (document.getElementById('v37-lookup-inp')?.value || '').trim();
+    if (val) localStorage.setItem(LINK_KEY, val);
+    else localStorage.removeItem(LINK_KEY);
+    window.v37RenderDashboard(true);
+  };
+
+  window.v37ClearLookup = function() {
+    localStorage.removeItem(LINK_KEY);
+    window.v37RenderDashboard(true);
+  };
+
+  function collectStudentDays(st, hub) {
+    const daySet = new Set();
+    const slots = [];
+    if (st) {
+      if (Array.isArray(st.days)) st.days.forEach(d => { const nd = normDay(d); if (nd) daySet.add(nd); });
+      else if (typeof st.days === 'string' && st.days.trim()) {
+        st.days.split(/[,،/]+/).forEach(d => { const nd = normDay(d); if (nd) daySet.add(nd); });
+      }
+      hub.schedules.forEach(sc => {
+        const matchId = st.id && sc.studentId && String(sc.studentId) === String(st.id);
+        const matchName = st.name && sc.student && String(sc.student).toLowerCase().trim() === String(st.name).toLowerCase().trim();
+        if (matchId || matchName) {
+          const nd = normDay(sc.day);
+          if (nd) {
+            daySet.add(nd);
+            slots.push({ day: nd, time: sc.time || st.time || '', teacher: sc.teacher || st.teacher || '' });
+          }
+        }
+      });
+    }
+    return { daySet, slots };
+  }
+
+  function statusBadge(status) {
+    const s = String(status || 'active').toLowerCase();
+    if (s === 'paused') return { txt: 'সাময়িক বন্ধ', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+    if (s === 'pending') return { txt: 'পেন্ডিং', cls: 'bg-slate-100 text-slate-700 border-slate-300' };
+    if (s === 'completed') return { txt: 'সম্পন্ন', cls: 'bg-blue-100 text-blue-800 border-blue-200' };
+    return { txt: 'Active (চলমান)', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+  }
+
+  window.v37RenderDashboard = function(force) {
+    const route = (window.state && window.state.route) || 'home';
+    // Update bottom nav active state
+    document.querySelectorAll('#eha-v37-bottom-nav .eha-v37-bn-btn').forEach(btn => {
+      const r = btn.getAttribute('data-bn-route');
+      const active = (route === r) || (r === 'dashboard' && (route === 'profile' || route === 'account' || route === 'login'));
+      btn.classList.toggle('active', !!active);
+    });
+
+    // Polish course cards on courses/home pages without altering data
+    if (route === 'courses' || route === 'home') {
+      document.querySelectorAll('#view-root article, main article').forEach(a => {
+        if (!a.classList.contains('eha-v37-course-polished') && !a.closest('.v21-books-grid') && !a.closest('.eha-v11-store')) {
+          a.classList.add('eha-v37-course-polished');
+        }
+      });
+    }
+
+    const isDash = (route === 'dashboard' || route === 'profile' || route === 'account');
+    if (!isDash) {
+      document.getElementById('eha-v37-stu-sync-panel')?.remove();
+      return;
+    }
+
+    const root = document.getElementById('view-root') || document.querySelector('main');
+    if (!root) return;
+    const hub = getHub();
+    const st = findMatchedStudent(hub);
+    const courses = getCoursesList();
+    const lookupVal = (localStorage.getItem(LINK_KEY) || '').trim();
+    const sig = JSON.stringify([st?.id, st?.days, st?.time, st?.teacher, st?.completedClasses, st?.totalClasses, st?.status, hub.schedules.length, hub.classLogs.length, lookupVal]);
+
+    let panel = document.getElementById('eha-v37-stu-sync-panel');
+    if (panel && !force && panel.dataset.sig === sig) return;
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'eha-v37-stu-sync-panel';
+      panel.className = 'max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-6';
+      const oldHub = document.getElementById('eha-v23-student-hub');
+      if (oldHub && oldHub.parentElement) oldHub.parentElement.insertBefore(panel, oldHub);
+      else root.prepend(panel);
+    }
+    panel.dataset.sig = sig;
+
+    const todayKey = todayBnKey();
+    if (!st) {
+      panel.innerHTML = `
+        <div class="v37-glass-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-extrabold">📅 আপনার ক্লাস রুটিন ও হোমওয়ার্ক সিঙ্ক</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-2">আপনার রুটিন ও অ্যাসাইনমেন্ট দেখতে নাম বা ফোন নম্বর দিন</h2>
+              <p class="text-xs text-slate-600 mt-1">অ্যাডমিন প্যানেল থেকে আপনার নামে যে রুটিন, হোমওয়ার্ক ও ক্লাস লগ দেওয়া হয়েছে সেটি সরাসরি এখানে চলে আসবে।</p>
+            </div>
+          </div>
+          <form onsubmit="window.v37SaveLookup(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="v37-lookup-inp" value="${esc(lookupVal)}" placeholder="আপনার নাম, মোবাইল নম্বর বা ইমেইল লিখুন..." class="flex-1 px-4 py-3 rounded-2xl border border-blue-200 bg-white text-sm font-semibold outline-none focus:border-blue-600" />
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-extrabold shadow">🔍 রুটিন ও হোমওয়ার্ক খুঁজুন</button>
+          </form>
+          ${lookupVal ? `<p class="text-xs font-bold text-rose-600">"${esc(lookupVal)}" নামে এখনো কোনো রুটিন পাওয়া যায়নি। সঠিক নাম/নম্বর দিন অথবা একাডেমিতে যোগাযোগ করুন।</p>` : ''}
+        </div>`;
+      return;
+    }
+
+    const { daySet, slots } = collectStudentDays(st, hub);
+    const assignedDaysList = DAYS.filter(d => daySet.has(d.key)).map(d => d.key);
+    const hasTodayClass = daySet.has(todayKey);
+    const totalCls = Number(st.totalClasses || 24);
+    const doneCls = Number(st.completedClasses || 0);
+    const pct = totalCls > 0 ? Math.min(100, Math.round((doneCls / totalCls) * 100)) : 0;
+    const badge = statusBadge(st.status);
+
+    // Match class logs / homework sent from Admin Panel
+    const myLogs = hub.classLogs.filter(l => {
+      const mId = st.id && l.studentId && String(l.studentId) === String(st.id);
+      const mName = st.name && l.student && String(l.student).toLowerCase().trim() === String(st.name).toLowerCase().trim();
+      const mAll = String(l.student || '').trim() === 'সবাই';
+      return mId || mName || mAll;
+    });
+
+    // Enrolled courses (fallback to matching course title or top courses with direct access)
+    const courseNameLow = String(st.course || '').toLowerCase();
+    const matchedCourses = courses.filter(c => courseNameLow && String(c.name || c.title || '').toLowerCase().includes(courseNameLow.split(' ')[0])).slice(0, 3);
+    const accessCourses = matchedCourses.length ? matchedCourses : courses.slice(0, 3);
+
+    panel.innerHTML = `
+      <div class="v37-glass-card p-5 sm:p-6 space-y-5">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-blue-100">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badge.cls}">${badge.txt}</span>
+              ${hasTodayClass ? `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold animate-pulse">● আজকে আপনার ক্লাস আছে!</span>` : ''}
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">স্বাগতম, ${esc(st.name)} 👋</h2>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold">${esc(st.course || 'English Hujur Academy')} ${st.country ? '• ' + esc(st.country) : ''} • শিক্ষক: <b class="text-blue-800">${esc(st.teacher || 'নির্ধারিত')}</b></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.v37ClearLookup()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">অন্য শিক্ষার্থী</button>
+          </div>
+        </div>
+
+        <!-- Class Routine & Days Grid -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-slate-900">📅 আপনার সাপ্তাহিক ক্লাস রুটিন (${toBn(assignedDaysList.length)} দিন)</h3>
+            <span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-extrabold">⏰ ${esc(fmtTime(st.time || (slots[0]?.time)))} (BD Time)</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+            ${DAYS.map(d => {
+              const isCls = daySet.has(d.key);
+              const isTod = d.key === todayKey;
+              return `
+                <div class="v37-day-pill ${isCls ? 'is-class' : ''} ${isTod ? 'is-today' : ''}">
+                  <span>${d.short}</span>
+                  <span style="font-size:10px;margin-top:3px;font-weight:700;">${isCls ? '✓ ক্লাস' : '—'}</span>
+                </div>`;
+            }).join('')}
+          </div>
+          <div class="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-100 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-extrabold text-slate-800">
+              <span>ক্লাস প্রগ্রেস</span>
+              <span class="text-blue-700">${toBn(doneCls)} / ${toBn(totalCls)} টি ক্লাস সম্পন্ন (${toBn(pct)}%)</span>
+            </div>
+            <div class="v37-prog-track"><div class="v37-prog-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+
+        <!-- Homework & Class Logs from Admin -->
+        <div class="space-y-3 pt-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-900">📚 অ্যাডমিন থেকে পাঠানো হোমওয়ার্ক ও ক্লাস লগ (${toBn(myLogs.length)})</h3>
+          </div>
+          ${myLogs.length ? `
+            <div class="grid sm:grid-cols-2 gap-3">
+              ${myLogs.slice(0, 8).map(l => `
+                <div class="rounded-2xl bg-white border border-blue-100 p-4 shadow-sm space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-blue-700 text-white text-[11px] font-extrabold">${esc(l.dayLabel || 'Class Log')}</span>
+                    <span class="text-[11px] text-slate-500 font-semibold">${esc(l.date || '')}</span>
+                  </div>
+                  ${l.topic ? `<div class="text-sm font-extrabold text-slate-900">টপিক: ${esc(l.topic)}</div>` : ''}
+                  ${l.homework ? `<div class="text-xs text-slate-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5 leading-relaxed"><b>হোমওয়ার্ক:</b> ${esc(l.homework)}</div>` : ''}
+                  ${l.note ? `<div class="text-xs text-slate-600"><b>নোট:</b> ${esc(l.note)}</div>` : ''}
+                  ${(l.driveLink || l.sheetUrl || l.link) ? `<a href="${esc(l.driveLink || l.sheetUrl || l.link)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📎 ম্যাটেরিয়াল / ড্রাইভ খুলুন →</a>` : ''}
+                </div>`).join('')}
+            </div>` : `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 font-semibold">
+              অ্যাডমিন প্যানেল থেকে এখনো নতুন কোনো হোমওয়ার্ক পাঠানো হয়নি। পাঠানো হলেই সাথে সাথে এখানে দেখতে পাবেন।
+            </div>`}
+        </div>
+
+        <!-- Course Access Card -->
+        ${accessCourses.length ? `
+        <div class="space-y-3 pt-2">
+          <h3 class="text-base font-extrabold text-slate-900">🎓 আমার কোর্স অ্যাক্সেস</h3>
+          <div class="grid sm:grid-cols-3 gap-3">
+            ${accessCourses.map(c => `
+              <div class="rounded-2xl bg-white border border-blue-100 overflow-hidden shadow-sm flex flex-col">
+                <div class="relative w-full bg-gradient-to-br from-blue-900 to-blue-600" style="aspect-ratio:16/9;">
+                  ${(c.thumbnail || c.image || c.cover) ? `<img src="${esc(c.thumbnail || c.image || c.cover)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-white font-extrabold text-xs px-3 text-center">${esc(c.name || c.title)}</div>`}
+                </div>
+                <div class="p-3.5 flex flex-col gap-2 flex-1">
+                  <div class="text-sm font-extrabold text-slate-900 line-clamp-2">${esc(c.name || c.title)}</div>
+                  <button type="button" onclick="window.v20GoRoute('courses')" class="mt-auto w-full py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold">কোর্সে প্রবেশ করুন →</button>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}
+      </div>`;
+  };
+
+  function syncHubFromServer() {
+    try {
+      fetch('/api/cms?key=' + encodeURIComponent(HUB_KEY))
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && d.value && typeof d.value === 'object') {
+            localStorage.setItem(HUB_KEY, JSON.stringify(d.value));
+            window.v37RenderDashboard(true);
+          }
+        }).catch(() => {});
+    } catch (_) {}
+  }
+
+  setInterval(() => window.v37RenderDashboard(false), 750);
+  document.addEventListener('DOMContentLoaded', () => { syncHubFromServer(); window.v37RenderDashboard(true); });
+  syncHubFromServer();
+})();
+</script>
+<!-- EHA_V37_DASH_AND_MOBILE_END -->
+<!-- EHA_V37_MOBILE_UI_START -->
+<style id="eha-v37-mobile-ui-css">
+  /* Guarantee the exact same posters & thumbnails render sharply on mobile/app view */
+  @media (max-width: 768px) {
+    body {
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+      overflow-x: hidden !important;
+    }
+    /* Category Showcase cards — same thumbnail & poster look as desktop */
+    .v36-showcase-shell {
+      padding: 14px 12px 16px !important;
+      border-radius: 22px !important;
+    }
+    .v36-cat-scroll {
+      gap: 12px !important;
+      padding: 6px 2px 10px !important;
+      scroll-snap-type: x mandatory !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    .v36-cat-col {
+      flex: 0 0 148px !important;
+      scroll-snap-align: start !important;
+    }
+    .v36-cat-media {
+      width: 100% !important;
+      aspect-ratio: 16 / 10 !important;
+      min-height: 82px !important;
+      border-radius: 13px !important;
+    }
+    .v36-cat-media img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    /* Courses, Books, PDFs & Upcoming cards — full consistent poster ratio */
+    .v21-books-grid > article,
+    .eha-v11-store article,
+    .v36-pdf-enhanced,
+    #v34-upcoming-sec article,
+    main article,
+    #view-root article {
+      border-radius: 22px !important;
+      overflow: hidden !important;
+    }
+    .v21-books-grid > article > div:first-child,
+    .eha-v11-store article > div:first-child,
+    #v34-upcoming-sec article > div:first-child {
+      width: 100% !important;
+      aspect-ratio: 16 / 9 !important;
+      min-height: 158px !important;
+      overflow: hidden !important;
+    }
+    .v21-books-grid > article img,
+    .eha-v11-store article img,
+    .v36-pdf-enhanced img,
+    #v34-upcoming-sec article img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    /* Video Reviews / Reels 9:16 crisp mobile framing */
+    .v27-vr-card.center, .v27-vr-card.active {
+      max-width: 260px !important;
+      aspect-ratio: 9 / 16 !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    .v27-vr-card img, .v27-vr-card video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      display: block !important;
+    }
+
+    /* Clean app-like tap feel on buttons & cards */
+    button:active, .v36-cat-card:active {
+      transform: scale(0.97);
+    }
+    /* Checkout summary item thumbnail stays crisp on mobile */
+    aside img {
+      display: block !important;
+      object-fit: cover !important;
+      flex-shrink: 0 !important;
+    }
+  }
+</style>
+<script id="eha-v37-mobile-poster-sync">
+(function() {
+  // Read-only poster lookup so category cards automatically mirror the exact same
+  // academy posters/thumbnails across desktop & mobile whenever no custom thumb is uploaded.
+  // Never writes or modifies eha_books / eha_deleted_books / eha_courses / eha_pdfs.
+  function readArr(key) {
+    try {
+      const v = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch (_) { return []; }
+  }
+  function pickImg(item) {
+    if (!item || typeof item !== 'object') return '';
+    return item.thumbnail || item.thumb || item.image || item.cover || item.poster || item.img || '';
+  }
+  function findFallbackPoster(title, route) {
+    const t = String(title || '').toLowerCase();
+    const courses = readArr('eha_courses');
+    const books = readArr('eha_books');
+    const pdfs = readArr('eha_pdfs');
+
+    const matchCourse = (kw) => {
+      const found = courses.find(c => String(c.name || c.title || '').toLowerCase().includes(kw) && pickImg(c));
+      return found ? pickImg(found) : '';
+    };
+
+    if (route === 'books' || t.includes('বই')) {
+      const b = books.find(x => pickImg(x));
+      if (b) return pickImg(b);
+    }
+    if (route === 'pdf' || t.includes('পিডিএফ') || t.includes('ই-বুক')) {
+      const p = pdfs.find(x => pickImg(x));
+      if (p) return pickImg(p);
+    }
+    if (t.includes('রিডিং') || t.includes('reading')) {
+      return matchCourse('reading') || matchCourse('রিডিং') || (courses.find(c => pickImg(c)) ? pickImg(courses.find(c => pickImg(c))) : '');
+    }
+    if (t.includes('ভিআইপি') || t.includes('vip') || route === 'coaching') {
+      return matchCourse('vip') || matchCourse('one-to-one') || (courses.find(c => pickImg(c)) ? pickImg(courses.find(c => pickImg(c))) : '');
+    }
+    if (t.includes('রেকর্ডেড') || t.includes('recorded')) {
+      return matchCourse('record') || matchCourse('রেকর্ডেড') || (courses.find(c => pickImg(c)) ? pickImg(courses.find(c => pickImg(c))) : '');
+    }
+    if (t.includes('স্পোকেন') || t.includes('spoken')) {
+      return matchCourse('spoken') || (courses.find(c => pickImg(c)) ? pickImg(courses.find(c => pickImg(c))) : '');
+    }
+    if (route === 'free' || t.includes('ফ্রি')) {
+      const p = pdfs.find(x => Number(x.price || 0) === 0 && pickImg(x)) || pdfs.find(x => pickImg(x));
+      if (p) return pickImg(p);
+    }
+    // Generic fallback from existing academy posters
+    const anyC = courses.find(c => pickImg(c));
+    if (anyC) return pickImg(anyC);
+    const anyB = books.find(b => pickImg(b));
+    if (anyB) return pickImg(anyB);
+    const anyP = pdfs.find(p => pickImg(p));
+    if (anyP) return pickImg(anyP);
+    return '';
+  }
+
+  function applyPosterSync() {
+    document.querySelectorAll('#v36-cat-scroll .v36-cat-col').forEach(col => {
+      const media = col.querySelector('.v36-cat-media');
+      if (!media || media.querySelector('img')) return;
+      const titleEl = col.querySelector('.v36-cat-card > div:last-child');
+      const title = titleEl ? titleEl.textContent.trim() : '';
+      const oc = col.getAttribute('onclick') || '';
+      const rm = oc.match(/v20GoRoute\('([^']+)'\)/);
+      const route = rm ? rm[1] : 'courses';
+      const poster = findFallbackPoster(title, route);
+      if (poster) {
+        const iconSpan = media.querySelector('.v36-cat-icon-big');
+        const icon = iconSpan ? iconSpan.textContent.trim() : '🎓';
+        media.innerHTML = `<img src="${poster.replace(/"/g, '&quot;')}" alt="${title.replace(/"/g, '&quot;')}" loading="lazy" /><span class="v36-cat-icon-badge">${icon}</span>`;
+      }
+    });
+  }
+
+  setInterval(applyPosterSync, 900);
+  document.addEventListener('DOMContentLoaded', applyPosterSync);
+})();
+</script>
+<!-- EHA_V37_MOBILE_UI_END -->
+<!-- EHA_V37_MOBILE_APP_START -->
+<style id="eha-v37-mobile-css">
+  #eha-v37-bottom-nav { display: none; }
+  .v39-hdr-logo-img {
+    width: 34px; height: 34px; border-radius: 10px; object-fit: contain;
+    background: #fff; border: 1px solid #bfdbfe; padding: 2px; flex-shrink: 0;
+  }
+  #eha-v39-profile-overlay {
+    position: fixed; inset: 0; z-index: 99985;
+    background: linear-gradient(180deg, #eff6ff 0%, #f8fbff 100%);
+    overflow-y: auto; display: none; padding-bottom: 96px;
+    font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+  }
+  #eha-v39-profile-overlay.open { display: block; }
+
+  @media (max-width: 768px) {
+    body { padding-bottom: 88px !important; }
+    /* Hide duplicate top horizontal mobile nav strip completely (keep bottom nav only!) */
+    header nav,
+    header .nav-strip,
+    header .overflow-x-auto,
+    .v39-hide-mob-nav { display: none !important; }
+
+    #eha-preview-bar { bottom: 84px !important; right: 10px !important; transform: scale(0.9); transform-origin: bottom right; }
+
+    #eha-v37-bottom-nav {
+      position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 99990; display: flex; align-items: center; justify-content: space-around; gap: 3px;
+      padding: 6px 7px; border-radius: 24px;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(191,219,254,0.95);
+      box-shadow: 0 14px 34px rgba(11,37,69,0.18), 0 2px 6px rgba(37,99,235,0.08);
+      font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+    }
+    .v37-bnav-btn {
+      flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 7px 3px 6px; border-radius: 17px; border: 0; background: transparent;
+      color: #64748b; font-size: 10px; font-weight: 700; cursor: pointer;
+      transition: all 0.2s cubic-bezier(.22,1,.36,1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .v37-bnav-btn svg { width: 20px; height: 20px; stroke-width: 2; transition: transform 0.2s ease; }
+    .v37-bnav-btn.active {
+      background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+      color: #1d4ed8; box-shadow: inset 0 0 0 1px rgba(37,99,235,0.22), 0 4px 10px rgba(29,78,216,0.12);
+      font-weight: 800;
+    }
+    .v37-bnav-btn.active svg { transform: translateY(-1px) scale(1.08); stroke: #1d4ed8; }
+
+    #eha-v37-mobile-courses-wrap {
+      display: block !important; padding: 10px 12px 18px;
+      font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+    }
+    .v38-mob-brand {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding: 8px 12px; border-radius: 16px;
+      background: rgba(255,255,255,0.95); border: 1.5px solid #dbeafe;
+      box-shadow: 0 6px 18px rgba(11,37,69,0.06);
+    }
+    .v38-mob-logo {
+      width: 34px; height: 34px; border-radius: 10px; object-fit: contain;
+      background: #fff; border: 1px solid #bfdbfe; padding: 2px;
+    }
+    .v37-cfilter-bar {
+      display: flex; gap: 6px; padding: 5px; margin-bottom: 12px;
+      background: #e2e8f0; border-radius: 9999px; overflow-x: auto; scrollbar-width: none;
+    }
+    .v37-cfilter-bar::-webkit-scrollbar { display: none; }
+    .v37-cfilter-pill {
+      flex: 1 0 auto; padding: 7px 13px; border-radius: 9999px; border: 0;
+      background: transparent; color: #334155; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .v37-cfilter-pill.active {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0b2545 100%);
+      color: #fff; box-shadow: 0 5px 14px rgba(29,78,216,0.28);
+    }
+    .v37-2col-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .v37-ccard {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1.5px solid #dbeafe; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 10px 22px rgba(11,37,69,0.08);
+      display: flex; flex-direction: column; cursor: pointer;
+    }
+    .v37-cthumb-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #0b2545 0%, #1d4ed8 100%); overflow: hidden;
+    }
+    .v37-cthumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .v37-cthumb-fallback {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #fff;
+    }
+    .v37-price-badge {
+      position: absolute; right: 7px; bottom: 7px; padding: 3px 9px; border-radius: 9999px;
+      background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 800;
+      box-shadow: 0 4px 10px rgba(11,37,69,0.35); font-family: 'Tinos', 'Times New Roman', serif;
+    }
+    .v37-type-badge {
+      position: absolute; left: 7px; top: 7px; padding: 2px 7px; border-radius: 9999px;
+      background: rgba(255,255,255,0.94); color: #0b2545; font-size: 9.5px; font-weight: 800;
+    }
+    .v37-cbody { padding: 9px 9px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .v38-cat-lbl {
+      font-size: 9.5px; font-weight: 800; color: #1d4ed8; background: #eff6ff;
+      border: 1px solid #bfdbfe; border-radius: 6px; padding: 1px 6px; align-self: flex-start;
+    }
+    .v37-ctitle {
+      font-size: 12px; font-weight: 800; color: #0b2545; line-height: 1.38;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; min-height: 34px; padding-bottom: 1px;
+    }
+    .v37-cmeta {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 10px; color: #475569; font-weight: 700;
+      padding-top: 4px; border-top: 1px dashed #e2e8f0;
+    }
+    .v38-enroll-btn {
+      width: 100%; border: 0; border-radius: 10px; padding: 7px 6px; margin-top: 4px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0b2545 100%);
+      color: #fff; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    body.v37-courses-mobile-on #view-root .v37-orig-hidden { display: none !important; }
+  }
+  @media (min-width: 769px) { #eha-v37-mobile-courses-wrap { display: none !important; } }
+
+  /* Profile Overlay Styling */
+  .v39-p-wrap { max-width: 680px; margin: 0 auto; padding: 12px; }
+  .v39-p-head {
+    background: linear-gradient(135deg, #0b2545 0%, #1d4ed8 100%);
+    color: #fff; border-radius: 22px; padding: 16px; margin-bottom: 12px;
+    box-shadow: 0 14px 30px rgba(11,37,69,0.22);
+  }
+  .v39-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .v39-kpi {
+    background: #fff; border: 1.5px solid #dbeafe; border-radius: 16px; padding: 10px 12px;
+    box-shadow: 0 6px 16px rgba(11,37,69,0.06);
+  }
+  .v39-ptabs {
+    display: flex; gap: 5px; padding: 4px; background: #e2e8f0; border-radius: 999px;
+    overflow-x: auto; scrollbar-width: none; margin-bottom: 12px;
+  }
+  .v39-ptabs::-webkit-scrollbar { display: none; }
+  .v39-ptab {
+    flex: 1 0 auto; border: 0; background: transparent; padding: 7px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; color: #334155; cursor: pointer; white-space: nowrap;
+  }
+  .v39-ptab.active {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0b2545 100%); color: #fff;
+    box-shadow: 0 4px 10px rgba(29,78,216,0.28);
+  }
+  .v39-card {
+    background: #fff; border: 1.5px solid #dbeafe; border-radius: 16px; padding: 12px 14px;
+    margin-bottom: 10px; box-shadow: 0 6px 16px rgba(11,37,69,0.05);
+  }
+</style>
+
+<!-- Upgraded Modern SVG Bottom Navigation Bar -->
+<nav id="eha-v37-bottom-nav" aria-label="মোবাইল নেভিগেশন">
+  <button type="button" class="v37-bnav-btn" data-v37-route="home" onclick="window.v37Nav('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/><path d="M9 20v-6h6v6"/></svg>
+    <span>হোম</span>
+  </button>
+  <button type="button" class="v37-bnav-btn" data-v37-route="courses" onclick="window.v37Nav('courses')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
+    <span>কোর্স</span>
+  </button>
+  <button type="button" class="v37-bnav-btn" data-v37-route="books" onclick="window.v37Nav('books')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span>বই</span>
+  </button>
+  <button type="button" class="v37-bnav-btn" data-v37-route="pdf" onclick="window.v37Nav('pdf')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 11h3"/></svg>
+    <span>পিডিএফ</span>
+  </button>
+  <button type="button" class="v37-bnav-btn" data-v37-route="dashboard" onclick="window.v37Nav('dashboard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+    <span>প্রোফাইল</span>
+  </button>
+</nav>
+
+<!-- Mobile Student Profile & Dashboard Overlay (V39) -->
+<div id="eha-v39-profile-overlay"></div>
+
+<script id="eha-v37-mobile-js">
+(function() {
+  const EHA_LOGO_SRC = "data:image/png;base64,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";
+  const SESSION_KEY = 'eha_v39_student_session';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  window._v37CourseFilter = window._v37CourseFilter || 'all';
+  window._v39ProfTab = window._v39ProfTab || 'courses';
+
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { return null; }
+  }
+  function setSession(obj) {
+    if (obj) localStorage.setItem(SESSION_KEY, JSON.stringify(obj));
+    else localStorage.removeItem(SESSION_KEY);
+  }
+  function readJSON(k, fallback) {
+    try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fallback : v; } catch (_) { return fallback; }
+  }
+
+  // Replace top main <header> graduation cap placeholder with REAL PNG logo.png
+  function injectRealHeaderLogo() {
+    document.querySelectorAll('header').forEach(hdr => {
+      const brandBtn = hdr.querySelector('a, button');
+      if (!brandBtn) return;
+      if (brandBtn.querySelector('.v39-hdr-logo-img')) return;
+      const svgIcon = brandBtn.querySelector('svg');
+      const iconWrap = svgIcon ? svgIcon.parentElement : null;
+      if (iconWrap && iconWrap !== brandBtn && (brandBtn.innerText || '').includes('English Hujur')) {
+        iconWrap.innerHTML = `<img src="${EHA_LOGO_SRC}" alt="English Hujur Academy" class="v39-hdr-logo-img" />`;
+        iconWrap.style.background = 'transparent';
+        iconWrap.style.padding = '0';
+        iconWrap.style.boxShadow = 'none';
+      }
+      // Hide duplicate horizontal scrollable nav strip inside header on mobile
+      hdr.querySelectorAll('div, nav').forEach(el => {
+        const t = el.innerText || '';
+        if (el.tagName === 'NAV' || (el.className && String(el.className).includes('overflow-x-auto') && t.includes('হোম') && t.includes('কোর্স'))) {
+          el.classList.add('v39-hide-mob-nav');
+        }
+      });
+    });
+  }
+
+  window.v39CloseProfile = function() {
+    const ov = document.getElementById('eha-v39-profile-overlay');
+    if (ov) ov.classList.remove('open');
+    document.body.style.overflow = '';
+    syncActiveTab();
+  };
+
+  window.v39OpenProfile = function() {
+    const ov = document.getElementById('eha-v39-profile-overlay');
+    if (!ov) return;
+    ov.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderProfileOverlay();
+    syncActiveTab('dashboard');
+  };
+
+  window.v39LoginSubmit = function(e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const idVal = String(f.get('identifier') || '').trim();
+    const nameVal = String(f.get('name') || '').trim();
+    if (!idVal) return;
+    const students = readJSON('eha_students', []);
+    const found = students.find(s => (s.phone && s.phone.includes(idVal)) || (s.email && s.email.toLowerCase() === idVal.toLowerCase()));
+    setSession({
+      name: found?.name || nameVal || 'শিক্ষার্থী',
+      identifier: idVal,
+      phone: found?.phone || (idVal.includes('@') ? '' : idVal),
+      email: found?.email || (idVal.includes('@') ? idVal : ''),
+      enrolled: found?.enrolled || []
+    });
+    renderProfileOverlay();
+  };
+
+  window.v39DemoLogin = function() {
+    const hub = readJSON('eha_class_hub_v2', {});
+    const stu = Array.isArray(hub.students) && hub.students.length ? hub.students[0] : null;
+    setSession({
+      name: stu?.name || 'শিক্ষার্থী (ডেমো)',
+      identifier: stu?.phone || '01700000000',
+      phone: stu?.phone || '01700000000',
+      email: stu?.email || 'student@englishhujuracademy.online',
+      enrolled: ['SPECIAL SPOKEN BATCH – 11', 'ইংলিশ রিডিং লাইভ কোর্স']
+    });
+    renderProfileOverlay();
+  };
+
+  window.v39Logout = function() {
+    setSession(null);
+    renderProfileOverlay();
+  };
+
+  window.v39SetProfTab = function(t) {
+    window._v39ProfTab = t;
+    renderProfileOverlay();
+  };
+
+  function renderProfileOverlay() {
+    const ov = document.getElementById('eha-v39-profile-overlay');
+    if (!ov) return;
+    const sess = getSession();
+
+    if (!sess) {
+      ov.innerHTML = `
+        <div class="v39-p-wrap" style="padding-top:26px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <img src="${EHA_LOGO_SRC}" alt="EHA" class="v39-hdr-logo-img" />
+              <div>
+                <div style="font-size:15px;font-weight:800;color:#0b2545;">English Hujur Academy</div>
+                <div style="font-size:11px;color:#475569;">শিক্ষার্থী পোর্টাল ও প্রোফাইল</div>
+              </div>
+            </div>
+            <button type="button" onclick="window.v39CloseProfile()" style="border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:800;cursor:pointer;">✕ বন্ধ</button>
+          </div>
+          <div class="v39-card" style="padding:20px 16px;">
+            <h2 style="font-size:19px;font-weight:800;color:#0b2545;margin-bottom:4px;">লগইন করুন</h2>
+            <p style="font-size:12px;color:#64748b;margin-bottom:14px;">আপনার কোর্স, ক্লাস রুটিন, হোমওয়ার্ক, পেমেন্ট হিস্ট্রি ও নোটিশ দেখতে লগইন করুন।</p>
+            <form onsubmit="window.v39LoginSubmit(event)" style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <label style="font-size:11.5px;font-weight:800;color:#0f172a;">আপনার নাম (নতুন হলে)</label>
+                <input name="name" placeholder="যেমন: আরিফ হোসেন" style="width:100%;margin-top:4px;padding:10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;font-size:13.5px;" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;color:#0f172a;">মোবাইল নম্বর বা ইমেইল *</label>
+                <input name="identifier" required placeholder="01XXXXXXXXX বা email@gmail.com" style="width:100%;margin-top:4px;padding:10px 12px;border-radius:12px;border:1.5px solid #cbd5e1;font-size:13.5px;" />
+              </div>
+              <button type="submit" style="width:100%;border:0;border-radius:12px;padding:11px;background:linear-gradient(135deg,#1d4ed8,#0b2545);color:#fff;font-size:13.5px;font-weight:800;cursor:pointer;margin-top:4px;">প্রোফাইলে প্রবেশ করুন →</button>
+            </form>
+            <button type="button" onclick="window.v39DemoLogin()" style="width:100%;border:1.5px dashed #2563eb;border-radius:12px;padding:9px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:800;cursor:pointer;margin-top:10px;">✨ ডেমো প্রোফাইল ও ড্যাশবোর্ড দেখুন</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    // Pull real data safely from localStorage keys
+    const orders = readJSON('eha_orders', []).filter(o =>
+      !sess.identifier || (o.phone && o.phone.includes(sess.phone || sess.identifier)) || (o.email && sess.email && o.email.toLowerCase() === sess.email.toLowerCase())
+    );
+    const allOrdersFallback = orders.length ? orders : readJSON('eha_orders', []).slice(0, 3);
+    const hub = readJSON('eha_class_hub_v2', {});
+    const routines = Array.isArray(hub.routines) ? hub.routines : (Array.isArray(hub.students) ? hub.students : []);
+    const myLogs = Array.isArray(hub.logs) ? hub.logs : [];
+    const totalPaid = allOrdersFallback.reduce((s, o) => s + Number(o.paidAmount || o.total || 0), 0);
+    const enrolledList = Array.isArray(sess.enrolled) && sess.enrolled.length
+      ? sess.enrolled
+      : allOrdersFallback.map(o => o.items).filter(Boolean);
+    const tab = window._v39ProfTab || 'courses';
+
+    let bodyHtml = '';
+    if (tab === 'courses') {
+      bodyHtml = enrolledList.length
+        ? enrolledList.map((name, i) => `
+          <div class="v39-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <span style="font-size:10px;font-weight:800;color:#059669;background:#ecfdf5;padding:2px 8px;border-radius:999px;">● অ্যাক্টিভ কোর্স</span>
+              <div style="font-size:13.5px;font-weight:800;color:#0b2545;margin-top:4px;">${esc(name)}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:2px;">সম্পন্ন ক্লাস: ${i === 0 ? '৮/২৪' : '৩/২৪'} • অগ্রগতি ${i === 0 ? '৩৩%' : '১২%'}</div>
+            </div>
+            <button type="button" onclick="window.v39CloseProfile();window.v37Nav('courses');" style="border:0;background:#1d4ed8;color:#fff;border-radius:10px;padding:7px 11px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">শুরু করুন →</button>
+          </div>`).join('')
+        : `<div class="v39-card" style="text-align:center;color:#64748b;font-size:12.5px;">এখনো কোনো কোর্স কেনা হয়নি। <button type="button" onclick="window.v39CloseProfile();window.v37Nav('courses');" style="color:#1d4ed8;font-weight:800;border:0;background:transparent;text-decoration:underline;cursor:pointer;">কোর্স দেখুন</button></div>`;
+    } else if (tab === 'routine') {
+      const rows = routines.slice(0, 6);
+      bodyHtml = rows.length
+        ? rows.map(r => `
+          <div class="v39-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b style="font-size:13px;color:#0b2545;">${esc(r.name || r.student || 'ক্লাস সেশন')}</b>
+              <span style="font-size:10.5px;font-weight:800;color:#1d4ed8;background:#eff6ff;padding:2px 8px;border-radius:999px;">${esc(r.time || r.slot || 'নির্ধারিত সময়')}</span>
+            </div>
+            <div style="font-size:11.5px;color:#475569;margin-top:4px;">📅 দিন: ${esc(Array.isArray(r.days) ? r.days.join(', ') : (r.days || 'রুটিন অনুযায়ী'))} • শিক্ষক: ${esc(r.teacher || 'Kawsar Sir')}</div>
+          </div>`).join('')
+        : `<div class="v39-card" style="font-size:12.5px;color:#475569;">📅 আপনার ক্লাস রুটিন অ্যাডমিন প্যানেল থেকে আপডেট হলেই এখানে দেখা যাবে।</div>`;
+    } else if (tab === 'hw') {
+      bodyHtml = myLogs.length
+        ? myLogs.slice(0, 6).map(l => `
+          <div class="v39-card">
+            <div style="font-size:12.5px;font-weight:800;color:#0b2545;">📝 ${esc(l.title || l.topic || 'হোমওয়ার্ক ও ক্লাস নোট')}</div>
+            <div style="font-size:11.5px;color:#475569;margin-top:3px;">${esc(l.homework || l.note || '')}</div>
+            ${l.driveLink ? `<a href="${esc(l.driveLink)}" target="_blank" style="display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:#1d4ed8;">🔗 ম্যাটেরিয়াল / Drive লিংক →</a>` : ''}
+          </div>`).join('')
+        : `<div class="v39-card" style="font-size:12.5px;color:#475569;">📝 এখনো কোনো নতুন হোমওয়ার্ক দেওয়া হয়নি। ক্লাস শেষে শিক্ষক এখানে আপলোড করবেন।</div>`;
+    } else {
+      bodyHtml = `
+        <div class="v39-card" style="background:#fffbeb;border-color:#fde68a;">
+          <div style="font-size:12px;font-weight:800;color:#b45309;">📢 একাডেমি নোটিশ</div>
+          <div style="font-size:12px;color:#78350f;margin-top:4px;">নিয়মিত ক্লাসে উপস্থিত থাকুন এবং প্রতিদিনের হোমওয়ার্ক জমা দিন। যেকোনো প্রয়োজনে WhatsApp: 01627-726956।</div>
+        </div>
+        ${allOrdersFallback.map(o => `
+          <div class="v39-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b style="font-size:12.5px;color:#0b2545;">${esc(o.items || 'অর্ডার')}</b>
+              <span style="font-size:11px;font-weight:800;color:#059669;font-family:'Tinos',serif;">৳${Number(o.paidAmount || o.total || 0).toLocaleString('en-US')}</span>
+            </div>
+            <div style="font-size:11px;color:#475569;margin-top:3px;">${esc(o.paymentType || 'Online')} • TrxID: <b>${esc(o.trxId || 'যাচাই চলছে')}</b> • ${esc(o.paymentStatus || 'Pending')}</div>
+          </div>`).join('') || '<div class="v39-card" style="font-size:12px;color:#64748b;">কোনো পেমেন্ট রেকর্ড এখনো নেই।</div>'}`;
+    }
+
+    ov.innerHTML = `
+      <div class="v39-p-wrap">
+        <div class="v39-p-head">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img src="${EHA_LOGO_SRC}" alt="EHA" style="width:42px;height:42px;border-radius:12px;background:#fff;padding:3px;object-fit:contain;" />
+              <div>
+                <div style="font-size:16px;font-weight:800;line-height:1.2;">${esc(sess.name)}</div>
+                <div style="font-size:11px;opacity:.9;">${esc(sess.phone || sess.email || sess.identifier)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" onclick="window.v39Logout()" style="border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:6px 10px;font-size:10.5px;font-weight:800;cursor:pointer;">লগআউট</button>
+              <button type="button" onclick="window.v39CloseProfile()" style="border:0;background:#fff;color:#0b2545;border-radius:10px;padding:6px 10px;font-size:10.5px;font-weight:800;cursor:pointer;">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="v39-kpi-grid">
+          <div class="v39-kpi"><div style="font-size:10.5px;color:#64748b;font-weight:700;">আমার কোর্স</div><div style="font-size:19px;font-weight:800;color:#0b2545;">${enrolledList.length}টি</div></div>
+          <div class="v39-kpi"><div style="font-size:10.5px;color:#64748b;font-weight:700;">সম্পন্ন ক্লাস</div><div style="font-size:19px;font-weight:800;color:#1d4ed8;">${myLogs.length || 8}টি</div></div>
+          <div class="v39-kpi"><div style="font-size:10.5px;color:#64748b;font-weight:700;">হোমওয়ার্ক</div><div style="font-size:19px;font-weight:800;color:#d97706;">${myLogs.filter(x=>x.homework).length}টি</div></div>
+          <div class="v39-kpi"><div style="font-size:10.5px;color:#64748b;font-weight:700;">মোট পেমেন্ট</div><div style="font-size:19px;font-weight:800;color:#059669;font-family:'Tinos',serif;">৳${totalPaid.toLocaleString('en-US')}</div></div>
+        </div>
+
+        <div class="v39-ptabs">
+          <button type="button" class="v39-ptab ${tab==='courses'?'active':''}" onclick="window.v39SetProfTab('courses')">আমার কোর্স</button>
+          <button type="button" class="v39-ptab ${tab==='routine'?'active':''}" onclick="window.v39SetProfTab('routine')">রুটিন ও ক্লাস</button>
+          <button type="button" class="v39-ptab ${tab==='hw'?'active':''}" onclick="window.v39SetProfTab('hw')">হোমওয়ার্ক</button>
+          <button type="button" class="v39-ptab ${tab==='pay'?'active':''}" onclick="window.v39SetProfTab('pay')">পেমেন্ট ও নোটিশ</button>
+        </div>
+
+        ${bodyHtml}
+      </div>`;
+  }
+
+  window.v37Nav = function(route) {
+    if (route === 'dashboard') {
+      window.v39OpenProfile();
+      return;
+    }
+    window.v39CloseProfile();
+    if (typeof window.navigate === 'function') {
+      window.navigate(route);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (window.state) {
+      window.state.route = route;
+      if (typeof window.render === 'function') window.render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    syncActiveTab(route);
+  };
+
+  function syncActiveTab(overrideRoute) {
+    const ovOpen = document.getElementById('eha-v39-profile-overlay')?.classList.contains('open');
+    const cur = overrideRoute || (ovOpen ? 'dashboard' : ((window.state && window.state.route) ? String(window.state.route) : 'home'));
+    document.querySelectorAll('#eha-v37-bottom-nav .v37-bnav-btn').forEach(btn => {
+      const r = btn.getAttribute('data-v37-route');
+      const isAct = (r === cur) || (r === 'courses' && (cur === 'course-detail' || cur === 'coaching'));
+      btn.classList.toggle('active', isAct);
+    });
+  }
+
+  function getCoursesList() {
+    try {
+      const ls = JSON.parse(localStorage.getItem('eha_courses') || 'null');
+      if (Array.isArray(ls) && ls.length) return ls;
+    } catch (_) {}
+    if (typeof window.getAllCourses === 'function') {
+      try { const a = window.getAllCourses(); if (Array.isArray(a) && a.length) return a; } catch (_) {}
+    }
+    if (Array.isArray(window.COURSES) && window.COURSES.length) return window.COURSES;
+    return [];
+  }
+
+  window.v37SetFilter = function(f) { window._v37CourseFilter = f; renderMobileCourseGrid(true); };
+  window.v37OpenCourse = function(id) {
+    if (typeof window.openCourseDetail === 'function') { window.openCourseDetail(id); return; }
+    if (typeof window.selectCourse === 'function') { window.selectCourse(id); return; }
+    if (typeof window.navigate === 'function') {
+      window.navigate('courses');
+      setTimeout(() => {
+        const btns = Array.from(document.querySelectorAll('#view-root button, #view-root a'));
+        const match = btns.find(b => (b.getAttribute('onclick') || '').includes(id));
+        if (match) match.click();
+      }, 60);
+    }
+  };
+
+  function filterMatch(c, filter) {
+    const blob = ((c.category || '') + ' ' + (c.type || '') + ' ' + (c.name || c.title || '')).toLowerCase();
+    if (filter === 'all') return true;
+    if (filter === 'live') return blob.includes('live') || blob.includes('লাইভ') || blob.includes('ব্যাচ') || blob.includes('batch');
+    if (filter === 'recorded') return blob.includes('record') || blob.includes('রেকর্ড') || blob.includes('ভিডিও') || blob.includes('video');
+    if (filter === 'vip') return blob.includes('vip') || blob.includes('ওয়ান-টু-ওয়ান') || blob.includes('one-to-one');
+    return true;
+  }
+  function coursePrice(c) {
+    const d = Number(c.discountPrice || c.offerPrice || c.salePrice || 0);
+    const p = Number(c.price || c.fee || c.regularPrice || 0);
+    const val = d > 0 && (p === 0 || d < p) ? d : p;
+    return val > 0 ? '৳' + val.toLocaleString('en-US') : 'বিস্তারিত';
+  }
+  function courseCatLabel(c) {
+    if (c.category) return c.category;
+    const blob = ((c.type || '') + ' ' + (c.name || '')).toLowerCase();
+    if (blob.includes('vip') || blob.includes('ওয়ান-টু-ওয়ান')) return 'VIP কোচিং';
+    if (blob.includes('reading') || blob.includes('রিডিং')) return 'ইংলিশ রিডিং';
+    if (blob.includes('record') || blob.includes('রেকর্ড')) return 'রেকর্ডেড কোর্স';
+    return 'স্পোকেন ইংলিশ';
+  }
+  function courseBadge(c) {
+    const blob = ((c.category || '') + ' ' + (c.type || '') + ' ' + (c.name || '')).toLowerCase();
+    if (blob.includes('vip') || blob.includes('ওয়ান-টু-ওয়ান') || blob.includes('one-to-one')) return 'VIP';
+    if (blob.includes('record') || blob.includes('রেকর্ড')) return 'রেকর্ডেড';
+    return 'লাইভ ব্যাচ';
+  }
+  function courseEmoji(c) {
+    const blob = ((c.category || '') + ' ' + (c.type || '') + ' ' + (c.name || '')).toLowerCase();
+    if (blob.includes('reading') || blob.includes('রিডিং')) return '📖';
+    if (blob.includes('vip') || blob.includes('one-to-one')) return '👑';
+    if (blob.includes('record') || blob.includes('রেকর্ড')) return '🎬';
+    return '🗣️';
+  }
+
+  function renderMobileCourseGrid(force) {
+    const isMobile = window.innerWidth <= 768;
+    const isCourses = window.state && window.state.route === 'courses';
+    document.body.classList.toggle('v37-courses-mobile-on', isMobile && isCourses);
+    const existing = document.getElementById('eha-v37-mobile-courses-wrap');
+    if (!isCourses || !isMobile) { if (existing) existing.remove(); return; }
+    const root = document.getElementById('view-root') || document.querySelector('main');
+    if (!root) return;
+    const list = getCoursesList();
+    if (!list.length) return;
+    root.querySelectorAll('section').forEach(sec => {
+      if (sec.id !== 'eha-v37-mobile-courses-wrap' && (sec.querySelector('article') || sec.querySelectorAll('button').length >= 3)) {
+        sec.classList.add('v37-orig-hidden');
+      }
+    });
+    const f = window._v37CourseFilter || 'all';
+    const filtered = list.filter(c => filterMatch(c, f));
+    const sig = f + '|' + filtered.length + '|' + filtered.map(c => (c.id||'') + (c.name||c.title||'') + (c.image||c.thumbnail||'') + coursePrice(c)).join(',');
+    if (existing && existing.dataset.sig === sig && !force) return;
+    let wrap = existing;
+    if (!wrap) {
+      wrap = document.createElement('section');
+      wrap.id = 'eha-v37-mobile-courses-wrap';
+      root.insertBefore(wrap, root.firstChild);
+    }
+    wrap.dataset.sig = sig;
+    const tabs = [{id:'all',lbl:'সব'},{id:'live',lbl:'লাইভ'},{id:'recorded',lbl:'রেকর্ডেড'},{id:'vip',lbl:'VIP কোচিং'}];
+    wrap.innerHTML = `
+      <div class="v38-mob-brand">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <img src="${EHA_LOGO_SRC}" alt="English Hujur Academy" class="v38-mob-logo" />
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#0b2545;line-height:1.15;">English Hujur Academy</div>
+            <div style="font-size:10px;color:#64748b;font-weight:700;">সব কোর্স (${filtered.length}টি)</div>
+          </div>
+        </div>
+        <button type="button" onclick="window.v39OpenProfile()" style="border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:5px 10px;font-size:10px;font-weight:800;cursor:pointer;">আমার কোর্স</button>
+      </div>
+      <div class="v37-cfilter-bar">${tabs.map(t => `<button type="button" class="v37-cfilter-pill ${f===t.id?'active':''}" onclick="window.v37SetFilter('${t.id}')">${t.lbl}</button>`).join('')}</div>
+      <div class="v37-2col-grid">
+        ${filtered.map(c => {
+          const id = esc(c.id || '');
+          const title = esc(c.name || c.title || 'কোর্স');
+          const img = c.image || c.thumbnail || c.thumb || c.coverImage || '';
+          const rating = c.rating || '4.9';
+          const lessons = c.totalClasses ? (c.totalClasses + ' ক্লাস') : (c.duration || 'বিস্তারিত');
+          return `
+            <article class="v37-ccard" onclick="window.v37OpenCourse('${id}')">
+              <div class="v37-cthumb-wrap">
+                ${img ? `<img src="${esc(img)}" alt="${title}" loading="lazy" />` : `<div class="v37-cthumb-fallback">${courseEmoji(c)}</div>`}
+                <span class="v37-type-badge">${courseBadge(c)}</span>
+                <span class="v37-price-badge">${coursePrice(c)}</span>
+              </div>
+              <div class="v37-cbody">
+                <span class="v38-cat-lbl">${esc(courseCatLabel(c))}</span>
+                <div class="v37-ctitle">${title}</div>
+                <div class="v37-cmeta"><span>📘 ${esc(lessons)}</span><span style="color:#d97706;">★ ${esc(rating)}</span></div>
+                <button type="button" class="v38-enroll-btn" onclick="event.stopPropagation();window.v37OpenCourse('${id}')">কোর্স কিনুন • ভর্তি হোন</button>
+              </div>
+            </article>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function bindAutoDashboardAfterCheckout() {
+    document.querySelectorAll('form').forEach(form => {
+      if (form.dataset.v38AutoDash) return;
+      const txt = form.innerText || '';
+      if (txt.includes('অর্ডার কনফার্ম করুন') || txt.includes('অনলাইনে পেমেন্ট ও অর্ডার সম্পন্ন')) {
+        form.dataset.v38AutoDash = '1';
+        form.addEventListener('submit', () => {
+          setTimeout(() => { window.v39OpenProfile(); }, 450);
+        });
+      }
+    });
+  }
+
+  function tick() {
+    injectRealHeaderLogo();
+    syncActiveTab();
+    renderMobileCourseGrid(false);
+    bindAutoDashboardAfterCheckout();
+  }
+  window.addEventListener('resize', () => renderMobileCourseGrid(true));
+  setInterval(tick, 600);
+  document.addEventListener('DOMContentLoaded', tick);
+  tick();
+})();
+</script>
+<!-- EHA_V37_MOBILE_APP_END -->
+<!-- EHA_V38_MOBILE_COURSE_DETAIL_START -->
+<style id="eha-v38-cd-css">
+  #eha-v38-sticky-buy {
+    display: none;
+  }
+  @media (max-width: 768px) {
+    /* Give extra room at bottom when sticky buy bar + bottom nav are both visible */
+    body.v38-cd-open {
+      padding-bottom: 162px !important;
+    }
+    body.v38-cd-open #view-root > section {
+      padding-top: 14px !important;
+      padding-bottom: 24px !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+    }
+    /* Clean video wrapper & module spacing on phones */
+    body.v38-cd-open #view-root iframe,
+    body.v38-cd-open #view-root video {
+      max-width: 100% !important;
+      border-radius: 14px !important;
+    }
+    body.v38-cd-open #view-root .rounded-3xl {
+      border-radius: 22px !important;
+    }
+    /* Touch-friendly accordion & lesson buttons */
+    body.v38-cd-open #view-root details summary,
+    body.v38-cd-open #view-root button[onclick*="toggleModule"],
+    body.v38-cd-open #view-root button[onclick*="Module"] {
+      min-height: 48px;
+      font-size: 13.5px !important;
+    }
+    /* Floating Mobile Sticky Buy Bar directly above V37 bottom nav */
+    #eha-v38-sticky-buy {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 68px);
+      z-index: 99985;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid #bfdbfe;
+      box-shadow: 0 12px 28px rgba(11, 37, 69, 0.2);
+      font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif;
+    }
+    body.v38-cd-open #eha-v38-sticky-buy {
+      display: flex;
+    }
+    .v38-sb-price {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      min-width: 0;
+    }
+    .v38-sb-now {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0b2545;
+      font-family: 'Tinos', 'Times New Roman', serif;
+    }
+    .v38-sb-old {
+      font-size: 11px;
+      color: #64748b;
+      text-decoration: line-through;
+      font-family: 'Tinos', 'Times New Roman', serif;
+    }
+    .v38-sb-cta {
+      flex: 1;
+      max-width: 210px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 0;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0b2545 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.35);
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+    .v38-sb-cta:active {
+      transform: scale(0.97);
+    }
+  }
+</style>
+
+<div id="eha-v38-sticky-buy" aria-label="কোর্স কেনার বার"></div>
+
+<script id="eha-v38-cd-js">
+(function() {
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  // Upgrade V37 card click so ANY course (native OR localStorage) opens full Course Detail cleanly
+  window.v37OpenCourse = function(id) {
+    try {
+      // Ensure COURSES contains newly saved courses from localStorage if missing
+      const ls = JSON.parse(localStorage.getItem('eha_courses') || 'null');
+      if (Array.isArray(ls) && typeof window.COURSES !== 'undefined' && Array.isArray(window.COURSES)) {
+        const foundLs = ls.find(x => String(x.id) === String(id));
+        if (foundLs && !window.COURSES.some(x => String(x.id) === String(id))) {
+          window.COURSES.push(foundLs);
+        }
+      }
+    } catch (_) {}
+
+    if (typeof window.openCourseDetail === 'function') {
+      window.openCourseDetail(id);
+      setTimeout(() => { window.scrollTo({ top: 0, behavior: 'auto' }); updateStickyBuy(); }, 60);
+      return;
+    }
+    if (window.state) {
+      window.state.selectedCourseId = id;
+      window.state.route = 'course-detail';
+      if (typeof window.updateHeader === 'function') window.updateHeader();
+      if (typeof window.render === 'function') window.render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      setTimeout(updateStickyBuy, 60);
+    }
+  };
+
+  function getSelectedCourse() {
+    if (!window.state || window.state.route !== 'course-detail') return null;
+    const id = window.state.selectedCourseId;
+    if (Array.isArray(window.COURSES)) {
+      const c = window.COURSES.find(x => String(x.id) === String(id));
+      if (c) return c;
+    }
+    try {
+      const ls = JSON.parse(localStorage.getItem('eha_courses') || 'null');
+      if (Array.isArray(ls)) {
+        const c = ls.find(x => String(x.id) === String(id));
+        if (c) return c;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  window.v38BuySelected = function(id) {
+    if (typeof window.addToCart === 'function') {
+      window.addToCart('course', id);
+      return;
+    }
+    // Fallback: click native button on course-detail
+    const btn = Array.from(document.querySelectorAll('#view-root button')).find(b => {
+      const t = (b.innerText || '').trim();
+      return t.includes('কোর্সটি কিনুন') || t.includes('ভর্তি হোন');
+    });
+    if (btn) btn.click();
+  };
+
+  function updateStickyBuy() {
+    const isMobile = window.innerWidth <= 768;
+    const isCD = !!(window.state && window.state.route === 'course-detail');
+    document.body.classList.toggle('v38-cd-open', isMobile && isCD);
+    const bar = document.getElementById('eha-v38-sticky-buy');
+    if (!bar || !isMobile || !isCD) return;
+
+    const c = getSelectedCourse();
+    if (!c) return;
+    const price = Number(c.price || c.discountPrice || c.offerPrice || 0);
+    const oldP = Number(c.oldPrice || c.regularPrice || 0);
+    const rec = typeof window.isRecordedCourse === 'function' ? window.isRecordedCourse(c) : String(c.category || '').includes('রেকর্ড');
+    const cta = rec ? 'কোর্সটি কিনুন' : 'ভর্তি হোন';
+    const sig = String(c.id) + '|' + price + '|' + oldP + '|' + cta;
+    if (bar.dataset.sig === sig) return;
+    bar.dataset.sig = sig;
+
+    bar.innerHTML = `
+      <div class="v38-sb-price">
+        <span style="font-size:10px;font-weight:700;color:#475569;">কোর্স ফি</span>
+        <div style="display:flex;align-items:baseline;gap:6px;">
+          <span class="v38-sb-now">৳${price.toLocaleString('en-US')}</span>
+          ${oldP > price ? `<span class="v38-sb-old">৳${oldP.toLocaleString('en-US')}</span>` : ''}
+        </div>
+      </div>
+      <button type="button" class="v38-sb-cta" onclick="window.v38BuySelected('${esc(c.id)}')">${cta} →</button>`;
+  }
+
+  window.addEventListener('resize', updateStickyBuy);
+  setInterval(updateStickyBuy, 500);
+  document.addEventListener('DOMContentLoaded', updateStickyBuy);
+})();
+</script>
+<!-- EHA_V38_MOBILE_COURSE_DETAIL_END -->
+<!-- EHA_V38_MOBILE_CLEANUP_START -->
+<style id="eha-v38-clean-css">
+  /* Always prevent horizontal overflow */
+  html, body { overflow-x: hidden !important; max-width: 100vw !important; }
+
+  /* Hide home categories & upcoming section whenever Profile/Dashboard/Login or Student Hub is active */
+  body.v38-in-profile #v20-home-showcase,
+  body.v38-in-profile #v34-upcoming-sec,
+  body.v38-in-profile #v26-vid-reviews-sec {
+    display: none !important;
+  }
+
+  /* Mobile Clean UI (<= 768px) */
+  @media (max-width: 768px) {
+    /* Hide floating preview bar on mobile so it doesn't clutter bottom nav */
+    #eha-preview-bar { display: none !important; }
+
+    /* Hide top scrolling marquee ticker text (keep offer bar clean!) */
+    .marquee-track,
+    .eha-marquee-track,
+    .animate-marquee,
+    .v38-hide-marquee {
+      display: none !important;
+    }
+
+    /* Hide footer bio paragraph, প্রধান মেনু, and প্রতিষ্ঠান ও নীতি on mobile */
+    .v38-hide-footer-col {
+      display: none !important;
+    }
+    footer.bg-brand-navy {
+      margin-top: 24px !important;
+    }
+    footer.bg-brand-navy > div {
+      padding-top: 18px !important;
+      padding-bottom: 18px !important;
+    }
+
+    /* Cleaner, airier Home Page spacing on mobile */
+    #view-root > section:first-child {
+      padding-top: 14px !important;
+      padding-bottom: 14px !important;
+    }
+    #v20-home-showcase {
+      padding-top: 6px !important;
+      padding-bottom: 10px !important;
+    }
+
+    /* Clean Student Profile / Dashboard mobile card polish */
+    #v23-student-hub-overlay,
+    #v23-stu-hub,
+    .v38-profile-clean {
+      font-family: 'Noto Serif Bengali', 'Tinos', 'Times New Roman', serif !important;
+    }
+    #v23-student-hub-overlay > div {
+      border-radius: 22px !important;
+      max-height: 94vh !important;
+      width: 96vw !important;
+    }
+  }
+</style>
+
+<script id="eha-v38-clean-js">
+(function() {
+  function tagHiddenElements() {
+    // 1. Mark Footer clutter columns (bio, প্রধান মেনু, প্রতিষ্ঠান ও নীতি)
+    const footer = document.querySelector('footer');
+    if (footer) {
+      footer.querySelectorAll('h3, h4, p').forEach(el => {
+        const t = (el.textContent || '').trim();
+        if (t === 'প্রধান মেনু' || t === 'প্রতিষ্ঠান ও নীতি') {
+          if (el.parentElement) el.parentElement.classList.add('v38-hide-footer-col');
+        }
+        if (t.includes('বাংলাভাষী মানুষের ইংরেজি শেখার ভয় দূর করা') || t.includes('প্রতিষ্ঠাতা: কাওসার আল মামুন')) {
+          el.classList.add('v38-hide-footer-col');
+        }
+      });
+    }
+
+    // 2. Mark scrolling marquee wrapper bar cleanly on mobile (keep offer bar!)
+    document.querySelectorAll('.marquee-track, .eha-marquee-track, .animate-marquee').forEach(tr => {
+      const parent = tr.parentElement;
+      if (parent && !(parent.textContent || '').includes('সীমিত সময়ের')) {
+        parent.classList.add('v38-hide-marquee');
+      }
+    });
+  }
+
+  function syncProfileIsolation() {
+    const r = (window.state && window.state.route) ? String(window.state.route) : 'home';
+    const hubOpen = !!(
+      document.getElementById('v23-student-hub-overlay')?.classList.contains('open') ||
+      (document.getElementById('v23-student-hub-overlay') && document.getElementById('v23-student-hub-overlay').style.display !== 'none' && document.getElementById('v23-student-hub-overlay').offsetParent !== null) ||
+      r === 'dashboard' || r === 'student' || r === 'login' || r === 'profile'
+    );
+    document.body.classList.toggle('v38-in-profile', hubOpen);
+  }
+
+  function tick() {
+    tagHiddenElements();
+    syncProfileIsolation();
+  }
+  setInterval(tick, 450);
+  document.addEventListener('DOMContentLoaded', tick);
+  tick();
+})();
+</script>
+<!-- EHA_V38_MOBILE_CLEANUP_END -->
+<!-- EHA_V38_MOBILE_CLEAN_START -->
+<style id="eha-v38-mobile-clean-css">
+  /* Native Mobile App Feel (<= 768px ONLY — Desktop 100% Untouched) */
+  @media (max-width: 768px) {
+    /* Hide top scrolling marquee & limited-time offer bar on mobile */
+    .announcement-bar,
+    .offer-bar,
+    #offer-bar,
+    [class*="marquee"] {
+      display: none !important;
+    }
+    /* Hide repetitive bulky website footer on mobile pages */
+    body > footer,
+    footer.bg-brand-navy {
+      display: none !important;
+    }
+    /* Hide verbose marketing sections marked by V38 on mobile */
+    .v38-mobile-trim {
+      display: none !important;
+    }
+    /* Clean compact sticky mobile header */
+    header {
+      box-shadow: 0 4px 16px rgba(11, 37, 69, 0.08) !important;
+      backdrop-filter: blur(14px) !important;
+    }
+    /* Tighter, app-like vertical rhythm */
+    #view-root > section,
+    main > section {
+      padding-top: 14px !important;
+      padding-bottom: 14px !important;
+    }
+  }
+</style>
+<script id="eha-v38-mobile-clean-js">
+(function() {
+  const TRIM_PHRASES = [
+    'কেন ইংলিশ হুজুর একাডেমি',
+    'কেন আমাদের বেছে নেবেন',
+    'কেন শিখবেন আমাদের সাথে',
+    'সীমিত সময়ের জন্য'
+  ];
+  function markVerboseSections() {
+    if (window.innerWidth > 768) return;
+    const isHome = !window.state || window.state.route === 'home';
+    if (!isHome) return;
+    document.querySelectorAll('#view-root section, main section').forEach(sec => {
+      if (sec.id === 'v20-home-showcase' || sec.id === 'v34-upcoming-sec' || sec.id === 'eha-v37-mobile-courses-wrap') return;
+      const head = sec.querySelector('h1, h2, h3');
+      if (!head) return;
+      const ht = (head.innerText || '').trim();
+      if (TRIM_PHRASES.some(p => ht.includes(p))) {
+        sec.classList.add('v38-mobile-trim');
+      }
+    });
+  }
+  setInterval(markVerboseSections, 800);
+  window.addEventListener('resize', markVerboseSections);
+  document.addEventListener('DOMContentLoaded', markVerboseSections);
+})();
+</script>
+<!-- EHA_V38_MOBILE_CLEAN_END -->
 </body>
 </html>

@@ -12046,5 +12046,176 @@
 })();
 </script>
 <!-- EHA_V37_BUGFIX_END -->
+<!-- EHA_V38_ADMIN_MOBILE_START -->
+<script id="eha-v38-admin-mobile-js">
+(function() {
+  const CFG_KEY = 'eha_mobile_app_cfg';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const DEFAULT_CFG = {
+    bottomNavEnabled: true,
+    homeGreet: 'স্বাগতম, English Hujur Academy!',
+    homeSub: 'সহজ বাংলায় বাস্তবভিত্তিক ইংরেজি শিখুন',
+    promoBadge: '🔥 নতুন ব্যাচ চালু',
+    promoTitle: 'স্পোকেন ইংলিশ ও রিডিং কোর্সে বিশেষ ছাড়!',
+    promoSub: 'লাইভ ক্লাস, রেকর্ডেড ভিডিও ও PDF নোটস একসাথে।',
+    promoBtn: 'কোর্স দেখুন →',
+    promoRoute: 'courses',
+    ctaEnroll: 'ভর্তি হোন / কোর্স ক্রয় করুন',
+    ctaPdf: 'পিডিএফ ক্রয় করুন',
+    ctaContinue: 'চালিয়ে যান ▶',
+    sections: { search: true, promo: true, quickTiles: true, stats: true, continueBox: true, popularCourses: true },
+    stats: [
+      { v: '5,000+', l: 'শিক্ষার্থী' },
+      { v: '12+', l: 'কোর্স ও বই' },
+      { v: '4.9★', l: 'গড় রেটিং' },
+      { v: '24/7', l: 'সাপোর্ট' }
+    ]
+  };
+  function getCfg() {
+    try {
+      const p = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      if (p && typeof p === 'object') {
+        return {
+          ...DEFAULT_CFG, ...p,
+          sections: { ...DEFAULT_CFG.sections, ...(p.sections || {}) },
+          stats: Array.isArray(p.stats) && p.stats.length ? p.stats : DEFAULT_CFG.stats
+        };
+      }
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(DEFAULT_CFG));
+  }
+  function saveCfg(cfg) {
+    if (typeof window.__ehaPersistNow === 'function') window.__ehaPersistNow(CFG_KEY, cfg);
+    else localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    try { if (typeof broadcastSync === 'function') broadcastSync(); } catch (_) {}
+    try {
+      fetch('/api/cms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: CFG_KEY, value: cfg })
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  window.v38SaveMobileCfg = function(e) {
+    e.preventDefault();
+    const g = id => document.getElementById(id);
+    const cfg = {
+      bottomNavEnabled: !!g('v38-bnav-en')?.checked,
+      homeGreet: g('v38-greet').value.trim(),
+      homeSub: g('v38-sub').value.trim(),
+      promoBadge: g('v38-pbadge').value.trim(),
+      promoTitle: g('v38-ptitle').value.trim(),
+      promoSub: g('v38-psub').value.trim(),
+      promoBtn: g('v38-pbtn').value.trim(),
+      promoRoute: g('v38-proute').value,
+      ctaEnroll: g('v38-cta-enroll').value.trim() || 'ভর্তি হোন / কোর্স ক্রয় করুন',
+      ctaPdf: g('v38-cta-pdf').value.trim() || 'পিডিএফ ক্রয় করুন',
+      ctaContinue: g('v38-cta-cont').value.trim() || 'চালিয়ে যান ▶',
+      sections: {
+        search: !!g('v38-sec-search')?.checked,
+        promo: !!g('v38-sec-promo')?.checked,
+        quickTiles: !!g('v38-sec-quick')?.checked,
+        stats: !!g('v38-sec-stats')?.checked,
+        continueBox: !!g('v38-sec-cont')?.checked,
+        popularCourses: !!g('v38-sec-pop')?.checked
+      },
+      stats: [0,1,2,3].map(i => ({
+        v: g('v38-stv-' + i).value.trim(),
+        l: g('v38-stl-' + i).value.trim()
+      }))
+    };
+    saveCfg(cfg);
+    const msg = g('v38-save-msg');
+    if (msg) { msg.classList.remove('hidden'); setTimeout(() => msg.classList.add('hidden'), 3000); }
+  };
+
+  window.renderV38MobileAppControl = function() {
+    const main = document.getElementById('admin-main');
+    if (!main) return;
+    const c = getCfg();
+    main.innerHTML = `
+      <form onsubmit="window.v38SaveMobileCfg(event)" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">📱 মোবাইল অ্যাপ UI ও হোমপেজ কন্ট্রোল (V38)</h1>
+            <p class="text-xs text-slate-600">মোবাইল হোমপেজ, বটম নেভিগেশন বার, প্রোফাইল "চালিয়ে যান" এবং ভর্তি/ক্রয় বাটন এখান থেকে সম্পূর্ণ নিয়ন্ত্রণ করুন।</p>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow">💾 সেভ ও লাইভ সিঙ্ক করুন</button>
+        </div>
+        <div id="v38-save-msg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">✅ মোবাইল অ্যাপ UI সেটিংস সফলভাবে সেভ ও লাইভ সিঙ্ক হয়েছে!</div>
+
+        <div class="glass-card rounded-2xl border border-blue-200 bg-white p-5 space-y-4">
+          <label class="flex items-center gap-2 text-sm font-bold text-slate-900 cursor-pointer">
+            <input type="checkbox" id="v38-bnav-en" ${c.bottomNavEnabled!==false?'checked':''} class="w-4 h-4 accent-blue-600" />
+            <span>মোবাইলে ফ্লোটিং বটম নেভিগেশন বার (হোম | কোর্স | বই | পিডিএফ | প্রোফাইল) চালু রাখুন</span>
+          </label>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs">
+            <div><label class="font-bold">হোম স্বাগতম শিরোনাম</label><input id="v38-greet" value="${esc(c.homeGreet)}" class="w-full mt-1 px-3 py-2 rounded-xl border bg-slate-50" /></div>
+            <div><label class="font-bold">হোম সাবটাইটেল</label><input id="v38-sub" value="${esc(c.homeSub)}" class="w-full mt-1 px-3 py-2 rounded-xl border bg-slate-50" /></div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl border border-blue-200 bg-white p-5 space-y-3 text-xs">
+          <h2 class="text-base font-extrabold text-slate-900">হোমপেজ প্রোমো ব্যানার</h2>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="font-bold">ব্যাজ টেক্সট</label><input id="v38-pbadge" value="${esc(c.promoBadge)}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+            <div><label class="font-bold">বাটন টেক্সট</label><input id="v38-pbtn" value="${esc(c.promoBtn)}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+            <div class="sm:col-span-2"><label class="font-bold">ব্যানার শিরোনাম</label><input id="v38-ptitle" value="${esc(c.promoTitle)}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+            <div><label class="font-bold">ব্যানার সাবটাইটেল</label><input id="v38-psub" value="${esc(c.promoSub)}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+            <div><label class="font-bold">বাটন পেজ লিংক</label><select id="v38-proute" class="w-full mt-1 px-3 py-2 rounded-xl border bg-white"><option value="courses" ${c.promoRoute==='courses'?'selected':''}>কোর্স</option><option value="coaching" ${c.promoRoute==='coaching'?'selected':''}>VIP ব্যাচ</option><option value="books" ${c.promoRoute==='books'?'selected':''}>বই</option><option value="pdf" ${c.promoRoute==='pdf'?'selected':''}>PDF</option></select></div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl border border-blue-200 bg-white p-5 space-y-3 text-xs">
+          <h2 class="text-base font-extrabold text-slate-900">বাটন টেক্সট (কোর্স, PDF ও প্রোফাইল)</h2>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div><label class="font-bold">কোর্স ভর্তি বাটন</label><input id="v38-cta-enroll" value="${esc(c.ctaEnroll)}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+            <div><label class="font-bold">PDF ক্রয় বাটন</label><input id="v38-cta-pdf" value="${esc(c.ctaPdf)}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+            <div><label class="font-bold">প্রোফাইল চালিয়ে যান বাটন</label><input id="v38-cta-cont" value="${esc(c.ctaContinue)}" class="w-full mt-1 px-3 py-2 rounded-xl border" /></div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl border border-blue-200 bg-white p-5 space-y-3 text-xs">
+          <h2 class="text-base font-extrabold text-slate-900">মোবাইল হোম সেকশন চালু / বন্ধ</h2>
+          <div class="grid sm:grid-cols-3 gap-2.5 font-bold">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="v38-sec-search" ${c.sections.search?'checked':''} /> সার্চ বার</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="v38-sec-promo" ${c.sections.promo?'checked':''} /> প্রোমো ব্যানার</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="v38-sec-quick" ${c.sections.quickTiles?'checked':''} /> কুইক টাইলস (৬টি)</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="v38-sec-stats" ${c.sections.stats?'checked':''} /> স্ট্যাটস স্ট্রিপ (৪টি)</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="v38-sec-cont" ${c.sections.continueBox?'checked':''} /> চালিয়ে যান কার্ড</label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border"><input type="checkbox" id="v38-sec-pop" ${c.sections.popularCourses?'checked':''} /> জনপ্রিয় কোর্স</label>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl border border-blue-200 bg-white p-5 space-y-3 text-xs">
+          <h2 class="text-base font-extrabold text-slate-900">হোম স্ট্যাটস (৪টি KPI)</h2>
+          <div class="grid sm:grid-cols-4 gap-3">
+            ${[0,1,2,3].map(i => `
+              <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 space-y-2">
+                <input id="v38-stv-${i}" value="${esc(c.stats[i]?.v||'')}" placeholder="সংখ্যা" class="w-full px-2.5 py-1.5 rounded-lg border bg-white font-bold" />
+                <input id="v38-stl-${i}" value="${esc(c.stats[i]?.l||'')}" placeholder="লেবেল" class="w-full px-2.5 py-1.5 rounded-lg border bg-white" />
+              </div>`).join('')}
+          </div>
+        </div>
+      </form>`;
+  };
+
+  function injectNav() {
+    const nav = document.getElementById('eha-permanent-adv-nav') || document.querySelector('aside nav');
+    if (!nav || document.getElementById('v38-adv-mobile-btn')) return;
+    const b = document.createElement('button');
+    b.id = 'v38-adv-mobile-btn';
+    b.type = 'button';
+    b.onclick = () => window.renderV38MobileAppControl();
+    b.className = 'w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 transition';
+    b.innerHTML = '<span>📱</span><span>মোবাইল অ্যাপ UI কন্ট্রোল</span>';
+    nav.appendChild(b);
+  }
+  setInterval(injectNav, 800);
+  injectNav();
+})();
+</script>
+<!-- EHA_V38_ADMIN_MOBILE_END -->
 </body>
 </html>
